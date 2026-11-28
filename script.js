@@ -21,6 +21,7 @@ import { initScratchCardListeners } from './src/ui/scratchCard.js';
 import { initFullscreenGameListeners } from './src/ui/ferretGame.js';
 import { initLuckyWheelListeners } from './src/ui/luckyWheel.js';
 import { initDikdikEasterEgg } from './src/ui/dikdikEasterEgg.js';
+import { initAppUpdater } from './src/ui/appUpdater.js';
 
 initQuizListeners();
 initCouponListeners();
@@ -30,6 +31,7 @@ initLuckyWheelListeners();
 initModalAndEscapeListeners();
 initSecretFooterTrigger();
 initDikdikEasterEgg();
+initAppUpdater();
 
 initGate();
 renderGrid();

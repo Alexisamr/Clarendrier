@@ -47,6 +47,7 @@ import {
     ferretCanvas
 } from './dom.js';
 import { closeFullscreenGame } from './ferretGame.js';
+import { setThemeColor } from '../utils/helpers.js';
 import { drawSideAlexis, drawSideClara } from './museumGameAvatars.js';
 import {
     buildMuseumLayerCache,
@@ -86,6 +87,7 @@ export function launchFullscreenMuseumGame(item) {
 
     fsOverlay.classList.add('active');
     fsOverlay.setAttribute('aria-hidden', 'false');
+    setThemeColor('#1A120C');
     fsEndCard.classList.remove('visible');
 
     // Masque les éléments HUD des autres jeux (Dune) et laisse la croix de fermeture active

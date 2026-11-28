@@ -8,7 +8,7 @@
  */
 
 import { UI_TEXTS } from '../data/calendarData.js';
-import { lerpColor, clamp } from '../utils/helpers.js';
+import { lerpColor, clamp, setThemeColor, resetThemeColor } from '../utils/helpers.js';
 import {
     stopActiveGame,
     setActiveGameCleanup,
@@ -47,6 +47,7 @@ export function closeFullscreenGame() {
     fsOverlay.classList.remove('active');
     fsOverlay.setAttribute('aria-hidden', 'true');
     fsEndCard.classList.remove('visible');
+    resetThemeColor();
 }
 
 export function initFullscreenGameListeners() {
@@ -59,6 +60,7 @@ export function launchFullscreenFerretGame(item) {
     stopActiveGame();
     fsOverlay.classList.add('active');
     fsOverlay.setAttribute('aria-hidden', 'false');
+    setThemeColor('#4A7BA7');
     fsEndCard.classList.remove('visible');
     fsHint.style.opacity = '1';
     const fsStatsEl = document.querySelector('.fs-stats');

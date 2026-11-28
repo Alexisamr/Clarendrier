@@ -6,12 +6,12 @@
     
     <!-- Configuration Web App iOS -->
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Calendrier">
     <link rel="apple-touch-icon" href="/assets/icon.png">
     
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#FAF7F2">
+    <meta name="theme-color" content="#FAF7F2" id="theme-color-meta">
 
     <title>Calendrier de l'Avent</title>
     <meta name="description" content="Calendrier de l'Avent interactif.">
@@ -31,6 +31,9 @@
         <div class="ambient-orb ambient-orb-2"></div>
         <div class="ambient-orb ambient-orb-3"></div>
     </div>
+
+    <!-- Fond dédié à la barre d'état iOS (encoche iPhone 13 & Dynamic Island iPhone 15) -->
+    <div class="ios-status-bar-backdrop" aria-hidden="true"></div>
 
     <!-- Boules de Noël suspendues en haut de l'écran (DA Beige / Rouge Velours / Or / Sapin) -->
     <div class="hanging-deco-container" aria-hidden="true">

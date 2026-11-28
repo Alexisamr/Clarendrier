@@ -108,3 +108,23 @@ export function closeAudioContextSafely(audioCtx) {
         audioCtx.close().catch(() => {});
     }
 }
+
+const DEFAULT_THEME_COLOR = '#FAF7F2';
+
+/**
+ * Met à jour dynamiquement la balise meta theme-color (barre haute iOS Safari).
+ */
+export function setThemeColor(color) {
+    if (typeof document === 'undefined') return;
+    const meta = document.getElementById('theme-color-meta') || document.querySelector('meta[name="theme-color"]');
+    if (meta && color) {
+        meta.setAttribute('content', color);
+    }
+}
+
+/**
+ * Rétablit la couleur par défaut de la barre haute pour l'écran d'accueil.
+ */
+export function resetThemeColor() {
+    setThemeColor(DEFAULT_THEME_COLOR);
+}

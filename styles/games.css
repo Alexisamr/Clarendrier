@@ -5,8 +5,8 @@
 .fs-game-overlay {
     position: fixed;
     inset: 0;
-    width: 100vw;
-    height: 100dvh;
+    width: 100%;
+    height: 100%;
     background-color: #1C1B19;
     z-index: var(--z-fs-game);
     opacity: 0;
@@ -32,7 +32,7 @@
 /* Barre supérieure Plein Écran */
 .fs-hud {
     position: absolute;
-    top: calc(env(safe-area-inset-top, 16px) + 12px);
+    top: calc(max(env(safe-area-inset-top, 0px), 12px) + 8px);
     left: 16px;
     right: 16px;
     max-width: var(--container-max-desktop);

@@ -5,17 +5,20 @@
  */
 
 import { headerSapinBtn, fsDikdikOverlay, fsDikdikCloseBtn } from './dom.js';
+import { setThemeColor, resetThemeColor } from '../utils/helpers.js';
 
 export function openDikdikFullscreen() {
     if (!fsDikdikOverlay) return;
     fsDikdikOverlay.classList.add('active');
     fsDikdikOverlay.setAttribute('aria-hidden', 'false');
+    setThemeColor('#080b09');
 }
 
 export function closeDikdikFullscreen() {
     if (!fsDikdikOverlay) return;
     fsDikdikOverlay.classList.remove('active');
     fsDikdikOverlay.setAttribute('aria-hidden', 'true');
+    resetThemeColor();
 }
 
 export function initDikdikEasterEgg() {

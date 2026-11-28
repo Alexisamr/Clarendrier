@@ -13,7 +13,7 @@
  */
 
 import { UI_TEXTS } from '../data/calendarData.js';
-import { clamp } from '../utils/helpers.js';
+import { clamp, setThemeColor } from '../utils/helpers.js';
 import {
     stopActiveGame,
     setActiveGameCleanup,
@@ -59,6 +59,7 @@ export function launchFullscreenMidnightSwim(item) {
     stopActiveGame();
     fsOverlay.classList.add('active');
     fsOverlay.setAttribute('aria-hidden', 'false');
+    setThemeColor('#030714');
     fsEndCard.classList.remove('visible');
 
     // Masque la barre de progression et le badge Minuit : laisse uniquement la croix pour quitter

@@ -23,7 +23,7 @@
  * ============================================================================
  */
 
-import { clamp } from '../utils/helpers.js';
+import { clamp, setThemeColor, resetThemeColor } from '../utils/helpers.js';
 import { drawIntroAlexis, drawIntroClara } from './intro-avatars.js';
 import {
     MUSEUM_INTRO_CONFIG,
@@ -82,6 +82,7 @@ export function lancerIntroMuseum({ onCovered, onComplete } = {}) {
     `;
 
     document.body.appendChild(overlay);
+    setThemeColor('#32271D');
 
     const hallEl = overlay.querySelector('[data-role="hall"]');
     const parallaxFarEl = overlay.querySelector('[data-role="parallax-far"]');
@@ -199,6 +200,7 @@ export function lancerIntroMuseum({ onCovered, onComplete } = {}) {
         activeMuseumCleanup = null;
 
         overlay.remove();
+        resetThemeColor();
         if (typeof onComplete === 'function') onComplete();
     }
 
@@ -209,6 +211,7 @@ export function lancerIntroMuseum({ onCovered, onComplete } = {}) {
         if (animId !== null) cancelAnimationFrame(animId);
         window.removeEventListener('resize', sizeAndPaintStaticLayers);
         overlay.remove();
+        resetThemeColor();
     };
 
     // Fondu d'entrée GPU sur la frame suivante (identique à la montagne)

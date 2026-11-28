@@ -66,6 +66,7 @@
     --z-ambient: 0;
     --z-app: 1;
     --z-gate: 600;
+    --z-status-bar: 620;
     --z-baubles: 650;
     --z-modal: 700;
     --z-toast: 750;
@@ -84,16 +85,44 @@
     -webkit-tap-highlight-color: transparent;
 }
 
+html {
+    background-color: var(--bg-color);
+    height: 100%;
+}
+
 body {
     background-color: var(--bg-color);
     color: var(--text-primary);
     font-family: var(--font-sans);
-    min-height: 100vh;
+    min-height: 100%;
+    min-height: 100dvh;
     overflow-x: hidden;
     user-select: none;
     -webkit-user-select: none;
     position: relative;
     -webkit-font-smoothing: antialiased;
+}
+
+/* Bande haute dédiée à la barre d'état iOS (0px sur desktop, 47px iPhone 13, 59px iPhone 15) */
+.ios-status-bar-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-top, 0px);
+    z-index: var(--z-status-bar);
+    background: linear-gradient(180deg, #1E352B 0%, #244034 100%);
+    pointer-events: none;
+}
+
+.ios-status-bar-backdrop::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: rgba(197, 155, 95, 0.36);
 }
 
 /* Halo lumineux d'ambiance en arrière-plan */

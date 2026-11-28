@@ -14,7 +14,7 @@
  * ============================================================================
  */
 
-import { clamp } from '../utils/helpers.js';
+import { clamp, setThemeColor, resetThemeColor } from '../utils/helpers.js';
 import { drawIntroAlexis, drawIntroClara } from './intro-avatars.js';
 
 /* -------------------------------------------------------------------------
@@ -262,6 +262,7 @@ export function playMountainIntro({ onCovered, onComplete } = {}) {
     `;
 
     document.body.appendChild(overlay);
+    setThemeColor('#020612');
 
     const skyEl = overlay.querySelector('[data-role="sky"]');
     const parallaxFarEl = overlay.querySelector('[data-role="parallax-far"]');
@@ -367,6 +368,7 @@ export function playMountainIntro({ onCovered, onComplete } = {}) {
         activeIntroCleanup = null;
 
         overlay.remove();
+        resetThemeColor();
         if (typeof onComplete === 'function') onComplete();
     }
 
@@ -377,6 +379,7 @@ export function playMountainIntro({ onCovered, onComplete } = {}) {
         if (animId !== null) cancelAnimationFrame(animId);
         window.removeEventListener('resize', resizeCanvases);
         overlay.remove();
+        resetThemeColor();
     };
 
     // Déclenche le fondu d'entrée GPU sur la frame suivante

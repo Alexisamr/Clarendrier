@@ -24,7 +24,7 @@
  * ============================================================================
  */
 
-import { clamp } from '../utils/helpers.js';
+import { clamp, setThemeColor, resetThemeColor } from '../utils/helpers.js';
 import { drawIntroAlexis, drawIntroClara } from './intro-avatars.js';
 
 /* -------------------------------------------------------------------------
@@ -851,6 +851,7 @@ export function lancerIntroCapFerret({ onCovered, onComplete } = {}) {
     `;
 
     document.body.appendChild(overlay);
+    setThemeColor('#4F95D1');
 
     const sceneEl = overlay.querySelector('[data-role="scene"]');
     const skyEl = overlay.querySelector('[data-role="sky"]');
@@ -954,6 +955,7 @@ export function lancerIntroCapFerret({ onCovered, onComplete } = {}) {
         activeCapFerretCleanup = null;
 
         overlay.remove();
+        resetThemeColor();
         if (typeof onComplete === 'function') onComplete();
     }
 
@@ -964,6 +966,7 @@ export function lancerIntroCapFerret({ onCovered, onComplete } = {}) {
         if (animId !== null) cancelAnimationFrame(animId);
         window.removeEventListener('resize', resizeCanvases);
         overlay.remove();
+        resetThemeColor();
     };
 
     // Déclenche le fondu d'entrée GPU sur la frame suivante

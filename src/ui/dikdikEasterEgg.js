@@ -9,6 +9,10 @@ import { setThemeColor, resetThemeColor } from '../utils/helpers.js';
 
 export function openDikdikFullscreen() {
     if (!fsDikdikOverlay) return;
+    const img = fsDikdikOverlay.querySelector('img[data-src]');
+    if (img && !img.getAttribute('src')) {
+        img.src = img.dataset.src;
+    }
     fsDikdikOverlay.classList.add('active');
     fsDikdikOverlay.setAttribute('aria-hidden', 'false');
     setThemeColor('#080b09');

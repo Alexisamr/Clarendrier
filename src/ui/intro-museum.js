@@ -23,7 +23,7 @@
  * ============================================================================
  */
 
-import { clamp, setThemeColor, resetThemeColor } from '../utils/helpers.js';
+import { clamp, setThemeColor, resetThemeColor, releaseCanvasMemory } from '../utils/helpers.js';
 import { drawIntroAlexis, drawIntroClara } from './intro-avatars.js';
 import {
     MUSEUM_INTRO_CONFIG,
@@ -111,8 +111,14 @@ export function lancerIntroMuseum({ onCovered, onComplete } = {}) {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     function sizeAndPaintStaticLayers() {
-        width = window.innerWidth;
-        height = window.innerHeight;
+        const nextW = window.innerWidth;
+        const nextH = window.innerHeight;
+        const targetW = Math.round(nextW * dpr);
+        const targetH = Math.round(nextH * dpr);
+        if (farCanvas.width === targetW && farCanvas.height === targetH) return;
+
+        width = nextW;
+        height = nextH;
 
         const canvases = [
             [farCanvas, farCtx],
@@ -124,8 +130,8 @@ export function lancerIntroMuseum({ onCovered, onComplete } = {}) {
 
         for (let i = 0; i < canvases.length; i++) {
             const [canvas, ctx] = canvases[i];
-            canvas.width = Math.round(width * dpr);
-            canvas.height = Math.round(height * dpr);
+            canvas.width = targetW;
+            canvas.height = targetH;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
@@ -188,6 +194,14 @@ export function lancerIntroMuseum({ onCovered, onComplete } = {}) {
         }
     }
 
+    function releaseAllCanvases() {
+        releaseCanvasMemory(farCanvas);
+        releaseCanvasMemory(midCanvas);
+        releaseCanvasMemory(halfLeftCanvas);
+        releaseCanvasMemory(halfRightCanvas);
+        releaseCanvasMemory(fgCanvas);
+    }
+
     function finishIntro() {
         if (isFinished) return;
         isFinished = true;
@@ -199,6 +213,7 @@ export function lancerIntroMuseum({ onCovered, onComplete } = {}) {
         window.removeEventListener('resize', sizeAndPaintStaticLayers);
         activeMuseumCleanup = null;
 
+        releaseAllCanvases();
         overlay.remove();
         resetThemeColor();
         if (typeof onComplete === 'function') onComplete();
@@ -210,6 +225,7 @@ export function lancerIntroMuseum({ onCovered, onComplete } = {}) {
         isFinished = true;
         if (animId !== null) cancelAnimationFrame(animId);
         window.removeEventListener('resize', sizeAndPaintStaticLayers);
+        releaseAllCanvases();
         overlay.remove();
         resetThemeColor();
     };

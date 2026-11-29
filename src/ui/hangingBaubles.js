@@ -9,6 +9,14 @@
  */
 
 import { clamp } from '../utils/helpers.js';
+import {
+    gateOverlay,
+    fsOverlay,
+    fsQuizOverlay,
+    fsScratchOverlay,
+    fsWheelOverlay,
+    fsDikdikOverlay
+} from './dom.js';
 
 const PENDULUM_CONFIGS = [
     {
@@ -81,7 +89,9 @@ export function initHangingBaublesPhysics() {
             angle: 0,       // angle en radians
             omega: 0,       // vitesse angulaire (rad/s)
             bounceY: 0,     // élongation verticale du fil (px)
-            velY: 0         // vitesse verticale sur le fil (px/s)
+            velY: 0,        // vitesse verticale sur le fil (px/s)
+            lastDegStr: '',
+            lastBounceStr: ''
         });
     });
 
@@ -156,10 +166,12 @@ export function initHangingBaublesPhysics() {
         }
     }, { passive: true });
 
-    window.addEventListener('touchend', () => {
+    const clearTouchTracking = () => {
         lastTouchY = null;
         lastTouchX = null;
-    }, { passive: true });
+    };
+    window.addEventListener('touchend', clearTouchTracking, { passive: true });
+    window.addEventListener('touchcancel', clearTouchTracking, { passive: true });
 
     // 3. Support molette / trackpad sur ordinateur (même en butée de page)
     window.addEventListener('wheel', (e) => {
@@ -178,9 +190,53 @@ export function initHangingBaublesPhysics() {
     }, { passive: true });
 
     // Boucle physique 60fps (pendule amorti + ressort vertical)
+    // Se met automatiquement en veille lorsque l'app est en arrière-plan ou qu'un écran plein-écran masque les boules
     let lastFrameTime = performance.now();
+    let rafId = null;
+    let pollTimerId = null;
+
+    function isBaublesOccluded() {
+        if (document.hidden) return true;
+        if (gateOverlay && !gateOverlay.classList.contains('unlocked')) return true;
+        if (fsOverlay && fsOverlay.classList.contains('active')) return true;
+        if (fsQuizOverlay && fsQuizOverlay.classList.contains('active')) return true;
+        if (fsScratchOverlay && fsScratchOverlay.classList.contains('active')) return true;
+        if (fsWheelOverlay && fsWheelOverlay.classList.contains('active')) return true;
+        if (fsDikdikOverlay && fsDikdikOverlay.classList.contains('active')) return true;
+        if (document.querySelector('.intro-montagne-overlay, .intro-capferret-overlay, .intro-museum-overlay, .museum-game-overlay')) {
+            return true;
+        }
+        return false;
+    }
+
+    function scheduleNextFrame() {
+        if (document.hidden) return;
+        if (isBaublesOccluded()) {
+            if (pollTimerId === null) {
+                pollTimerId = window.setTimeout(() => {
+                    pollTimerId = null;
+                    if (!document.hidden) {
+                        if (isBaublesOccluded()) {
+                            scheduleNextFrame();
+                        } else {
+                            lastFrameTime = performance.now();
+                            rafId = requestAnimationFrame(stepPhysics);
+                        }
+                    }
+                }, 220);
+            }
+            return;
+        }
+        rafId = requestAnimationFrame(stepPhysics);
+    }
 
     function stepPhysics(now) {
+        rafId = null;
+        if (isBaublesOccluded()) {
+            scheduleNextFrame();
+            return;
+        }
+
         const dt = clamp((now - lastFrameTime) / 1000, 0.004, 0.035);
         lastFrameTime = now;
         const t = now * 0.001;
@@ -214,19 +270,42 @@ export function initHangingBaublesPhysics() {
             p.velY += accY * dt;
             p.bounceY = clamp(p.bounceY + p.velY * dt, MIN_BOUNCE_Y, MAX_BOUNCE_Y);
 
-            const deg = (p.angle * 180) / Math.PI;
-            p.groupEl.style.transform = `rotate(${deg.toFixed(2)}deg)`;
-
-            if (p.bobEl) {
-                p.bobEl.style.transform = `translate3d(0, ${p.bounceY.toFixed(2)}px, 0)`;
+            const degStr = ((p.angle * 180) / Math.PI).toFixed(2);
+            if (degStr !== p.lastDegStr) {
+                p.lastDegStr = degStr;
+                p.groupEl.style.transform = `rotate(${degStr}deg)`;
             }
-            if (p.threadEl) {
-                p.threadEl.setAttribute('y2', (p.baseThreadY + p.bounceY).toFixed(2));
+
+            const bounceStr = p.bounceY.toFixed(2);
+            if (bounceStr !== p.lastBounceStr) {
+                p.lastBounceStr = bounceStr;
+                if (p.bobEl) {
+                    p.bobEl.style.transform = `translate3d(0, ${bounceStr}px, 0)`;
+                }
+                if (p.threadEl) {
+                    p.threadEl.setAttribute('y2', (p.baseThreadY + p.bounceY).toFixed(2));
+                }
             }
         }
 
-        requestAnimationFrame(stepPhysics);
+        rafId = requestAnimationFrame(stepPhysics);
     }
 
-    requestAnimationFrame(stepPhysics);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            if (rafId !== null) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+            if (pollTimerId !== null) {
+                clearTimeout(pollTimerId);
+                pollTimerId = null;
+            }
+        } else if (rafId === null && pollTimerId === null) {
+            lastFrameTime = performance.now();
+            scheduleNextFrame();
+        }
+    });
+
+    scheduleNextFrame();
 }

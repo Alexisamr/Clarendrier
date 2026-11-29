@@ -24,22 +24,14 @@ import {
     gateError
 } from './dom.js';
 import { openSecretAnswersModal } from './secretNotebook.js';
-import { playMountainIntro } from './intro-montagne.js';
-import { lancerIntroCapFerret } from './intro-capferret.js';
-import { lancerIntroMuseum } from './intro-museum.js';
+import { playIntroLazy, prefetchIntro } from './lazyExperiences.js';
 
 let isGateSubmitBound = false;
 let currentActiveQuestion = null;
 let isPreviewMode = false;
 
 function playIntroByKey(introKey, callbacks = {}) {
-    if (introKey === 'capferret') {
-        lancerIntroCapFerret(callbacks);
-    } else if (introKey === 'museum') {
-        lancerIntroMuseum(callbacks);
-    } else {
-        playMountainIntro(callbacks);
-    }
+    playIntroLazy(introKey, callbacks);
 }
 
 function unlockGateOverlay(instant = false) {
@@ -144,4 +136,8 @@ export function initGate() {
         gateCard.style.display = '';
     }
     gateQuestionEl.textContent = currentActiveQuestion.question;
+
+    // Précharge silencieusement l'animation d'intro prévue pendant que Clara répond
+    const upcomingIntro = getScheduledIntro() || 'mountain';
+    prefetchIntro(upcomingIntro);
 }

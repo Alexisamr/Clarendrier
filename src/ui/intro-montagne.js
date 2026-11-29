@@ -14,7 +14,7 @@
  * ============================================================================
  */
 
-import { clamp, setThemeColor, resetThemeColor } from '../utils/helpers.js';
+import { clamp, setThemeColor, resetThemeColor, releaseCanvasMemory } from '../utils/helpers.js';
 import { drawIntroAlexis, drawIntroClara } from './intro-avatars.js';
 
 /* -------------------------------------------------------------------------
@@ -283,14 +283,20 @@ export function playMountainIntro({ onCovered, onComplete } = {}) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     function resizeCanvases() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-        starsCanvas.width = Math.round(width * dpr);
-        starsCanvas.height = Math.round(height * dpr);
+        const nextW = window.innerWidth;
+        const nextH = window.innerHeight;
+        const targetW = Math.round(nextW * dpr);
+        const targetH = Math.round(nextH * dpr);
+        if (starsCanvas.width === targetW && starsCanvas.height === targetH) return;
+
+        width = nextW;
+        height = nextH;
+        starsCanvas.width = targetW;
+        starsCanvas.height = targetH;
         starsCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        fgCanvas.width = Math.round(width * dpr);
-        fgCanvas.height = Math.round(height * dpr);
+        fgCanvas.width = targetW;
+        fgCanvas.height = targetH;
         fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resizeCanvases();
@@ -367,6 +373,8 @@ export function playMountainIntro({ onCovered, onComplete } = {}) {
         window.removeEventListener('resize', resizeCanvases);
         activeIntroCleanup = null;
 
+        releaseCanvasMemory(starsCanvas);
+        releaseCanvasMemory(fgCanvas);
         overlay.remove();
         resetThemeColor();
         if (typeof onComplete === 'function') onComplete();
@@ -378,6 +386,8 @@ export function playMountainIntro({ onCovered, onComplete } = {}) {
         isFinished = true;
         if (animId !== null) cancelAnimationFrame(animId);
         window.removeEventListener('resize', resizeCanvases);
+        releaseCanvasMemory(starsCanvas);
+        releaseCanvasMemory(fgCanvas);
         overlay.remove();
         resetThemeColor();
     };

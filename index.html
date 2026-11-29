@@ -301,7 +301,7 @@
             <div class="fs-quiz-final-card" id="fs-quiz-final-card" hidden>
                 <span class="fs-quiz-kicker">Souvenir d'été • Cap Ferret</span>
                 <div class="fs-quiz-photo-frame">
-                    <img src="/assets/cap.png" alt="Souvenir Cap Ferret" class="fs-quiz-photo" />
+                    <img data-src="/assets/cap.webp" alt="Souvenir Cap Ferret" class="fs-quiz-photo" decoding="async" />
                 </div>
                 <p class="fs-quiz-final-msg" id="fs-quiz-final-msg">
                     quizz terminé a demain ! (ce bunker dans mon cœur vrmt)
@@ -397,10 +397,10 @@
 
                 <div class="scratch-viewport" id="scratch-viewport">
                     <img
-                        src="/assets/image1.png"
                         alt="Surprise cachée sous la carte à gratter"
                         class="scratch-under-img"
                         id="scratch-under-img"
+                        decoding="async"
                         draggable="false"
                     />
                     <canvas id="scratch-foil-canvas" class="scratch-foil-canvas"></canvas>
@@ -463,9 +463,10 @@
     <div class="fs-dikdik-overlay" id="fs-dikdik-overlay" role="dialog" aria-modal="true" aria-label="Dik-dik" aria-hidden="true">
         <button type="button" class="fs-dikdik-close-btn" id="fs-dikdik-close-btn" aria-label="Fermer l'image">&times;</button>
         <img
-            src="/assets/aistudio/dikdik__1__128d2526.jpg"
+            data-src="/assets/aistudio/dikdik__1__128d2526.jpg"
             alt="Petit dik-dik"
             class="fs-dikdik-img"
+            decoding="async"
             draggable="false"
         />
     </div>

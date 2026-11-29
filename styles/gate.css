@@ -112,7 +112,7 @@
     width: 100%;
     padding: 14px 16px;
     font-family: var(--font-sans);
-    font-size: var(--text-base);
+    font-size: 16px;
     color: var(--text-primary);
     background-color: var(--bg-color);
     border: 1px solid var(--border-color);

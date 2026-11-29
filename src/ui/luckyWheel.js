@@ -26,7 +26,8 @@ import {
     getCryptoRandomFloat,
     clamp,
     createOrResumeAudioContext,
-    closeAudioContextSafely
+    closeAudioContextSafely,
+    releaseCanvasMemory
 } from '../utils/helpers.js';
 import { stopActiveGame, markGameWon, saveAndSyncQuizAnswer } from '../logic/state.js';
 import {
@@ -98,14 +99,154 @@ export function launchFullscreenLuckyWheel(item) {
     const pegStepAngle = (Math.PI * 2) / numPegs;
 
     let size = 318;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    let cachedCanvasRect = null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // Sprites pré-rendus hors-écran pour éviter de recréer 27 dégradés et 16 clous à chaque frame
+    const staticBaseCanvas = document.createElement('canvas');
+    const staticBaseCtx = staticBaseCanvas.getContext('2d');
+    const discCanvas = document.createElement('canvas');
+    const discCtx = discCanvas.getContext('2d');
+    let discSpriteSize = 0;
+
+    function rebuildWheelSprites() {
+        const cx = size / 2;
+        const cy = size / 2 + 8;
+        const outerRadius = size * 0.43;
+        const rimInnerRadius = outerRadius - 13;
+        const hubRadius = outerRadius * 0.19;
+
+        // A. Fond statique (ombre portée + couronne en or brossé)
+        staticBaseCanvas.width = size * dpr;
+        staticBaseCanvas.height = size * dpr;
+        staticBaseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        staticBaseCtx.clearRect(0, 0, size, size);
+
+        staticBaseCtx.fillStyle = 'rgba(26, 33, 30, 0.16)';
+        staticBaseCtx.beginPath();
+        staticBaseCtx.ellipse(cx, cy + 10, outerRadius * 0.96, outerRadius * 0.95, 0, 0, Math.PI * 2);
+        staticBaseCtx.fill();
+
+        const rimGrad = staticBaseCtx.createLinearGradient(cx - outerRadius, cy - outerRadius, cx + outerRadius, cy + outerRadius);
+        rimGrad.addColorStop(0.0, '#A87D3E');
+        rimGrad.addColorStop(0.22, '#E5CA93');
+        rimGrad.addColorStop(0.42, '#FFF3D6');
+        rimGrad.addColorStop(0.58, '#C59B5F');
+        rimGrad.addColorStop(0.78, '#936A30');
+        rimGrad.addColorStop(1.0, '#DFC086');
+
+        staticBaseCtx.fillStyle = rimGrad;
+        staticBaseCtx.beginPath();
+        staticBaseCtx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
+        staticBaseCtx.fill();
+
+        staticBaseCtx.strokeStyle = 'rgba(110, 74, 24, 0.55)';
+        staticBaseCtx.lineWidth = 1.5;
+        staticBaseCtx.stroke();
+
+        staticBaseCtx.strokeStyle = '#1E352B';
+        staticBaseCtx.lineWidth = 2;
+        staticBaseCtx.beginPath();
+        staticBaseCtx.arc(cx, cy, rimInnerRadius, 0, Math.PI * 2);
+        staticBaseCtx.stroke();
+
+        // B. Disque tournant (segments, ombrage radial, étoiles filigranées et 16 clous dorés)
+        discSpriteSize = Math.ceil((outerRadius + 10) * 2);
+        const dHalf = discSpriteSize / 2;
+        discCanvas.width = discSpriteSize * dpr;
+        discCanvas.height = discSpriteSize * dpr;
+        discCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        discCtx.clearRect(0, 0, discSpriteSize, discSpriteSize);
+
+        discCtx.save();
+        discCtx.translate(dHalf, dHalf);
+
+        const sliceGrad = discCtx.createRadialGradient(0, 0, hubRadius, 0, 0, rimInnerRadius);
+        sliceGrad.addColorStop(0, 'rgba(0, 0, 0, 0.08)');
+        sliceGrad.addColorStop(0.65, 'rgba(255, 255, 255, 0)');
+        sliceGrad.addColorStop(1, 'rgba(0, 0, 0, 0.12)');
+
+        for (let i = 0; i < numSegments; i++) {
+            const startA = i * sliceAngle;
+            const endA = startA + sliceAngle;
+            const midA = startA + sliceAngle / 2;
+            const seg = segments[i];
+
+            discCtx.beginPath();
+            discCtx.moveTo(0, 0);
+            discCtx.arc(0, 0, rimInnerRadius - 1, startA, endA);
+            discCtx.closePath();
+
+            discCtx.fillStyle = seg.color;
+            discCtx.fill();
+
+            discCtx.fillStyle = sliceGrad;
+            discCtx.fill();
+
+            discCtx.strokeStyle = '#C59B5F';
+            discCtx.lineWidth = 1.5;
+            discCtx.beginPath();
+            discCtx.moveTo(0, 0);
+            discCtx.lineTo(Math.cos(startA) * (rimInnerRadius - 1), Math.sin(startA) * (rimInnerRadius - 1));
+            discCtx.stroke();
+
+            discCtx.save();
+            discCtx.rotate(midA);
+            const isDarkSlice = seg.colorType === 'green' || seg.colorType === 'red';
+            discCtx.fillStyle = isDarkSlice ? 'rgba(232, 213, 181, 0.78)' : 'rgba(197, 155, 95, 0.82)';
+            discCtx.font = '11px Georgia, serif';
+            discCtx.textAlign = 'center';
+            discCtx.textBaseline = 'middle';
+            discCtx.fillText('✦', rimInnerRadius - 20, 0);
+            discCtx.restore();
+        }
+
+        discCtx.strokeStyle = 'rgba(197, 155, 95, 0.45)';
+        discCtx.lineWidth = 1;
+        discCtx.beginPath();
+        discCtx.arc(0, 0, rimInnerRadius - 8, 0, Math.PI * 2);
+        discCtx.stroke();
+
+        const pegRadiusDist = outerRadius - 6.5;
+        for (let p = 0; p < numPegs; p++) {
+            const pa = p * pegStepAngle;
+            const px = Math.cos(pa) * pegRadiusDist;
+            const py = Math.sin(pa) * pegRadiusDist;
+
+            discCtx.fillStyle = 'rgba(40, 26, 10, 0.45)';
+            discCtx.beginPath();
+            discCtx.arc(px + 0.8, py + 1.2, 3.5, 0, Math.PI * 2);
+            discCtx.fill();
+
+            const pegGrad = discCtx.createRadialGradient(px - 1, py - 1, 0.5, px, py, 3.5);
+            pegGrad.addColorStop(0, '#FFFDF5');
+            pegGrad.addColorStop(0.55, '#E5C687');
+            pegGrad.addColorStop(1, '#8C6226');
+            discCtx.fillStyle = pegGrad;
+            discCtx.beginPath();
+            discCtx.arc(px, py, 3.3, 0, Math.PI * 2);
+            discCtx.fill();
+        }
+
+        discCtx.restore();
+    }
+
+    let isSceneReady = false;
 
     function resizeWheelCanvas() {
-        const rect = wheelCanvas.getBoundingClientRect();
-        size = Math.max(250, Math.round(Math.min(rect.width || 318, rect.height || 318)));
+        cachedCanvasRect = wheelCanvas.getBoundingClientRect();
+        const nextSize = Math.max(250, Math.round(Math.min(cachedCanvasRect.width || 318, cachedCanvasRect.height || 318)));
+        if (nextSize === size && wheelCanvas.width === nextSize * dpr && discSpriteSize > 0) {
+            return;
+        }
+        size = nextSize;
         wheelCanvas.width = size * dpr;
         wheelCanvas.height = size * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        rebuildWheelSprites();
+        if (isSceneReady) {
+            drawWheelScene();
+        }
     }
     resizeWheelCanvas();
     window.addEventListener('resize', resizeWheelCanvas);
@@ -385,6 +526,7 @@ export function launchFullscreenLuckyWheel(item) {
         renderFinishedSummary();
         updateSpinControls();
         syncWheelDataAttributes();
+        wakeWheelLoop();
     };
 
     // Lance un tour dirigé (ou aléatoire rouge au dernier tour) avec physique fluide
@@ -422,6 +564,7 @@ export function launchFullscreenLuckyWheel(item) {
         wheelState = 'spinning';
         updateSpinControls();
         syncWheelDataAttributes();
+        wakeWheelLoop();
     }
 
     wheelSpinBtn.onclick = () => {
@@ -435,7 +578,7 @@ export function launchFullscreenLuckyWheel(item) {
 
     // Interaction directe au doigt / souris sur la roue (glisser-lancer fluide)
     function getPointerAngleFromCenter(clientX, clientY) {
-        const rect = wheelCanvas.getBoundingClientRect();
+        const rect = cachedCanvasRect || wheelCanvas.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
         return Math.atan2(clientY - cy, clientX - cx);
@@ -443,6 +586,7 @@ export function launchFullscreenLuckyWheel(item) {
 
     const onPointerDown = (clientX, clientY) => {
         if (wheelState !== 'idle' || sessionState.finished) return;
+        cachedCanvasRect = wheelCanvas.getBoundingClientRect();
         ensureWheelAudio();
         isDragging = true;
         winningSegmentIndex = -1;
@@ -450,6 +594,7 @@ export function launchFullscreenLuckyWheel(item) {
         smoothedDragOmega = 0;
         dragLastPointerAngle = getPointerAngleFromCenter(clientX, clientY);
         dragLastTime = performance.now();
+        wakeWheelLoop();
     };
 
     const onPointerMove = (clientX, clientY) => {
@@ -467,6 +612,7 @@ export function launchFullscreenLuckyWheel(item) {
 
         dragLastPointerAngle = curAngle;
         dragLastTime = now;
+        wakeWheelLoop();
     };
 
     const onPointerUp = () => {
@@ -495,6 +641,7 @@ export function launchFullscreenLuckyWheel(item) {
     wheelCanvas.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
     window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
     wheelCanvas.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('mouseup', onMouseUp);
@@ -508,119 +655,27 @@ export function launchFullscreenLuckyWheel(item) {
         const rimInnerRadius = outerRadius - 13;
         const hubRadius = outerRadius * 0.19;
 
-        // 1. Ombre portée douce sous la roue
-        ctx.save();
-        ctx.fillStyle = 'rgba(26, 33, 30, 0.16)';
-        ctx.beginPath();
-        ctx.ellipse(cx, cy + 10, outerRadius * 0.96, outerRadius * 0.95, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        // 1 & 2. Ombre portée + Couronne extérieure en Or Brossé (pré-rendus hors-écran)
+        ctx.drawImage(staticBaseCanvas, 0, 0, size, size);
 
-        // 2. Couronne extérieure en Or Brossé (jante de la roue)
-        ctx.save();
-        const rimGrad = ctx.createLinearGradient(cx - outerRadius, cy - outerRadius, cx + outerRadius, cy + outerRadius);
-        rimGrad.addColorStop(0.0, '#A87D3E');
-        rimGrad.addColorStop(0.22, '#E5CA93');
-        rimGrad.addColorStop(0.42, '#FFF3D6');
-        rimGrad.addColorStop(0.58, '#C59B5F');
-        rimGrad.addColorStop(0.78, '#936A30');
-        rimGrad.addColorStop(1.0, '#DFC086');
-
-        ctx.fillStyle = rimGrad;
-        ctx.beginPath();
-        ctx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = 'rgba(110, 74, 24, 0.55)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        ctx.strokeStyle = '#1E352B';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(cx, cy, rimInnerRadius, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-
-        // 3. Quartiers (segments) de la roue en rotation
+        // 3 & 4. Quartiers + étoiles + 16 clous dorés (disque pré-rendu estampillé en rotation)
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(wheelAngle);
+        const halfDisc = discSpriteSize / 2;
+        ctx.drawImage(discCanvas, -halfDisc, -halfDisc, discSpriteSize, discSpriteSize);
 
-        for (let i = 0; i < numSegments; i++) {
-            const startA = i * sliceAngle;
+        if (winningSegmentIndex >= 0) {
+            const startA = winningSegmentIndex * sliceAngle;
             const endA = startA + sliceAngle;
-            const midA = startA + sliceAngle / 2;
-            const seg = segments[i];
-
+            const highlightAlpha = 0.25 + 0.14 * Math.sin(winGlowPulse * 5.5);
             ctx.beginPath();
             ctx.moveTo(0, 0);
             ctx.arc(0, 0, rimInnerRadius - 1, startA, endA);
             ctx.closePath();
-
-            ctx.fillStyle = seg.color;
-            ctx.fill();
-
-            const sliceGrad = ctx.createRadialGradient(0, 0, hubRadius, 0, 0, rimInnerRadius);
-            sliceGrad.addColorStop(0, 'rgba(0, 0, 0, 0.08)');
-            sliceGrad.addColorStop(0.65, 'rgba(255, 255, 255, 0)');
-            sliceGrad.addColorStop(1, 'rgba(0, 0, 0, 0.12)');
-            ctx.fillStyle = sliceGrad;
-            ctx.fill();
-
-            if (i === winningSegmentIndex) {
-                const highlightAlpha = 0.25 + 0.14 * Math.sin(winGlowPulse * 5.5);
-                ctx.fillStyle = `rgba(255, 232, 175, ${highlightAlpha})`;
-                ctx.fill();
-            }
-
-            ctx.strokeStyle = '#C59B5F';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(Math.cos(startA) * (rimInnerRadius - 1), Math.sin(startA) * (rimInnerRadius - 1));
-            ctx.stroke();
-
-            // Petite étoile filigranée (les lots restent secrets jusqu'à l'arrêt pour garder le suspense)
-            ctx.save();
-            ctx.rotate(midA);
-            const isDarkSlice = seg.colorType === 'green' || seg.colorType === 'red';
-            ctx.fillStyle = isDarkSlice ? 'rgba(232, 213, 181, 0.78)' : 'rgba(197, 155, 95, 0.82)';
-            ctx.font = '11px Georgia, serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('✦', rimInnerRadius - 20, 0);
-            ctx.restore();
-        }
-
-        ctx.strokeStyle = 'rgba(197, 155, 95, 0.45)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(0, 0, rimInnerRadius - 8, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // 4. Clous en laiton doré (16 clous sur la jante qui percutent le clapet)
-        const pegRadiusDist = outerRadius - 6.5;
-        for (let p = 0; p < numPegs; p++) {
-            const pa = p * pegStepAngle;
-            const px = Math.cos(pa) * pegRadiusDist;
-            const py = Math.sin(pa) * pegRadiusDist;
-
-            ctx.fillStyle = 'rgba(40, 26, 10, 0.45)';
-            ctx.beginPath();
-            ctx.arc(px + 0.8, py + 1.2, 3.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            const pegGrad = ctx.createRadialGradient(px - 1, py - 1, 0.5, px, py, 3.5);
-            pegGrad.addColorStop(0, '#FFFDF5');
-            pegGrad.addColorStop(0.55, '#E5C687');
-            pegGrad.addColorStop(1, '#8C6226');
-            ctx.fillStyle = pegGrad;
-            ctx.beginPath();
-            ctx.arc(px, py, 3.3, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 232, 175, ${highlightAlpha})`;
             ctx.fill();
         }
-
         ctx.restore();
 
         // 5. Médaillon central (Sceau bordeaux & couronne d'or)
@@ -721,7 +776,27 @@ export function launchFullscreenLuckyWheel(item) {
     let animId = null;
     let lastFrameTime = performance.now();
 
+    function needsAnimationFrame() {
+        if (document.hidden || wheelState === 'revealing') return false;
+        return Boolean(
+            activeSpin ||
+            isDragging ||
+            sparkles.length > 0 ||
+            winningSegmentIndex >= 0 ||
+            Math.abs(clapperAngle) > 0.001 ||
+            Math.abs(clapperOmega) > 0.001
+        );
+    }
+
+    function wakeWheelLoop() {
+        if (animId === null) {
+            lastFrameTime = performance.now();
+            animId = requestAnimationFrame(stepWheel);
+        }
+    }
+
     function stepWheel(now) {
+        animId = null;
         const dt = clamp((now - lastFrameTime) / 1000, 0.001, 0.04);
         lastFrameTime = now;
 
@@ -811,14 +886,20 @@ export function launchFullscreenLuckyWheel(item) {
         }
 
         drawWheelScene();
-        animId = requestAnimationFrame(stepWheel);
+        if (needsAnimationFrame()) {
+            animId = requestAnimationFrame(stepWheel);
+        }
     }
 
-    animId = requestAnimationFrame(stepWheel);
+    isSceneReady = true;
+    drawWheelScene();
 
     activeWheelCleanup = () => {
         clearPendingTimeouts();
-        cancelAnimationFrame(animId);
+        if (animId !== null) {
+            cancelAnimationFrame(animId);
+            animId = null;
+        }
         closeAudioContextSafely(audioCtx);
         resetRevealOverlay();
         if (wheelSummary) {
@@ -833,8 +914,12 @@ export function launchFullscreenLuckyWheel(item) {
         wheelCanvas.removeEventListener('touchstart', onTouchStart);
         window.removeEventListener('touchmove', onTouchMove);
         window.removeEventListener('touchend', onTouchEnd);
+        window.removeEventListener('touchcancel', onTouchEnd);
         wheelCanvas.removeEventListener('mousedown', onMouseDown);
         window.removeEventListener('mousemove', onMouseMove);
         window.removeEventListener('mouseup', onMouseUp);
+        releaseCanvasMemory(staticBaseCanvas);
+        releaseCanvasMemory(discCanvas);
+        releaseCanvasMemory(wheelCanvas);
     };
 }

@@ -9,7 +9,8 @@
  */
 
 import { ASSET_PATHS } from '../data/calendarData.js';
-import { clamp, closeAudioContextSafely } from '../utils/helpers.js';
+import { clamp, closeAudioContextSafely, releaseCanvasMemory } from '../utils/helpers.js';
+import { createScratchMask } from '../logic/scratchMask.js';
 import {
     stopActiveGame,
     isCardScratched,
@@ -87,11 +88,13 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
     fsScratchOverlay.classList.add('active');
     fsScratchOverlay.setAttribute('aria-hidden', 'false');
 
-    const foilCtx = scratchFoilCanvas.getContext('2d', { willReadFrequently: true });
+    const foilCtx = scratchFoilCanvas.getContext('2d');
     const fxCtx = scratchFxCanvas.getContext('2d');
 
     let vw = 300;
     let vh = 400;
+    let viewportRect = null;
+    let scratchMask = createScratchMask(vw, vh);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     // Synthèse audio Web Audio API pour le bruit réaliste de pièce qui gratte
@@ -132,8 +135,9 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
                 whiteNoise.start(0);
             }
 
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
+            if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+                const p = audioCtx.resume();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
             }
 
             const normSpeed = Math.min(1, speed / 26);
@@ -186,11 +190,17 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
         });
     }
 
+    function refreshViewportRect() {
+        viewportRect = scratchViewport.getBoundingClientRect();
+        return viewportRect;
+    }
+
     // Dessine une pellicule dorée métallisée ultra-réaliste
     function renderMetallicGoldFoil(card, idx) {
-        const rect = scratchViewport.getBoundingClientRect();
+        const rect = refreshViewportRect();
         vw = Math.max(240, Math.round(rect.width));
         vh = Math.max(300, Math.round(rect.height));
+        scratchMask = createScratchMask(vw, vh);
 
         scratchFoilCanvas.width = vw * dpr;
         scratchFoilCanvas.height = vh * dpr;
@@ -383,18 +393,7 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
     }
 
     function computeScratchedPercentage() {
-        const imgData = foilCtx.getImageData(0, 0, scratchFoilCanvas.width, scratchFoilCanvas.height).data;
-        let transparentPixels = 0;
-        let totalSampled = 0;
-        const step = 16 * 4;
-
-        for (let i = 3; i < imgData.length; i += step) {
-            totalSampled++;
-            if (imgData[i] < 128) {
-                transparentPixels++;
-            }
-        }
-        return totalSampled > 0 ? Math.min(100, Math.round((transparentPixels / totalSampled) * 100)) : 0;
+        return Math.min(100, Math.round(scratchMask.getClearedRatio() * 100));
     }
 
     function revealCaptionIfNeeded(card, pct) {
@@ -462,14 +461,16 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
     }
 
     function scratchTo(clientX, clientY) {
-        const rect = scratchViewport.getBoundingClientRect();
+        const rect = viewportRect || refreshViewportRect();
         const x = clientX - rect.left;
         const y = clientY - rect.top;
 
         pointerPos = { x, y };
+        ensureFxLoopRunning();
 
         if (!lastPt) {
             stampCoinScratch(x, y, 0);
+            scratchMask.markCircle(x, y, COIN_SCRATCH_RADIUS * 1.04);
             spawnFoilShavings(x, y, 0, -10, 3);
             lastPt = { x, y };
             return;
@@ -487,6 +488,7 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
                 const iy = lastPt.y + (dy * s) / steps;
                 stampCoinScratch(ix, iy, angle);
             }
+            scratchMask.markStroke(lastPt.x, lastPt.y, x, y, COIN_SCRATCH_RADIUS * 1.04);
 
             spawnFoilShavings(x, y, dx, dy, Math.min(6, Math.ceil(dist / 5)));
             triggerScratchSound(dist);
@@ -544,11 +546,19 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
         fxCtx.restore();
     }
 
-    // Boucle d'animation des copeaux d'or et de la pièce de monnaie dorée
+    // Boucle d'animation à la demande des copeaux d'or et de la pièce (0% CPU au repos)
     let fxAnimId = null;
     let lastFxTime = performance.now();
 
+    function ensureFxLoopRunning() {
+        if (fxAnimId === null) {
+            lastFxTime = performance.now();
+            fxAnimId = requestAnimationFrame(fxLoop);
+        }
+    }
+
     function fxLoop(now) {
+        fxAnimId = null;
         const dt = clamp((now - lastFxTime) / 1000, 0.005, 0.04);
         lastFxTime = now;
 
@@ -582,12 +592,15 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
             drawScratchCoin(pointerPos.x, pointerPos.y);
         }
 
-        fxAnimId = requestAnimationFrame(fxLoop);
+        if (isScratching || shavings.length > 0) {
+            fxAnimId = requestAnimationFrame(fxLoop);
+        }
     }
 
     const onTouchStart = (e) => {
         isScratching = true;
         lastPt = null;
+        refreshViewportRect();
         if (e.touches && e.touches.length > 0) {
             scratchTo(e.touches[0].clientX, e.touches[0].clientY);
         }
@@ -606,11 +619,13 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
         lastPt = null;
         pointerPos = null;
         checkProgress();
+        ensureFxLoopRunning();
     };
 
     const onMouseDown = (e) => {
         isScratching = true;
         lastPt = null;
+        refreshViewportRect();
         scratchTo(e.clientX, e.clientY);
     };
 
@@ -623,26 +638,38 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
         onTouchEnd();
     };
 
+    const onResize = () => {
+        refreshViewportRect();
+    };
+
     scratchFoilCanvas.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
     window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
 
     scratchFoilCanvas.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('mouseup', onMouseUp);
 
     loadCard(currentCardIndex);
-    fxAnimId = requestAnimationFrame(fxLoop);
 
     activeScratchCleanup = () => {
-        cancelAnimationFrame(fxAnimId);
+        if (fxAnimId !== null) {
+            cancelAnimationFrame(fxAnimId);
+            fxAnimId = null;
+        }
         clearTimeout(soundTimeout);
         closeAudioContextSafely(audioCtx);
         scratchFoilCanvas.removeEventListener('touchstart', onTouchStart);
         window.removeEventListener('touchmove', onTouchMove);
         window.removeEventListener('touchend', onTouchEnd);
+        window.removeEventListener('touchcancel', onTouchEnd);
+        window.removeEventListener('resize', onResize);
         scratchFoilCanvas.removeEventListener('mousedown', onMouseDown);
         window.removeEventListener('mousemove', onMouseMove);
         window.removeEventListener('mouseup', onMouseUp);
+        releaseCanvasMemory(scratchFoilCanvas);
+        releaseCanvasMemory(scratchFxCanvas);
     };
 }

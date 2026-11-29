@@ -96,6 +96,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    touch-action: manipulation;
     transition: transform 0.15s ease, background-color 0.2s ease;
 }
 
@@ -172,6 +173,7 @@
     color: var(--text-primary);
     text-align: left;
     cursor: pointer;
+    touch-action: manipulation;
     transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.12s ease;
     line-height: 1.38;
 }
@@ -198,7 +200,7 @@
     min-height: 92px;
     padding: 13px 15px;
     font-family: var(--font-sans);
-    font-size: 0.94rem;
+    font-size: 16px;
     line-height: 1.45;
     color: var(--text-primary);
     background-color: var(--bg-color);

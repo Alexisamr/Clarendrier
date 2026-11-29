@@ -13,7 +13,7 @@
  */
 
 import { UI_TEXTS } from '../data/calendarData.js';
-import { clamp, setThemeColor } from '../utils/helpers.js';
+import { clamp, setThemeColor, releaseCanvasMemory } from '../utils/helpers.js';
 import {
     stopActiveGame,
     setActiveGameCleanup,
@@ -73,26 +73,45 @@ export function launchFullscreenMidnightSwim(item) {
     const canvas = ferretCanvas;
     const ctx = canvas.getContext('2d');
 
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    let width = 0;
+    let height = 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    let baseHorizonY = height * 0.43;
-    let baseShorelineY = height * 0.82;
+    // Sprite radial pré-rendu pour les 240 particules de phytoplancton (0 createRadialGradient par frame)
+    const planktonSprite = document.createElement('canvas');
+    planktonSprite.width = 32;
+    planktonSprite.height = 32;
+    {
+        const pCtx = planktonSprite.getContext('2d');
+        const g = pCtx.createRadialGradient(16, 16, 0.8, 16, 16, 16);
+        g.addColorStop(0, 'rgba(200, 255, 248, 1)');
+        g.addColorStop(0.45, 'rgba(0, 245, 212, 0.65)');
+        g.addColorStop(1, 'rgba(0, 190, 255, 0)');
+        pCtx.fillStyle = g;
+        pCtx.fillRect(0, 0, 32, 32);
+    }
+
+    let baseHorizonY = window.innerHeight * 0.43;
+    let baseShorelineY = window.innerHeight * 0.82;
     let horizonY = baseHorizonY;     // Ligne d'horizon où le ciel étoilé touche l'océan
     let shorelineY = baseShorelineY; // Limite entre le sable en bas et l'eau peu profonde
 
     // Alexis assis sur la plage (non jouable, fin et tout beige, à côté du point de départ de Clara)
     const alexis = {
-        x: width * 0.36,
-        y: shorelineY + (height - shorelineY) * 0.48
+        x: window.innerWidth * 0.36,
+        y: shorelineY + (window.innerHeight - shorelineY) * 0.48
     };
 
     let skyExpandBlend = 0;
 
     function resizeCanvas() {
-        width = window.innerWidth;
-        height = window.innerHeight;
+        const nextW = window.innerWidth;
+        const nextH = window.innerHeight;
+        if (nextW === width && nextH === height && canvas.width === nextW * dpr && canvas.height === nextH * dpr) {
+            return;
+        }
+        width = nextW;
+        height = nextH;
         canvas.width = width * dpr;
         canvas.height = height * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -197,15 +216,21 @@ export function launchFullscreenMidnightSwim(item) {
     // Moteur audio procédural (vagues très graves & puissantes, musique romantique évolutive)
     const nightAudio = createMidnightAudioEngine();
 
+    let lastMidnightSyncKey = '';
+
     function syncMidnightStateAttributes(inWater) {
         const phase = finaleShown || constellationProgress >= HEART_STAR_COUNT
             ? 'completed'
             : (stargazePhase
                 ? 'stargaze'
                 : (player.isHugging ? 'hug' : (inWater ? 'water' : 'beach')));
+        const musicMode = nightAudio.getMusicMode();
+        const key = `${phase}|${constellationProgress}|${musicMode}`;
+        if (key === lastMidnightSyncKey) return;
+        lastMidnightSyncKey = key;
         fsOverlay.dataset.midnightPhase = phase;
         fsOverlay.dataset.constellationProgress = String(constellationProgress);
-        fsOverlay.dataset.musicMode = nightAudio.getMusicMode();
+        fsOverlay.dataset.musicMode = musicMode;
     }
     syncMidnightStateAttributes(false);
 
@@ -461,6 +486,7 @@ export function launchFullscreenMidnightSwim(item) {
     canvas.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
     window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
     canvas.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('mouseup', onMouseUp);
@@ -596,6 +622,8 @@ export function launchFullscreenMidnightSwim(item) {
                     : 'rgba(225, 252, 255, 0.86)';
                 ctx.lineWidth = isHeartDone ? 2.6 : 2.1;
 
+                // 1 seul path + 1 seul stroke pour toute la constellation (1 passe shadowBlur au lieu de 12 sur iOS)
+                ctx.beginPath();
                 for (let seg = 0; seg < segmentsToDraw; seg++) {
                     const t0 = HEART_STAR_ANGLES[seg];
                     const t1 = HEART_STAR_ANGLES[seg + 1];
@@ -603,12 +631,10 @@ export function launchFullscreenMidnightSwim(item) {
                     const tEnd = t0 + (t1 - t0) * frac;
                     const arcPts = sampleHeartArc(t0, tEnd, heartCenterX, heartCenterY, heartScale, 18);
 
-                    ctx.beginPath();
                     for (let j = 0; j < arcPts.length; j++) {
                         if (j === 0) ctx.moveTo(arcPts[j].x, arcPts[j].y);
                         else ctx.lineTo(arcPts[j].x, arcPts[j].y);
                     }
-                    ctx.stroke();
                 }
 
                 // Arc de fermeture finale (entre la 12e étoile et la pointe basse)
@@ -618,13 +644,12 @@ export function launchFullscreenMidnightSwim(item) {
                     const tEnd = t0 + (t1 - t0) * closingArcProgress;
                     const closePts = sampleHeartArc(t0, tEnd, heartCenterX, heartCenterY, heartScale, 20);
 
-                    ctx.beginPath();
                     for (let j = 0; j < closePts.length; j++) {
                         if (j === 0) ctx.moveTo(closePts[j].x, closePts[j].y);
                         else ctx.lineTo(closePts[j].x, closePts[j].y);
                     }
-                    ctx.stroke();
                 }
+                ctx.stroke();
                 ctx.restore();
             }
 
@@ -822,16 +847,14 @@ export function launchFullscreenMidnightSwim(item) {
         ctx.fillRect(0, horizonY, width, shorelineY - horizonY + 4);
 
         // Reflets des étoiles à la surface du film d'eau calme
-        ctx.save();
+        ctx.fillStyle = 'rgba(200, 230, 255, 0.14)';
         for (let i = 0; i < 45; i++) {
             const st = stars[i * 5];
             if (!st) continue;
             const rx = st.nx * width + Math.sin(t * 1.5 + i) * 4;
             const ry = horizonY + (1 - st.ny) * (shorelineY - horizonY) * 0.65;
-            ctx.fillStyle = 'rgba(200, 230, 255, 0.14)';
             ctx.fillRect(rx - 4, ry, 8, 1.1);
         }
-        ctx.restore();
 
         // Bancs de phytoplancton ambiants très doux sous l'eau
         ctx.save();
@@ -936,7 +959,7 @@ export function launchFullscreenMidnightSwim(item) {
             ctx.stroke();
         }
 
-        // Particules lumineuses de phytoplancton
+        // Particules lumineuses de phytoplancton (estampillage rapide du sprite radial pré-rendu)
         for (let i = planktonParticles.length - 1; i >= 0; i--) {
             const pt = planktonParticles[i];
             pt.x += pt.vx * dt;
@@ -949,15 +972,11 @@ export function launchFullscreenMidnightSwim(item) {
                 continue;
             }
             const a = Math.min(1, pt.life / 0.8) * 0.55;
-            const pGrad = ctx.createRadialGradient(pt.x, pt.y, 0.2, pt.x, pt.y, pt.r * 2.6);
-            pGrad.addColorStop(0, `rgba(200, 255, 248, ${a})`);
-            pGrad.addColorStop(0.45, `rgba(0, 245, 212, ${a * 0.65})`);
-            pGrad.addColorStop(1, 'rgba(0, 190, 255, 0)');
-            ctx.fillStyle = pGrad;
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, pt.r * 2.6, 0, Math.PI * 2);
-            ctx.fill();
+            const rad = pt.r * 2.6;
+            ctx.globalAlpha = a;
+            ctx.drawImage(planktonSprite, pt.x - rad, pt.y - rad, rad * 2, rad * 2);
         }
+        ctx.globalAlpha = 1;
 
         // Aura bioluminescente bleu turquoise adoucie autour de Clara dans l'eau
         const inWater = player.y < shorelineY && player.hugBlend < 0.3;
@@ -1675,11 +1694,13 @@ export function launchFullscreenMidnightSwim(item) {
         canvas.removeEventListener('touchstart', onTouchStart);
         window.removeEventListener('touchmove', onTouchMove);
         window.removeEventListener('touchend', onTouchEnd);
+        window.removeEventListener('touchcancel', onTouchEnd);
         canvas.removeEventListener('mousedown', onMouseDown);
         window.removeEventListener('mousemove', onMouseMove);
         window.removeEventListener('mouseup', onMouseUp);
         window.removeEventListener('keydown', onKeyDown);
         window.removeEventListener('keyup', onKeyUp);
         window.removeEventListener('resize', resizeCanvas);
+        releaseCanvasMemory(planktonSprite);
     });
 }

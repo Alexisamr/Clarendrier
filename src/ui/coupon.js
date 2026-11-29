@@ -110,6 +110,12 @@ export function launchFullscreenCoupon(item) {
     let cutProgress = 0; // 0 à 1
     let isDragging = false;
     let isTorn = false;
+    let perfRect = null;
+
+    function refreshPerfRect() {
+        perfRect = couponPerfZone.getBoundingClientRect();
+        return perfRect;
+    }
 
     function updateCutVisuals(progress) {
         cutProgress = clamp(progress, 0, 1);
@@ -117,7 +123,7 @@ export function launchFullscreenCoupon(item) {
         couponCutLine.style.width = `${pct.toFixed(1)}%`;
 
         // Déplace les ciseaux le long de la ligne pointillée (de 22px à largeur - 22px)
-        const rect = couponPerfZone.getBoundingClientRect();
+        const rect = perfRect || refreshPerfRect();
         const minX = PERFORATION_PADDING_PX;
         const maxX = Math.max(minX + 10, rect.width - PERFORATION_PADDING_PX);
         const handleX = minX + (maxX - minX) * cutProgress;
@@ -154,7 +160,7 @@ export function launchFullscreenCoupon(item) {
 
     function handlePointerX(clientX) {
         if (isTorn) return;
-        const rect = couponPerfZone.getBoundingClientRect();
+        const rect = perfRect || refreshPerfRect();
         const usableW = Math.max(40, rect.width - PERFORATION_PADDING_PX * 2);
         const rel = (clientX - (rect.left + PERFORATION_PADDING_PX)) / usableW;
 
@@ -173,6 +179,7 @@ export function launchFullscreenCoupon(item) {
     const onTouchStart = (e) => {
         if (isTorn) return;
         isDragging = true;
+        refreshPerfRect();
         if (e.touches && e.touches.length > 0) {
             handlePointerX(e.touches[0].clientX);
         }
@@ -192,6 +199,7 @@ export function launchFullscreenCoupon(item) {
     const onMouseDown = (e) => {
         if (isTorn) return;
         isDragging = true;
+        refreshPerfRect();
         handlePointerX(e.clientX);
     };
 
@@ -204,9 +212,14 @@ export function launchFullscreenCoupon(item) {
         isDragging = false;
     };
 
+    const onResize = () => {
+        refreshPerfRect();
+    };
+
     // Permet aussi de tapoter les ciseaux pour avancer cran par cran si besoin
     const onScissorsClick = () => {
         if (isTorn) return;
+        refreshPerfRect();
         updateCutVisuals(cutProgress + SCISSORS_CLICK_STEP);
         if (cutProgress >= TEAR_COMPLETE_THRESHOLD) {
             completeTearOff();
@@ -216,18 +229,25 @@ export function launchFullscreenCoupon(item) {
     couponPerfZone.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
     window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
 
     couponPerfZone.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('mouseup', onMouseUp);
     couponScissorsHandle.addEventListener('click', onScissorsClick);
 
-    requestAnimationFrame(() => updateCutVisuals(0));
+    requestAnimationFrame(() => {
+        refreshPerfRect();
+        updateCutVisuals(0);
+    });
 
     activeCouponCleanup = () => {
         couponPerfZone.removeEventListener('touchstart', onTouchStart);
         window.removeEventListener('touchmove', onTouchMove);
         window.removeEventListener('touchend', onTouchEnd);
+        window.removeEventListener('touchcancel', onTouchEnd);
+        window.removeEventListener('resize', onResize);
         couponPerfZone.removeEventListener('mousedown', onMouseDown);
         window.removeEventListener('mousemove', onMouseMove);
         window.removeEventListener('mouseup', onMouseUp);

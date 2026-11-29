@@ -20,20 +20,30 @@ import {
     fsCouponOverlay,
     fsQuizOverlay,
     fsOverlay,
+    fsWheelOverlay,
     fsDikdikOverlay
 } from './dom.js';
 import { closeDikdikFullscreen } from './dikdikEasterEgg.js';
-import { launchFullscreenQuiz, closeFullscreenQuiz } from './quiz.js';
-import { launchFullscreenCoupon, closeFullscreenCoupon } from './coupon.js';
 import {
-    getNormalizedScratchCards,
-    launchFullscreenScratchCard,
-    closeFullscreenScratchCard
-} from './scratchCard.js';
-import { launchFullscreenFerretGame, closeFullscreenGame } from './ferretGame.js';
-import { launchFullscreenMidnightSwim } from './midnightSwim.js';
-import { launchFullscreenLuckyWheel } from './luckyWheel.js';
-import { launchFullscreenMuseumGame } from './museumGame.js';
+    prefetchGameExperience,
+    launchGameExperience,
+    closeLoadedExperience
+} from './lazyExperiences.js';
+
+function getNormalizedScratchCardsLocal(item, defaultLabel = 'Carte à gratter') {
+    if (Array.isArray(item.cards) && item.cards.length > 0) {
+        return item.cards;
+    }
+    return [
+        {
+            id: `day${item.day}_img1`,
+            label: defaultLabel,
+            imageSrc: item.imageSrc || ASSET_PATHS.SCRATCH_DAY6_IMG1,
+            revealThreshold: 55,
+            caption: ''
+        }
+    ];
+}
 
 const MOBILE_USER_AGENT_REGEX = /iPhone|iPad|iPod|Android/i;
 const SPOTIFY_FALLBACK_DELAY_MS = 650;
@@ -68,7 +78,7 @@ function renderFerretModalContent(item, hasWon) {
             </div>
         `;
     launchBox.addEventListener('click', () => {
-        launchFullscreenFerretGame(item);
+        launchGameExperience('ferret', item);
     });
     modalBody.appendChild(launchBox);
 }
@@ -79,7 +89,7 @@ function renderQuizModalContent(item, hasWon) {
         wonWrap.style.marginBottom = '16px';
         wonWrap.innerHTML = `
                 <div class="fs-quiz-photo-frame" style="margin: 4px 0 12px;">
-                    <img src="${item.finalImage || ASSET_PATHS.QUIZ_FINAL_CAP}" alt="Souvenir Cap Ferret" class="fs-quiz-photo" style="max-height: 240px;" />
+                    <img src="${item.finalImage || ASSET_PATHS.QUIZ_FINAL_CAP}" alt="Souvenir Cap Ferret" class="fs-quiz-photo" decoding="async" style="max-height: 240px;" />
                 </div>
                 <div style="font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; color: var(--text-primary);">
                     ${item.finalMessage}
@@ -100,7 +110,7 @@ function renderQuizModalContent(item, hasWon) {
             </div>
         `;
     quizBox.addEventListener('click', () => {
-        launchFullscreenQuiz(item);
+        launchGameExperience('quiz_ete', item);
     });
     modalBody.appendChild(quizBox);
 }
@@ -135,7 +145,7 @@ function renderCouponModalContent(item, hasWon) {
             </div>
         `;
     couponBox.addEventListener('click', () => {
-        launchFullscreenCoupon(item);
+        launchGameExperience('coupon', item);
     });
     modalBody.appendChild(couponBox);
 }
@@ -183,7 +193,7 @@ function renderSpotifyModalContent(item) {
 }
 
 function renderScratchCardModalContent(item) {
-    const cards = getNormalizedScratchCards(item, 'Carte à gratter');
+    const cards = getNormalizedScratchCardsLocal(item, 'Carte à gratter');
     let anyScratched = false;
 
     // Affiche les cartes déjà grattées dans la modale
@@ -194,7 +204,7 @@ function renderScratchCardModalContent(item) {
             wonWrap.style.marginBottom = '18px';
             wonWrap.innerHTML = `
                     <div class="fs-quiz-photo-frame" style="margin: 4px 0 8px;">
-                        <img src="${card.imageSrc}" alt="Souvenir découvert ${idx + 1}" class="fs-quiz-photo" style="max-height: 290px; width: 100%; object-fit: cover;" />
+                        <img src="${card.imageSrc}" alt="Souvenir découvert ${idx + 1}" class="fs-quiz-photo" decoding="async" style="max-height: 290px; width: 100%; object-fit: cover;" />
                     </div>
                     ${card.caption ? `<div style="font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">${card.caption}</div>` : ''}
                 `;
@@ -216,7 +226,7 @@ function renderScratchCardModalContent(item) {
                 </div>
             `;
         scratchBox.addEventListener('click', () => {
-            launchFullscreenScratchCard(item, idx);
+            launchGameExperience('scratch_card', item, idx);
         });
         modalBody.appendChild(scratchBox);
     });
@@ -246,7 +256,7 @@ function renderMidnightSwimModalContent(item, hasWon) {
             </div>
         `;
     launchBox.addEventListener('click', () => {
-        launchFullscreenMidnightSwim(item);
+        launchGameExperience('midnight_swim', item);
     });
     modalBody.appendChild(launchBox);
 }
@@ -265,7 +275,7 @@ function renderLuckyWheelModalContent(item) {
         `;
     wheelBox.addEventListener('click', () => {
         closeModal();
-        launchFullscreenLuckyWheel(item);
+        launchGameExperience('lucky_wheel', item);
     });
     modalBody.appendChild(wheelBox);
 }
@@ -285,7 +295,7 @@ function renderMuseumGalleryModalContent(item, hasWon) {
         `;
     launchBox.addEventListener('click', () => {
         closeModal();
-        launchFullscreenMuseumGame(item);
+        launchGameExperience('museum_gallery', item);
     });
     modalBody.appendChild(launchBox);
 }
@@ -317,6 +327,10 @@ export function openModal(item) {
         modalBody.innerHTML = `<div>${item.content}</div>`;
     }
 
+    if (item.game) {
+        prefetchGameExperience(item.game);
+    }
+
     modalOverlay.classList.add('active');
     modalOverlay.setAttribute('aria-hidden', 'false');
     requestAnimationFrame(() => {
@@ -335,13 +349,15 @@ export function initModalAndEscapeListeners() {
             if (fsDikdikOverlay && fsDikdikOverlay.classList.contains('active')) {
                 closeDikdikFullscreen();
             } else if (fsScratchOverlay && fsScratchOverlay.classList.contains('active')) {
-                closeFullscreenScratchCard();
+                closeLoadedExperience('scratch_card');
             } else if (fsCouponOverlay && fsCouponOverlay.classList.contains('active')) {
-                closeFullscreenCoupon();
+                closeLoadedExperience('coupon');
             } else if (fsQuizOverlay && fsQuizOverlay.classList.contains('active')) {
-                closeFullscreenQuiz();
+                closeLoadedExperience('quiz_ete');
+            } else if (fsWheelOverlay && fsWheelOverlay.classList.contains('active')) {
+                closeLoadedExperience('lucky_wheel');
             } else if (fsOverlay.classList.contains('active')) {
-                closeFullscreenGame();
+                closeLoadedExperience('ferret');
             } else if (modalOverlay.classList.contains('active')) {
                 closeModal();
             }

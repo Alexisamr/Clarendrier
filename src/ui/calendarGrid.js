@@ -47,6 +47,7 @@ function getStandardCardMarkup(day) {
 
 export function renderGrid() {
     gridEl.innerHTML = '';
+    const fragment = document.createDocumentFragment();
 
     calendarData.forEach((item) => {
         const card = document.createElement('div');
@@ -97,6 +98,8 @@ export function renderGrid() {
             openModal(item);
         });
 
-        gridEl.appendChild(card);
+        fragment.appendChild(card);
     });
+
+    gridEl.appendChild(fragment);
 }

@@ -56,6 +56,7 @@
     border: none;
     padding: 0;
     cursor: pointer;
+    touch-action: manipulation;
     border-radius: 6px;
 }
 
@@ -119,6 +120,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    touch-action: manipulation;
     transition: transform 0.15s ease, background-color 0.2s ease;
 }
 
@@ -151,6 +153,7 @@
     justify-content: center;
     position: relative;
     cursor: pointer;
+    touch-action: manipulation;
     box-shadow: var(--shadow-card);
     transition: transform 0.18s var(--ease-out-expo),
                 box-shadow 0.22s ease,

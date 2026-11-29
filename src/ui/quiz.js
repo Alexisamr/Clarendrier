@@ -56,6 +56,14 @@ export function launchFullscreenQuiz(item) {
     fsQuizCard.hidden = false;
     fsQuizFinalCard.hidden = true;
 
+    const finalPhoto = fsQuizFinalCard ? fsQuizFinalCard.querySelector('.fs-quiz-photo') : null;
+    if (finalPhoto) {
+        const targetSrc = item.finalImage || finalPhoto.dataset.src;
+        if (targetSrc && finalPhoto.getAttribute('src') !== targetSrc) {
+            finalPhoto.src = targetSrc;
+        }
+    }
+
     function renderDots(allDone = false) {
         fsQuizDots.innerHTML = '';
         questions.forEach((_, idx) => {

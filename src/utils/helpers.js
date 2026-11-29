@@ -91,8 +91,11 @@ export function createOrResumeAudioContext(existingCtx, onInit) {
                 onInit(ctx);
             }
         }
-        if (ctx.state === 'suspended') {
-            ctx.resume();
+        if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+            const p = ctx.resume();
+            if (p && typeof p.catch === 'function') {
+                p.catch(() => {});
+            }
         }
         return ctx;
     } catch {
@@ -107,6 +110,15 @@ export function closeAudioContextSafely(audioCtx) {
     if (audioCtx && audioCtx.state !== 'closed') {
         audioCtx.close().catch(() => {});
     }
+}
+
+/**
+ * Libère immédiatement la mémoire texture GPU d'un canvas hors-écran ou fermé (crucial sur iOS WebKit).
+ */
+export function releaseCanvasMemory(canvas) {
+    if (!canvas) return;
+    canvas.width = 0;
+    canvas.height = 0;
 }
 
 const DEFAULT_THEME_COLOR = '#FAF7F2';

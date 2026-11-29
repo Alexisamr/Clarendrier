@@ -8,7 +8,7 @@
  */
 
 import { UI_TEXTS } from '../data/calendarData.js';
-import { lerpColor, clamp, setThemeColor, resetThemeColor } from '../utils/helpers.js';
+import { lerpColor, clamp, setThemeColor, resetThemeColor, releaseCanvasMemory } from '../utils/helpers.js';
 import {
     stopActiveGame,
     setActiveGameCleanup,
@@ -47,6 +47,7 @@ export function closeFullscreenGame() {
     fsOverlay.classList.remove('active');
     fsOverlay.setAttribute('aria-hidden', 'true');
     fsEndCard.classList.remove('visible');
+    releaseCanvasMemory(ferretCanvas);
     resetThemeColor();
 }
 
@@ -72,13 +73,18 @@ export function launchFullscreenFerretGame(item) {
     const canvas = ferretCanvas;
     const ctx = canvas.getContext('2d');
 
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    let width = 0;
+    let height = 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     function resizeCanvas() {
-        width = window.innerWidth;
-        height = window.innerHeight;
+        const nextW = window.innerWidth;
+        const nextH = window.innerHeight;
+        if (nextW === width && nextH === height && canvas.width === nextW * dpr && canvas.height === nextH * dpr) {
+            return;
+        }
+        width = nextW;
+        height = nextH;
         canvas.width = width * dpr;
         canvas.height = height * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1100,7 +1106,15 @@ export function launchFullscreenFerretGame(item) {
         fsEndCard.classList.add('visible');
     }
 
+    let lastHudPct = -1;
+    let lastHudTimer = '';
+
     function loop(now) {
+        if (document.hidden) {
+            lastTime = now;
+            animId = requestAnimationFrame(loop);
+            return;
+        }
         const dt = Math.min((now - lastTime) / 1000, 0.1);
         lastTime = now;
 
@@ -1365,9 +1379,16 @@ export function launchFullscreenFerretGame(item) {
         ctx.restore();
 
         const pct = Math.floor(altitude);
-        fsAltText.textContent = `${pct}%`;
-        fsAltBar.style.width = `${pct}%`;
-        fsTimer.textContent = bikeTimeLeft > 0 ? `🚲 ${Math.ceil(timeLeft)}s` : `☀️ ${Math.ceil(timeLeft)}s`;
+        if (pct !== lastHudPct) {
+            lastHudPct = pct;
+            fsAltText.textContent = `${pct}%`;
+            fsAltBar.style.width = `${pct}%`;
+        }
+        const timerStr = bikeTimeLeft > 0 ? `🚲 ${Math.ceil(timeLeft)}s` : `☀️ ${Math.ceil(timeLeft)}s`;
+        if (timerStr !== lastHudTimer) {
+            lastHudTimer = timerStr;
+            fsTimer.textContent = timerStr;
+        }
 
         if (isRunning) {
             if (altitude >= 100) {

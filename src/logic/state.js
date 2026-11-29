@@ -34,15 +34,36 @@ import {
 function readJsonFromStorage(key, fallbackValue) {
     try {
         const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallbackValue;
+        const parsed = raw ? JSON.parse(raw) : fallbackValue;
+        return parsed ?? fallbackValue;
     } catch {
         return fallbackValue;
     }
 }
 
-export const openedDays = JSON.parse(localStorage.getItem(STORAGE_KEYS.OPENED_DAYS)) || [];
-export const gamesWon = JSON.parse(localStorage.getItem(STORAGE_KEYS.GAMES_WON)) || [];
-export const scratchedCardIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.SCRATCHED_CARDS) || '[]');
+function writeStorageItem(key, value) {
+    try {
+        localStorage.setItem(key, value);
+    } catch {
+        // Ignore les erreurs de quota / navigation privée iOS Safari
+    }
+}
+
+function removeStorageItem(key) {
+    try {
+        localStorage.removeItem(key);
+    } catch {
+        // Ignore en navigation privée
+    }
+}
+
+const savedOpenedDays = readJsonFromStorage(STORAGE_KEYS.OPENED_DAYS, []);
+const savedGamesWon = readJsonFromStorage(STORAGE_KEYS.GAMES_WON, []);
+const savedScratchedCards = readJsonFromStorage(STORAGE_KEYS.SCRATCHED_CARDS, []);
+
+export const openedDays = Array.isArray(savedOpenedDays) ? savedOpenedDays : [];
+export const gamesWon = Array.isArray(savedGamesWon) ? savedGamesWon : [];
+export const scratchedCardIds = Array.isArray(savedScratchedCards) ? savedScratchedCards : [];
 
 let activeGameCleanup = null;
 
@@ -70,7 +91,7 @@ export function isDayOpened(dayNumber) {
 export function markDayOpened(dayNumber) {
     if (!openedDays.includes(dayNumber)) {
         openedDays.push(dayNumber);
-        localStorage.setItem(STORAGE_KEYS.OPENED_DAYS, JSON.stringify(openedDays));
+        writeStorageItem(STORAGE_KEYS.OPENED_DAYS, JSON.stringify(openedDays));
         return true;
     }
     return false;
@@ -83,7 +104,7 @@ export function hasWonGame(dayNumber) {
 export function markGameWon(dayNumber) {
     if (!gamesWon.includes(dayNumber)) {
         gamesWon.push(dayNumber);
-        localStorage.setItem(STORAGE_KEYS.GAMES_WON, JSON.stringify(gamesWon));
+        writeStorageItem(STORAGE_KEYS.GAMES_WON, JSON.stringify(gamesWon));
     }
 }
 
@@ -94,7 +115,7 @@ export function isCardScratched(cardId) {
 export function markCardScratched(cardId) {
     if (!scratchedCardIds.includes(cardId)) {
         scratchedCardIds.push(cardId);
-        localStorage.setItem(STORAGE_KEYS.SCRATCHED_CARDS, JSON.stringify(scratchedCardIds));
+        writeStorageItem(STORAGE_KEYS.SCRATCHED_CARDS, JSON.stringify(scratchedCardIds));
     }
 }
 
@@ -111,9 +132,9 @@ export function isDevUnlockAllDays() {
 
 export function setDevUnlockAllDays(enabled) {
     if (enabled) {
-        localStorage.setItem(STORAGE_KEYS.DEV_UNLOCK_ALL, 'true');
+        writeStorageItem(STORAGE_KEYS.DEV_UNLOCK_ALL, 'true');
     } else {
-        localStorage.removeItem(STORAGE_KEYS.DEV_UNLOCK_ALL);
+        removeStorageItem(STORAGE_KEYS.DEV_UNLOCK_ALL);
     }
 }
 
@@ -145,7 +166,7 @@ export function markGateQuestionAnswered(questionId) {
     const answered = getAnsweredGateQuestionIds();
     if (!answered.includes(questionId)) {
         answered.push(questionId);
-        localStorage.setItem(STORAGE_KEYS.GATE_ANSWERED_QUESTIONS, JSON.stringify(answered));
+        writeStorageItem(STORAGE_KEYS.GATE_ANSWERED_QUESTIONS, JSON.stringify(answered));
     }
 }
 
@@ -225,7 +246,7 @@ export function saveAndSyncQuizAnswer(questionId, shortTitle, answerText, quizTi
         timestamp: Date.now()
     };
     current[questionId] = entry;
-    localStorage.setItem(STORAGE_KEYS.QUIZ_ANSWERS, JSON.stringify(current));
+    writeStorageItem(STORAGE_KEYS.QUIZ_ANSWERS, JSON.stringify(current));
 
     // Envoi silencieux sur le canal cloud pour qu'Alexis puisse voir toutes les réponses depuis son téléphone
     try {

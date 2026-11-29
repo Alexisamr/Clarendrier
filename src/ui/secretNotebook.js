@@ -17,9 +17,7 @@ import { closeModal } from './modal.js';
 import { renderGrid } from './calendarGrid.js';
 import { showToast } from './toast.js';
 import { reopenGate } from './gate.js';
-import { playMountainIntro } from './intro-montagne.js';
-import { lancerIntroCapFerret } from './intro-capferret.js';
-import { lancerIntroMuseum } from './intro-museum.js';
+import { playIntroLazy } from './lazyExperiences.js';
 
 const SECRET_TRIGGER_TAPS = 3;
 const SECRET_TRIGGER_RESET_MS = 650;
@@ -70,7 +68,7 @@ function createSecretActionButtons() {
     mountainBtn.textContent = "Tester l'intro Montagne";
     mountainBtn.addEventListener('click', () => {
         closeModal();
-        playMountainIntro();
+        playIntroLazy('mountain');
     });
 
     const capFerretBtn = document.createElement('button');
@@ -79,7 +77,7 @@ function createSecretActionButtons() {
     capFerretBtn.textContent = "Tester l'intro Cap Ferret";
     capFerretBtn.addEventListener('click', () => {
         closeModal();
-        lancerIntroCapFerret();
+        playIntroLazy('capferret');
     });
 
     const museumBtn = document.createElement('button');
@@ -88,7 +86,7 @@ function createSecretActionButtons() {
     museumBtn.textContent = "Tester l'intro Muséum";
     museumBtn.addEventListener('click', () => {
         closeModal();
-        lancerIntroMuseum();
+        playIntroLazy('museum');
     });
 
     wrapper.appendChild(toggleDaysBtn);

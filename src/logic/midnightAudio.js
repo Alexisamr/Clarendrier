@@ -181,8 +181,9 @@ export function createMidnightAudioEngine() {
                 buildNoiseBuffers(audioCtx);
             }
 
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
+            if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+                const p = audioCtx.resume();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
             }
             return audioCtx;
         } catch {

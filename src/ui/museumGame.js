@@ -47,10 +47,11 @@ import {
     ferretCanvas
 } from './dom.js';
 import { closeFullscreenGame } from './ferretGame.js';
-import { setThemeColor } from '../utils/helpers.js';
+import { setThemeColor, releaseCanvasMemory } from '../utils/helpers.js';
 import { drawSideAlexis, drawSideClara } from './museumGameAvatars.js';
 import {
     buildMuseumLayerCache,
+    disposeMuseumLayerCache,
     drawVerriereTrussesAndBirds,
     drawCeilingRainbowLeds,
     drawOppositeDecorativeBalconies,
@@ -198,14 +199,25 @@ export function launchFullscreenMuseumGame(item) {
     let lastMinimapVisited = -1;
 
     function resizeCanvases() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const nextW = window.innerWidth;
+        const nextH = window.innerHeight;
+        const nextDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const targetW = Math.round(nextW * nextDpr);
+        const targetH = Math.round(nextH * nextDpr);
+        if (layerCache && canvas.width === targetW && canvas.height === targetH && dpr === nextDpr) {
+            return;
+        }
+        width = nextW;
+        height = nextH;
+        dpr = nextDpr;
 
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
+        canvas.width = targetW;
+        canvas.height = targetH;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+        if (layerCache) {
+            disposeMuseumLayerCache(layerCache);
+        }
         layerCache = buildMuseumLayerCache(width, height, dpr, ctx);
 
         const mmScale = Math.min(window.devicePixelRatio || 1, 2);
@@ -646,6 +658,12 @@ export function launchFullscreenMuseumGame(item) {
         window.removeEventListener('resize', resizeCanvases);
         window.removeEventListener('blur', onBlurOrHide);
         document.removeEventListener('visibilitychange', onBlurOrHide);
+
+        if (layerCache) {
+            disposeMuseumLayerCache(layerCache);
+            layerCache = null;
+        }
+        releaseCanvasMemory(minimapCanvas);
 
         if (museumUi.parentNode) {
             museumUi.parentNode.removeChild(museumUi);

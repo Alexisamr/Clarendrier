@@ -472,6 +472,26 @@ export function buildMuseumLayerCache(width, height, dpr, targetCtx) {
     };
 }
 
+export function disposeMuseumLayerCache(cache) {
+    if (!cache) return;
+    const layers = [
+        cache.backdrop,
+        cache.verriereTile,
+        cache.balconyTile,
+        cache.coursiveTile,
+        cache.lanternSprite,
+        cache.cartelGlowSprite,
+        cache.girderTile
+    ];
+    for (let i = 0; i < layers.length; i++) {
+        const layer = layers[i];
+        if (layer && layer.canvas) {
+            layer.canvas.width = 0;
+            layer.canvas.height = 0;
+        }
+    }
+}
+
 function drawTiledHorizontally(ctx, tile, scrollX, destY, viewportW) {
     const tw = tile.width;
     const offset = wrapLoopPosition(scrollX, tw);

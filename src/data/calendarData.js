@@ -52,11 +52,11 @@ export const QUIZ_SYNC_BASE_URL = 'https://ntfy.sh';
    3. CHEMINS DES IMAGES & LIENS EXTERNES
    ------------------------------------------------------------------------- */
 export const ASSET_PATHS = {
-    SCRATCH_DAY6_IMG1: '/assets/image1.png',
-    SCRATCH_DAY6_IMG2: '/assets/image2.png',
-    SCRATCH_DAY7_IMG3: '/assets/image3.png',
-    SCRATCH_DAY7_IMG4: '/assets/image4.png',
-    QUIZ_FINAL_CAP: '/assets/cap.png'
+    SCRATCH_DAY6_IMG1: '/assets/image1.webp',
+    SCRATCH_DAY6_IMG2: '/assets/image2.webp',
+    SCRATCH_DAY7_IMG3: '/assets/image3.webp',
+    SCRATCH_DAY7_IMG4: '/assets/image4.webp',
+    QUIZ_FINAL_CAP: '/assets/cap.webp'
 };
 
 /* -------------------------------------------------------------------------

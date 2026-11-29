@@ -119,6 +119,30 @@ export function markCardScratched(cardId) {
     }
 }
 
+export function isDay1SpotifyClicked() {
+    try {
+        return localStorage.getItem(STORAGE_KEYS.DAY1_SPOTIFY_CLICKED) === 'true';
+    } catch {
+        return false;
+    }
+}
+
+export function markDay1SpotifyClicked() {
+    writeStorageItem(STORAGE_KEYS.DAY1_SPOTIFY_CLICKED, 'true');
+}
+
+export function hasWelcomeIntroPlayed() {
+    try {
+        return localStorage.getItem(STORAGE_KEYS.WELCOME_INTRO_PLAYED) === 'true';
+    } catch {
+        return false;
+    }
+}
+
+export function markWelcomeIntroPlayed() {
+    writeStorageItem(STORAGE_KEYS.WELCOME_INTRO_PLAYED, 'true');
+}
+
 /* -------------------------------------------------------------------------
    4. LOGIQUE DE DÉVERROUILLAGE PAR DATE (DÉCEMBRE) & OVERRIDE DEV
    ------------------------------------------------------------------------- */

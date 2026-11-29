@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
     getLocalDateKey,
     hasCalendarDayChanged,
+    getMsUntilNextMidnight,
     shouldCheckForUpdate,
     hasNewAppVersion,
     canReloadForVersion
@@ -16,6 +17,11 @@ test('getLocalDateKey formats local YYYY-MM-DD accurately', () => {
 test('hasCalendarDayChanged detects midnight rollover while staying false on the same day', () => {
     assert.equal(hasCalendarDayChanged('2026-12-01', new Date(2026, 11, 1, 23, 59, 0)), false);
     assert.equal(hasCalendarDayChanged('2026-12-01', new Date(2026, 11, 2, 0, 1, 0)), true);
+});
+
+test('getMsUntilNextMidnight calculates exact delay to 00:00:01 local time', () => {
+    const nov30Late = new Date(2026, 10, 30, 23, 59, 50, 0);
+    assert.equal(getMsUntilNextMidnight(nov30Late, 1000), 11_000);
 });
 
 test('shouldCheckForUpdate throttles repeated checks within minIntervalMs', () => {

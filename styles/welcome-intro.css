@@ -1,0 +1,104 @@
+/* ============================================================================
+   INTRO DE BIENVENUE (BOUTON INVISIBLE DE RETOUR + GÉNÉRIQUE SUR VOILE NOIR)
+   - Fluide 60 fps sur mobile (transform: translate3d + opacity GPU)
+   - Bloque toutes les interactions pendant la lecture
+   ============================================================================ */
+
+/* Bouton invisible plein écran au retour de Spotify (écran figé sur la case 1) */
+.welcome-return-shield {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: var(--z-welcome-intro);
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Voile noir plein écran pendant le défilement synchronisé */
+.welcome-intro-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: var(--z-welcome-intro);
+    background: linear-gradient(
+        180deg,
+        rgba(8, 11, 10, 0.84) 0%,
+        rgba(9, 13, 11, 0.76) 18%,
+        rgba(9, 13, 11, 0.76) 82%,
+        rgba(8, 11, 10, 0.85) 100%
+    );
+    opacity: 0;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    overflow: hidden;
+    will-change: opacity;
+}
+
+/* Zone masquée doucement en haut et en bas pour un rendu générique cinéma */
+.welcome-intro-viewport {
+    position: absolute;
+    inset: 0;
+    padding: calc(env(safe-area-inset-top, 0px) + 12px) 26px calc(env(safe-area-inset-bottom, 0px) + 12px);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 1) 11%,
+        rgba(0, 0, 0, 1) 89%,
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 1) 11%,
+        rgba(0, 0, 0, 1) 89%,
+        transparent 100%
+    );
+}
+
+.welcome-intro-credits {
+    width: 100%;
+    max-width: 344px;
+    text-align: center;
+    color: #FAF7F2;
+    font-family: var(--font-sans);
+    font-size: 1.18rem;
+    font-weight: 500;
+    line-height: 1.78;
+    letter-spacing: 0.01em;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9), 0 1px 4px rgba(0, 0, 0, 0.8);
+    will-change: transform;
+    transform: translate3d(0, 110vh, 0);
+}
+
+@media (min-width: 640px) {
+    .welcome-intro-credits {
+        max-width: 520px;
+        font-size: 1.32rem;
+        line-height: 1.82;
+    }
+}
+
+.welcome-intro-paragraph {
+    margin: 0 0 2.35em;
+    text-wrap: pretty;
+}
+
+.welcome-intro-paragraph:last-child {
+    margin-bottom: 0;
+}

@@ -42,6 +42,18 @@ export async function playIntroLazy(introKey, callbacks = {}) {
     }
 }
 
+export function prefetchWelcomeIntro() {
+    if (!introPromises.welcome) {
+        introPromises.welcome = import('./welcomeIntroPlayer.js');
+    }
+    return introPromises.welcome;
+}
+
+export async function playWelcomeIntroLazy(options = {}) {
+    const mod = await prefetchWelcomeIntro();
+    mod.playWelcomeIntro(options);
+}
+
 /* -------------------------------------------------------------------------
    2. MINI-JEUX & EXPÉRIENCES PLEIN ÉCRAN
    ------------------------------------------------------------------------- */

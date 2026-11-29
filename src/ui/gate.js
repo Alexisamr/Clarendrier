@@ -25,13 +25,16 @@ import {
 } from './dom.js';
 import { openSecretAnswersModal } from './secretNotebook.js';
 import { playIntroLazy, prefetchIntro } from './lazyExperiences.js';
+import { isWelcomeReturnPending } from './welcomeIntroWatcher.js';
 
 let isGateSubmitBound = false;
 let currentActiveQuestion = null;
 let isPreviewMode = false;
 
 function playIntroByKey(introKey, callbacks = {}) {
-    playIntroLazy(introKey, callbacks);
+    return playIntroLazy(introKey, callbacks).catch(() => {
+        unlockGateOverlay(false);
+    });
 }
 
 function unlockGateOverlay(instant = false) {
@@ -117,7 +120,7 @@ export function initGate() {
     const scheduledQuestion = getScheduledGateQuestion();
     if (!scheduledQuestion) {
         const scheduledIntro = getScheduledIntro();
-        if (scheduledIntro) {
+        if (scheduledIntro && !isWelcomeReturnPending()) {
             if (gateCard) {
                 gateCard.style.display = 'none';
             }

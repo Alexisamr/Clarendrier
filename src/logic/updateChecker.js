@@ -27,6 +27,22 @@ export function hasCalendarDayChanged(initialDateKey, date = new Date()) {
 }
 
 /**
+ * Calcule le nombre de millisecondes jusqu'au prochain minuit local (+ marge).
+ */
+export function getMsUntilNextMidnight(date = new Date(), bufferMs = 1000) {
+    const nextMidnight = new Date(
+        date.getFullYear(),
+        date.getMonth(),
+        date.getDate() + 1,
+        0,
+        0,
+        0,
+        0
+    );
+    return Math.max(1000, nextMidnight.getTime() - date.getTime() + Math.max(0, bufferMs));
+}
+
+/**
  * Limite la fréquence des requêtes de vérification de version.
  */
 export function shouldCheckForUpdate(nowMs, lastCheckMs, minIntervalMs = UPDATE_CHECK_MIN_INTERVAL_MS) {

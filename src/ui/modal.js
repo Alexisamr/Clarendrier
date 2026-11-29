@@ -29,6 +29,10 @@ import {
     launchGameExperience,
     closeLoadedExperience
 } from './lazyExperiences.js';
+import {
+    notifyDay1SpotifyClicked,
+    isWelcomeReturnShieldActive
+} from './welcomeIntroWatcher.js';
 
 function getNormalizedScratchCardsLocal(item, defaultLabel = 'Carte à gratter') {
     if (Array.isArray(item.cards) && item.cards.length > 0) {
@@ -168,11 +172,14 @@ function renderSpotifyModalContent(item) {
 
     noteLink.addEventListener('click', (e) => {
         markGameWon(item.day);
+        if (item.day === 1) {
+            notifyDay1SpotifyClicked();
+        }
 
         saveAndSyncQuizAnswer(
             `spotify_jour_${item.day}`,
             `Surprise musicale (Jour ${item.day})`,
-            `A cliqué sur « ${item.secretLabel || 'Clique sur moi, surprise'} » (Just the Two of Us)`,
+            `A cliqué sur « ${item.secretLabel || 'Clique sur moi, surprise (et après revient me voir hihi)'} » (Just the Two of Us)`,
             `Surprise Jour ${item.day}`
         );
 
@@ -346,6 +353,9 @@ export function initModalAndEscapeListeners() {
 
     window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+            if (isWelcomeReturnShieldActive()) {
+                return;
+            }
             if (fsDikdikOverlay && fsDikdikOverlay.classList.contains('active')) {
                 closeDikdikFullscreen();
             } else if (fsScratchOverlay && fsScratchOverlay.classList.contains('active')) {

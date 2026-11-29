@@ -13,10 +13,11 @@
 import { initGate } from './src/ui/gate.js';
 import { renderGrid } from './src/ui/calendarGrid.js';
 import { initHangingBaublesPhysics } from './src/ui/hangingBaubles.js';
-import { initModalAndEscapeListeners } from './src/ui/modal.js';
+import { initModalAndEscapeListeners, openModal } from './src/ui/modal.js';
 import { initSecretFooterTrigger } from './src/ui/secretNotebook.js';
 import { initDikdikEasterEgg } from './src/ui/dikdikEasterEgg.js';
 import { initAppUpdater } from './src/ui/appUpdater.js';
+import { initWelcomeIntroWatcher } from './src/ui/welcomeIntroWatcher.js';
 
 initModalAndEscapeListeners();
 initSecretFooterTrigger();
@@ -25,4 +26,5 @@ initAppUpdater();
 
 initGate();
 renderGrid();
+initWelcomeIntroWatcher({ openDay1Modal: openModal });
 initHangingBaublesPhysics();

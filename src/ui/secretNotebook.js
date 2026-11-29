@@ -17,7 +17,7 @@ import { closeModal } from './modal.js';
 import { renderGrid } from './calendarGrid.js';
 import { showToast } from './toast.js';
 import { reopenGate } from './gate.js';
-import { playIntroLazy } from './lazyExperiences.js';
+import { playIntroLazy, playWelcomeIntroLazy } from './lazyExperiences.js';
 
 const SECRET_TRIGGER_TAPS = 3;
 const SECRET_TRIGGER_RESET_MS = 650;
@@ -89,8 +89,18 @@ function createSecretActionButtons() {
         playIntroLazy('museum');
     });
 
+    const welcomeIntroBtn = document.createElement('button');
+    welcomeIntroBtn.type = 'button';
+    welcomeIntroBtn.className = 'btn-sober';
+    welcomeIntroBtn.textContent = "Rejouer l'intro de bienvenue";
+    welcomeIntroBtn.addEventListener('click', () => {
+        closeModal();
+        playWelcomeIntroLazy();
+    });
+
     wrapper.appendChild(toggleDaysBtn);
     wrapper.appendChild(gateBtn);
+    wrapper.appendChild(welcomeIntroBtn);
     wrapper.appendChild(mountainBtn);
     wrapper.appendChild(capFerretBtn);
     wrapper.appendChild(museumBtn);

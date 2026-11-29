@@ -14,6 +14,7 @@
 import {
     getLocalDateKey,
     hasCalendarDayChanged,
+    getMsUntilNextMidnight,
     shouldCheckForUpdate,
     hasNewAppVersion,
     canReloadForVersion
@@ -57,7 +58,11 @@ function writeLastReloadState(version, timestamp) {
 }
 
 function isSafeToReload() {
-    if (document.querySelector('.intro-montagne-overlay, .intro-capferret-overlay, .intro-museum-overlay')) {
+    if (
+        document.querySelector(
+            '.intro-montagne-overlay, .intro-capferret-overlay, .intro-museum-overlay, .welcome-intro-overlay, .welcome-return-shield'
+        )
+    ) {
         return false;
     }
     const activeOverlays = [
@@ -192,6 +197,11 @@ export function initAppUpdater() {
     window.setInterval(() => {
         checkForUpdate();
     }, BACKGROUND_POLL_INTERVAL_MS);
+
+    // Vérification exacte au passage à minuit (00:00:01) si l'app reste ouverte à l'écran
+    window.setTimeout(() => {
+        checkForUpdate({ force: true });
+    }, getMsUntilNextMidnight(new Date(), 1000));
 
     // Vérification initiale discrète après le démarrage
     window.setTimeout(() => {

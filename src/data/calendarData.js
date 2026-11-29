@@ -40,7 +40,9 @@ export const STORAGE_KEYS = {
     GATE_ANSWERED_QUESTIONS: 'advent_gate_answered_questions_v1',
     DEV_UNLOCK_ALL: 'advent_dev_unlock_all_v1',
     QUIZ_ANSWERS: 'advent_quiz_ete_answers_v1',
-    SCRATCHED_CARDS: 'advent_scratched_cards_v1'
+    SCRATCHED_CARDS: 'advent_scratched_cards_v1',
+    DAY1_SPOTIFY_CLICKED: 'advent_day1_spotify_clicked_v1',
+    WELCOME_INTRO_PLAYED: 'advent_welcome_intro_played_v1'
 };
 
 // Canal privé cloud (sans inscription) permettant à Alexis de recevoir et lire à distance
@@ -312,10 +314,10 @@ export const SURPRISES_CATALOG = {
     spotify_just_two_of_us: {
         game: "spotify_link",
         secretKicker: "Petit mot secret",
-        secretLabel: "Clique sur moi, surprise",
+        secretLabel: "Clique sur moi, surprise (et après revient me voir hihi)",
         spotifyUri: "spotify:track:5fdNHVZHbWB1AaXk4RBGVD",
         spotifyWebUrl: "https://open.spotify.com/track/5fdNHVZHbWB1AaXk4RBGVD",
-        content: "Clique sur moi, surprise"
+        content: "Clique sur moi, surprise (et après revient me voir hihi)"
     },
 
     coupon_massage: {

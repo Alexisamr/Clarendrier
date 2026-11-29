@@ -232,3 +232,34 @@ test('master password Clara works on every scheduled question', () => {
         assert.equal(isGateAnswerValid(q, 'Clara', GATE_MASTER_PASSWORDS), true);
     }
 });
+
+test('exact midnight boundaries: Nov 30 23:59:59 locked -> Dec 1 00:01:00 gate + mountain + Day 1 only -> Dec 2..24 progressive unlock', () => {
+    const opts = {
+        devMode: DEV_MODE,
+        unlockYear: CALENDAR_CONFIG.UNLOCK_YEAR,
+        unlockMonthIndex: CALENDAR_CONFIG.UNLOCK_MONTH_INDEX
+    };
+
+    // 30 novembre 23h59:59 : rien d'ouvert, pas de question, pas d'animation
+    const nov30End = new Date(2026, 10, 30, 23, 59, 59);
+    assert.equal(isDayUnlockedForDate(1, nov30End, opts), false);
+    assert.equal(getScheduledGateQuestionForDate(GATE_QUESTIONS, [], nov30End), null);
+    assert.equal(getScheduledIntroForDate(INTRO_ANIMATIONS_SCHEDULE, nov30End), null);
+
+    // 1er décembre 00h01 : question 1 active, animation montagne, seule la case 1 ouverte
+    const dec1Morning = new Date(2026, 11, 1, 0, 1, 0);
+    assert.equal(getScheduledGateQuestionForDate(GATE_QUESTIONS, [], dec1Morning)?.id, 'gate_color');
+    assert.equal(getScheduledIntroForDate(INTRO_ANIMATIONS_SCHEDULE, dec1Morning), 'mountain');
+    assert.equal(isDayUnlockedForDate(1, dec1Morning, opts), true);
+    for (let d = 2; d <= 24; d++) {
+        assert.equal(isDayUnlockedForDate(d, dec1Morning, opts), false, `Day ${d} must be locked on Dec 1`);
+    }
+
+    // 2 décembre 00h01 : pas de question, animation montagne toujours jouée, cases 1..2 ouvertes
+    const dec2Morning = new Date(2026, 11, 2, 0, 1, 0);
+    assert.equal(getScheduledGateQuestionForDate(GATE_QUESTIONS, ['gate_color'], dec2Morning), null);
+    assert.equal(getScheduledIntroForDate(INTRO_ANIMATIONS_SCHEDULE, dec2Morning), 'mountain');
+    assert.equal(isDayUnlockedForDate(1, dec2Morning, opts), true);
+    assert.equal(isDayUnlockedForDate(2, dec2Morning, opts), true);
+    assert.equal(isDayUnlockedForDate(3, dec2Morning, opts), false);
+});

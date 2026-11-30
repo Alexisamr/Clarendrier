@@ -57,9 +57,9 @@ test('computeWelcomeIntroFrame synchronizes text crawl and calendar scroll to Da
     assert.equal(end.isFinished, true);
 });
 
-test('WELCOME_INTRO_CONFIG preserves the exact three paragraphs and ~1 minute duration', () => {
+test('WELCOME_INTRO_CONFIG preserves all four paragraphs and comfortable duration', () => {
     assert.ok(WELCOME_INTRO_CONFIG.TOTAL_DURATION_MS >= 60000);
-    assert.equal(WELCOME_INTRO_CONFIG.PARAGRAPHS.length, 3);
+    assert.equal(WELCOME_INTRO_CONFIG.PARAGRAPHS.length, 4);
     assert.equal(
         WELCOME_INTRO_CONFIG.PARAGRAPHS[0],
         "Bonjour Clara, c'est ton amoureux qui te parle. J'espère avant tout que tu as passé une bonne nuitée. Tu as donc pu découvrir ton premier cadeau qui n'est pas incroyable, je te l'accorde, mais j'ai voulu commencer tranquille. Vois ce premier jour comme la découverte de ton calendrier de l'avent."
@@ -70,6 +70,10 @@ test('WELCOME_INTRO_CONFIG preserves the exact three paragraphs and ~1 minute du
     );
     assert.equal(
         WELCOME_INTRO_CONFIG.PARAGRAPHS[2],
-        "24 petites surprises t'attendent, 24 petites manières pour moi de te remercier d'être à mes côtés😘."
+        "Je me suis vraiment bien amusé à faire cette petite application pour toi, j'y ai caché plein d'anecdotes, de petites références de nous deux. Je me suis replongé dans notre relation avec tous les souvenirs, les moments gravés à jamais dans ma tête et franchement j'en ai de la chance, vraiment."
+    );
+    assert.equal(
+        WELCOME_INTRO_CONFIG.PARAGRAPHS[3],
+        "24 petites surprises t'attendent, 24 petites manières pour moi de te remercier d'être à mes côtés😘.\nà demain !"
     );
 });

@@ -96,6 +96,7 @@
 
 .welcome-intro-paragraph {
     margin: 0 0 2.35em;
+    white-space: pre-line;
     text-wrap: pretty;
 }
 

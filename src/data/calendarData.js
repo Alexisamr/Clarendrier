@@ -314,10 +314,10 @@ export const SURPRISES_CATALOG = {
     spotify_just_two_of_us: {
         game: "spotify_link",
         secretKicker: "Petit mot secret",
-        secretLabel: "Clique sur moi, surprise (et après revient me voir hihi)",
+        secretLabel: "Clique sur moi, surprise (et après revient me voir hihi (conseil d'amoureux monte un petit peu le son 😊))",
         spotifyUri: "spotify:track:5fdNHVZHbWB1AaXk4RBGVD",
         spotifyWebUrl: "https://open.spotify.com/track/5fdNHVZHbWB1AaXk4RBGVD",
-        content: "Clique sur moi, surprise (et après revient me voir hihi)"
+        content: "Clique sur moi, surprise (et après revient me voir hihi (conseil d'amoureux monte un petit peu le son 😊))"
     },
 
     pims_map: {
@@ -469,7 +469,7 @@ export const SURPRISES_CATALOG = {
         game: null,
         cardNote: "à faire",
         physicalTitle: "Chocolats et bonbons",
-        content: "Cadeau physique : chocolats et bonbons"
+        content: "Ouvre le gros paquet (merci mais nan mais pas le miens)"
     },
 
     physical_portecle: {

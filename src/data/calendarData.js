@@ -469,7 +469,7 @@ export const SURPRISES_CATALOG = {
         game: null,
         cardNote: "à faire",
         physicalTitle: "Chocolats et bonbons",
-        content: "Ouvre le gros paquet (merci mais nan mais pas le miens)"
+        content: "Ouvre le gros paquet (merci mais nan mais pas le miens malheureusement)"
     },
 
     physical_portecle: {

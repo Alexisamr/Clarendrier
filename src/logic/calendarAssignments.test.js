@@ -40,7 +40,7 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     const physicalDays = calendarData.filter((i) => i.giftKind === 'physical').map((i) => i.day);
     assert.deepEqual(physicalDays, [2, 6, 8, 11, 13, 17, 19, 21, 24]);
 
-    assert.equal(byDay(2).content, "Ouvre le gros paquet (merci mais nan mais pas le miens)");
+    assert.equal(byDay(2).content, "Ouvre le gros paquet (merci mais nan mais pas le miens malheureusement)");
     assert.match(byDay(6).content, /porte-clé bracelet fait main/i);
     assert.match(byDay(8).content, /Ferrero Rocher/i);
     assert.match(byDay(11).content, /t-shirt I Love AA/i);

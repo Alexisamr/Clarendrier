@@ -227,6 +227,7 @@ export const DAY_ASSIGNMENTS = {
     7: 'scratch_photo_1',        // Jour 7 : Les cartes à gratter
     8: 'physical_ferrero',       // Jour 8 : Cadeau physique (petite boîte de Ferrero Rocher)
     9: 'coupon_spiderman',       // Jour 9 : Bon pour aller voir Spider-Man
+    10: 'pims_map',              // Jour 10 : Nouvelle application Pim'sMap
     11: 'physical_tshirt',       // Jour 11 : Cadeau physique (t-shirt I Love AA)
     12: 'midnight_swim',         // Jour 12 : Jeu Bain de Minuit au Cap
     13: 'physical_day13',        // Jour 13 : Case rouge vide
@@ -244,7 +245,6 @@ export const DAY_ASSIGNMENTS = {
    6. TEXTE DES CASES VIDES (CHAÎNE VIDE "" PRÊTE À ÊTRE REMPLIE PLUS TARD)
    ------------------------------------------------------------------------- */
 export const EMPTY_DAYS_CONTENT = {
-    10: "",
     15: "",
     18: "",
     23: ""
@@ -318,6 +318,18 @@ export const SURPRISES_CATALOG = {
         spotifyUri: "spotify:track:5fdNHVZHbWB1AaXk4RBGVD",
         spotifyWebUrl: "https://open.spotify.com/track/5fdNHVZHbWB1AaXk4RBGVD",
         content: "Clique sur moi, surprise (et après revient me voir hihi)"
+    },
+
+    pims_map: {
+        game: "external_link",
+        linkTag: "Nouvelle application",
+        linkTitle: "Pim'sMap",
+        linkCta: "Accéder à Pim'sMap",
+        linkUrl: "https://pimsmappp.vercel.app",
+        linkIntroBefore: "CLARA, j'ai créer pour toi une nouvelle applications d'importance CA-PI-TALE que j'ai nommé Pim'sMap tu peux y accéder ",
+        linkIntroAnchorText: "en cliquant ici",
+        linkIntroAfter: ".",
+        content: "CLARA, j'ai créer pour toi une nouvelle applications d'importance CA-PI-TALE que j'ai nommé Pim'sMap tu peux y accéder en cliquant ici."
     },
 
     coupon_massage: {

@@ -199,6 +199,66 @@ function renderSpotifyModalContent(item) {
     modalBody.appendChild(noteLink);
 }
 
+function renderExternalLinkModalContent(item) {
+    const targetUrl = item.linkUrl || 'https://pimsmappp.vercel.app';
+    const onLinkClick = () => {
+        markGameWon(item.day);
+    };
+
+    const introPara = document.createElement('p');
+    introPara.className = 'external-link-intro';
+
+    if (item.linkIntroAnchorText) {
+        if (item.linkIntroBefore) {
+            introPara.appendChild(document.createTextNode(item.linkIntroBefore));
+        }
+        const inlineLink = document.createElement('a');
+        inlineLink.className = 'external-link-inline';
+        inlineLink.href = targetUrl;
+        inlineLink.target = '_blank';
+        inlineLink.rel = 'noopener noreferrer';
+        inlineLink.textContent = item.linkIntroAnchorText;
+        inlineLink.addEventListener('click', onLinkClick);
+        introPara.appendChild(inlineLink);
+        if (item.linkIntroAfter) {
+            introPara.appendChild(document.createTextNode(item.linkIntroAfter));
+        }
+    } else {
+        introPara.textContent = item.content || '';
+    }
+
+    modalBody.appendChild(introPara);
+
+    const cardLink = document.createElement('a');
+    cardLink.className = 'external-link-card';
+    cardLink.href = targetUrl;
+    cardLink.target = '_blank';
+    cardLink.rel = 'noopener noreferrer';
+    cardLink.addEventListener('click', onLinkClick);
+
+    const tagEl = document.createElement('span');
+    tagEl.className = 'external-link-tag';
+    tagEl.textContent = item.linkTag || 'Nouveau site';
+
+    const titleEl = document.createElement('h3');
+    titleEl.className = 'external-link-title';
+    titleEl.textContent = item.linkTitle || 'Découvrir le site';
+
+    const domainEl = document.createElement('span');
+    domainEl.className = 'external-link-domain';
+    domainEl.textContent = targetUrl.replace(/^https?:\/\//, '');
+
+    const ctaEl = document.createElement('span');
+    ctaEl.className = 'external-link-cta';
+    ctaEl.textContent = item.linkCta || 'Ouvrir le lien';
+
+    cardLink.appendChild(tagEl);
+    cardLink.appendChild(titleEl);
+    cardLink.appendChild(domainEl);
+    cardLink.appendChild(ctaEl);
+    modalBody.appendChild(cardLink);
+}
+
 function renderScratchCardModalContent(item) {
     const cards = getNormalizedScratchCardsLocal(item, 'Carte à gratter');
     let anyScratched = false;
@@ -322,6 +382,8 @@ export function openModal(item) {
         renderCouponModalContent(item, hasWon);
     } else if (item.game === 'spotify_link') {
         renderSpotifyModalContent(item);
+    } else if (item.game === 'external_link') {
+        renderExternalLinkModalContent(item);
     } else if (item.game === 'scratch_card') {
         renderScratchCardModalContent(item);
     } else if (item.game === 'midnight_swim') {

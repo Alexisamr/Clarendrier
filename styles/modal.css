@@ -592,3 +592,90 @@
 .wheel-launch-box:active {
     transform: scale(0.97);
 }
+
+/* --- LIEN EXTERNE / NOUVELLE APPLICATION (JOUR 10 : PIM'SMAP) --- */
+.external-link-intro {
+    font-family: var(--font-serif);
+    font-size: 1.24rem;
+    font-weight: 500;
+    line-height: 1.48;
+    color: var(--text-primary);
+    margin: 4px 2px 18px;
+    text-align: center;
+}
+
+.external-link-inline {
+    color: var(--christmas-red);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1.5px;
+    touch-action: manipulation;
+}
+
+.external-link-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background: linear-gradient(150deg, #1E352B 0%, #15271F 60%, #233E32 100%);
+    border: 1.5px solid var(--gold-accent);
+    border-radius: 20px;
+    padding: 22px 18px;
+    color: var(--bg-color);
+    box-shadow: 0 16px 32px -8px rgba(30, 53, 43, 0.34);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.18s var(--ease-out-expo), box-shadow 0.18s ease;
+}
+
+@media (hover: hover) {
+    .external-link-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 20px 38px -8px rgba(30, 53, 43, 0.42);
+    }
+}
+
+.external-link-card:active {
+    transform: scale(0.97);
+}
+
+.external-link-tag {
+    font-size: var(--text-kicker);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--gold-light);
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.external-link-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-title-lg);
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 4px;
+}
+
+.external-link-domain {
+    font-size: 0.84rem;
+    color: rgba(250, 247, 242, 0.78);
+    margin-bottom: 14px;
+    letter-spacing: 0.02em;
+}
+
+.external-link-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.86rem;
+    font-weight: 600;
+    background: var(--bg-color);
+    color: var(--accent-color);
+    padding: 10px 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+

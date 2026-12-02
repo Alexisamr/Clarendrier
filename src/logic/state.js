@@ -287,11 +287,21 @@ export function saveAndSyncQuizAnswer(questionId, shortTitle, answerText, quizTi
     }
 }
 
+export function getLocalQuizAnswersList() {
+    const saved = getSavedQuizAnswers();
+    return Object.values(saved)
+        .filter((item) => item && item.questionId && item.answer)
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+}
+
 export async function fetchMergedQuizAnswers() {
     const combinedMap = { ...getSavedQuizAnswers() };
 
     try {
-        const res = await fetch(`${QUIZ_SYNC_BASE_URL}/${QUIZ_SYNC_TOPIC}/json?poll=1`);
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timerId = controller ? setTimeout(() => controller.abort(), 2500) : null;
+        const res = await fetch(`${QUIZ_SYNC_BASE_URL}/${QUIZ_SYNC_TOPIC}/json?poll=1`, controller ? { signal: controller.signal } : undefined);
+        if (timerId !== null) clearTimeout(timerId);
         if (res.ok) {
             const text = await res.text();
             const lines = text.split('\n').filter(Boolean);

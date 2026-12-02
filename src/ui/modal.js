@@ -88,20 +88,6 @@ function renderFerretModalContent(item, hasWon) {
 }
 
 function renderQuizModalContent(item, hasWon) {
-    if (hasWon) {
-        const wonWrap = document.createElement('div');
-        wonWrap.style.marginBottom = '16px';
-        wonWrap.innerHTML = `
-                <div class="fs-quiz-photo-frame" style="margin: 4px 0 12px;">
-                    <img src="${item.finalImage || ASSET_PATHS.QUIZ_FINAL_CAP}" alt="Souvenir Cap Ferret" class="fs-quiz-photo" decoding="async" style="max-height: 240px;" />
-                </div>
-                <div style="font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; color: var(--text-primary);">
-                    ${item.finalMessage}
-                </div>
-            `;
-        modalBody.appendChild(wonWrap);
-    }
-
     const quizBox = document.createElement('div');
     quizBox.className = 'quiz-launch-box';
     quizBox.innerHTML = `

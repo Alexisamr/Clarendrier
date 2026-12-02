@@ -26,6 +26,7 @@
 
 import { clamp, setThemeColor, resetThemeColor, releaseCanvasMemory } from '../utils/helpers.js';
 import { drawIntroAlexis, drawIntroClara } from './intro-avatars.js';
+import { createIntroCloseButton } from './introCloseButton.js';
 
 /* -------------------------------------------------------------------------
    TIMELINE & PARAMÈTRES FACILES À AJUSTER (en secondes)
@@ -966,6 +967,9 @@ export function lancerIntroCapFerret({ onCovered, onComplete } = {}) {
         resetThemeColor();
         if (typeof onComplete === 'function') onComplete();
     }
+
+    const closeBtn = createIntroCloseButton(() => finishIntro());
+    overlay.appendChild(closeBtn);
 
     window.addEventListener('resize', resizeCanvases);
 

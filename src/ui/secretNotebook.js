@@ -9,6 +9,7 @@
 import { SURPRISES_CATALOG, UI_TEXTS } from '../data/calendarData.js';
 import {
     fetchMergedQuizAnswers,
+    getLocalQuizAnswersList,
     isDevUnlockAllDays,
     toggleDevUnlockAllDays
 } from '../logic/state.js';
@@ -107,33 +108,25 @@ function createSecretActionButtons() {
     return wrapper;
 }
 
-export async function openSecretAnswersModal() {
-    const currentSessionId = ++devModalSessionId;
-    modalDay.textContent = UI_TEXTS.DEV_MENU_TITLE;
-    modalBody.innerHTML = '';
+function renderQcmAnswersSection(qcmSectionEl, actionsGroup, qcmEntries) {
+    qcmSectionEl.innerHTML = '';
 
-    const containerEl = document.createElement('div');
-    containerEl.className = 'secret-answers-list';
-    containerEl.appendChild(createSecretActionButtons());
+    if (!qcmEntries.length) {
+        if (actionsGroup) {
+            actionsGroup.classList.add('has-qcm-answers');
+        }
+        const sectionTitle = document.createElement('div');
+        sectionTitle.className = 'secret-qcm-section-title';
+        sectionTitle.textContent = UI_TEXTS.DEV_MENU_QCM_SECTION_TITLE;
+        qcmSectionEl.appendChild(sectionTitle);
 
-    modalBody.appendChild(containerEl);
-    modalBody.scrollTop = 0;
-    modalOverlay.classList.add('active');
-    modalOverlay.setAttribute('aria-hidden', 'false');
-
-    const entries = await fetchMergedQuizAnswers();
-    const qcmEntries = entries.filter((item) => item && QCM_QUESTION_IDS.has(item.questionId));
-
-    if (
-        currentSessionId !== devModalSessionId ||
-        !modalOverlay.classList.contains('active') ||
-        modalDay.textContent !== UI_TEXTS.DEV_MENU_TITLE ||
-        !qcmEntries.length
-    ) {
+        const emptyNote = document.createElement('div');
+        emptyNote.className = 'secret-answer-date';
+        emptyNote.textContent = 'Aucune réponse enregistrée sur ce téléphone pour le moment.';
+        qcmSectionEl.appendChild(emptyNote);
         return;
     }
 
-    const actionsGroup = containerEl.querySelector('.secret-actions-group');
     if (actionsGroup) {
         actionsGroup.classList.add('has-qcm-answers');
     }
@@ -141,7 +134,7 @@ export async function openSecretAnswersModal() {
     const sectionTitle = document.createElement('div');
     sectionTitle.className = 'secret-qcm-section-title';
     sectionTitle.textContent = UI_TEXTS.DEV_MENU_QCM_SECTION_TITLE;
-    containerEl.appendChild(sectionTitle);
+    qcmSectionEl.appendChild(sectionTitle);
 
     qcmEntries.forEach((item) => {
         const div = document.createElement('div');
@@ -156,8 +149,47 @@ export async function openSecretAnswersModal() {
         `;
         div.querySelector('.secret-answer-q').textContent = headerLabel;
         div.querySelector('.secret-answer-a').textContent = item.answer;
-        containerEl.appendChild(div);
+        qcmSectionEl.appendChild(div);
     });
+}
+
+export async function openSecretAnswersModal() {
+    const currentSessionId = ++devModalSessionId;
+    modalDay.textContent = UI_TEXTS.DEV_MENU_TITLE;
+    modalBody.innerHTML = '';
+
+    const containerEl = document.createElement('div');
+    containerEl.className = 'secret-answers-list';
+    const actionsGroup = createSecretActionButtons();
+    containerEl.appendChild(actionsGroup);
+
+    const qcmSectionEl = document.createElement('div');
+    qcmSectionEl.className = 'secret-qcm-section';
+    containerEl.appendChild(qcmSectionEl);
+
+    // Affichage instantané des réponses enregistrées localement sur le téléphone de Clara
+    const localEntries = getLocalQuizAnswersList().filter((item) => QCM_QUESTION_IDS.has(item.questionId));
+    renderQcmAnswersSection(qcmSectionEl, actionsGroup, localEntries);
+
+    modalBody.appendChild(containerEl);
+    modalBody.scrollTop = 0;
+    modalOverlay.classList.add('active');
+    modalOverlay.setAttribute('aria-hidden', 'false');
+
+    const entries = await fetchMergedQuizAnswers();
+    const qcmEntries = entries.filter((item) => item && QCM_QUESTION_IDS.has(item.questionId));
+
+    if (
+        currentSessionId !== devModalSessionId ||
+        !modalOverlay.classList.contains('active') ||
+        modalDay.textContent !== UI_TEXTS.DEV_MENU_TITLE
+    ) {
+        return;
+    }
+
+    if (qcmEntries.length) {
+        renderQcmAnswersSection(qcmSectionEl, actionsGroup, qcmEntries);
+    }
 }
 
 export function initSecretFooterTrigger() {

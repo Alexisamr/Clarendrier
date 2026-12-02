@@ -58,7 +58,9 @@ export const ASSET_PATHS = {
     SCRATCH_DAY6_IMG2: '/assets/image2.webp',
     SCRATCH_DAY7_IMG3: '/assets/image3.webp',
     SCRATCH_DAY7_IMG4: '/assets/image4.webp',
-    QUIZ_FINAL_CAP: '/assets/cap.webp'
+    QUIZ_FINAL_CAP: '/assets/cap.webp',
+    QUIZ_BARK_IMG_1: '/assets/aistudio/IMG_7099__1__39680edb.jpeg',
+    QUIZ_BARK_IMG_2: '/assets/aistudio/DSCF0353__1__3e1c936c.jpeg'
 };
 
 /* -------------------------------------------------------------------------
@@ -362,10 +364,10 @@ export const SURPRISES_CATALOG = {
     quiz_ete: {
         game: "quiz_ete",
         gameTitle: "Tu te souviens de notre été ?",
-        gameSubtitle: "Quiz Souvenirs • 4 Questions",
+        gameSubtitle: "Quiz Souvenirs • 6 Questions",
         finalImage: ASSET_PATHS.QUIZ_FINAL_CAP,
-        finalMessage: "quizz terminé a demain ! (ce bunker dans mon cœur vrmt)",
-        content: `quizz terminé a demain ! (ce bunker dans mon cœur vrmt)`,
+        finalMessage: "je t'ai un peu taquiné oui complétement je l'assume j'ai le droit j'ai tout les droits j'éspère que tu m'en veux pas troppp. Le quizz est terminé à demain mon coeur ❤️. (ce bunker dans mon coeur vrmt).",
+        content: `je t'ai un peu taquiné oui complétement je l'assume j'ai le droit j'ai tout les droits j'éspère que tu m'en veux pas troppp. Le quizz est terminé à demain mon coeur ❤️. (ce bunker dans mon coeur vrmt).`,
         questions: [
             {
                 id: "q1_mont_lachat",
@@ -431,6 +433,41 @@ export const SURPRISES_CATALOG = {
                 question: "Quand est-ce qu'on re part en vaccances tout les deux ?",
                 type: "text",
                 placeholder: "Dis-moi quand..."
+            },
+            {
+                id: "q5_hate_vacances",
+                shortTitle: "Question 5 • Ma hâte pour cet été",
+                question: "Sur une échelle de 0 à 10, à combien estimes-tu ma hâte pour nos vacances tous les deux cet été ?",
+                type: "scale",
+                scaleValues: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                correctValue: 1,
+                screamerText: "MAIS CLARAAA J'ESPERE QUE T'A PAS CRU UNE SEULE SECONDE TOUTES LES BEEEEETCHISE QUE J'AI DIT. MERDE OU QUOI (feur) EVIDAMENT QUE J'AI PUTAIN DE HATE DE TE FAIRE DECOUVRIR LES PYRENEES 😏",
+                feedbackByValue: {
+                    0: "nan quand même zéro ça pourrait être un peu sympa par moment (ou pas)",
+                    2: "NON",
+                    3: "Grrrrrr grr grrrrr (mtn le chat est entrain de ronroner)",
+                    4: "bêêêêê bêêêê (c'est une chèvre si jamais)\nmiaaaaou miaou",
+                    5: "meuuuuuuh",
+                    6: "toujours toujours pas",
+                    7: "toujours pas",
+                    8: "triple nan",
+                    9: "nan nan",
+                    10: "nan"
+                }
+            },
+            {
+                id: "q6_ouaf",
+                shortTitle: "Question 6 • Petit effort du matin",
+                question: "Aboie pour moi (même un petit ouaf ouaf(stp))",
+                teaseQuestion: "Clara je sais tu sais on sait, aller on fait un effort un petit ouaf ouaf du matin pour ton homme.",
+                type: "dodge",
+                buttonLabel: "Passer à la suite",
+                shrinkStepsBeforeReveal: 4,
+                firstImage: ASSET_PATHS.QUIZ_BARK_IMG_1,
+                firstCaption: "c'esssst bien merci",
+                secondImage: ASSET_PATHS.QUIZ_BARK_IMG_2,
+                secondCaption: "bon toutou 🐶",
+                photoPauseMs: 3500
             }
         ]
     },

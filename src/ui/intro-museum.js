@@ -25,6 +25,7 @@
 
 import { clamp, setThemeColor, resetThemeColor, releaseCanvasMemory } from '../utils/helpers.js';
 import { drawIntroAlexis, drawIntroClara } from './intro-avatars.js';
+import { createIntroCloseButton } from './introCloseButton.js';
 import {
     MUSEUM_INTRO_CONFIG,
     computeMuseumIntroFrame
@@ -218,6 +219,9 @@ export function lancerIntroMuseum({ onCovered, onComplete } = {}) {
         resetThemeColor();
         if (typeof onComplete === 'function') onComplete();
     }
+
+    const closeBtn = createIntroCloseButton(() => finishIntro());
+    overlay.appendChild(closeBtn);
 
     window.addEventListener('resize', sizeAndPaintStaticLayers);
 

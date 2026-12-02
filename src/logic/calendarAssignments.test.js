@@ -82,4 +82,55 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     // Massage coupon updated text
     assert.equal(SURPRISES_CATALOG.coupon_massage.couponTitle, 'Bon pour un EENORME massage');
     assert.equal(byDay(16).couponTitle, 'Bon pour un EENORME massage');
+
+    // Day 3 quiz includes 6 questions with Q5 0-10 scale prank & Q6 bark dodge sequence
+    const quiz = SURPRISES_CATALOG.quiz_ete;
+    assert.equal(quiz.gameSubtitle, 'Quiz Souvenirs • 6 Questions');
+    assert.equal(quiz.questions.length, 6);
+    assert.equal(
+        quiz.finalMessage,
+        "je t'ai un peu taquiné oui complétement je l'assume j'ai le droit j'ai tout les droits j'éspère que tu m'en veux pas troppp. Le quizz est terminé à demain mon coeur ❤️. (ce bunker dans mon coeur vrmt)."
+    );
+    const q5 = quiz.questions[4];
+    assert.equal(q5.id, 'q5_hate_vacances');
+    assert.equal(q5.type, 'scale');
+    assert.equal(
+        q5.question,
+        'Sur une échelle de 0 à 10, à combien estimes-tu ma hâte pour nos vacances tous les deux cet été ?'
+    );
+    assert.deepEqual(q5.scaleValues, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    assert.equal(q5.correctValue, 1);
+    assert.equal(q5.feedbackByValue[10], 'nan');
+    assert.equal(q5.feedbackByValue[9], 'nan nan');
+    assert.equal(q5.feedbackByValue[8], 'triple nan');
+    assert.equal(q5.feedbackByValue[7], 'toujours pas');
+    assert.equal(q5.feedbackByValue[6], 'toujours toujours pas');
+    assert.equal(q5.feedbackByValue[5], 'meuuuuuuh');
+    assert.equal(
+        q5.feedbackByValue[4],
+        "bêêêêê bêêêê (c'est une chèvre si jamais)\nmiaaaaou miaou"
+    );
+    assert.equal(q5.feedbackByValue[3], 'Grrrrrr grr grrrrr (mtn le chat est entrain de ronroner)');
+    assert.equal(q5.feedbackByValue[2], 'NON');
+    assert.equal(
+        q5.feedbackByValue[0],
+        'nan quand même zéro ça pourrait être un peu sympa par moment (ou pas)'
+    );
+    assert.match(q5.screamerText, /MAIS CLARAAA/);
+    assert.match(q5.screamerText, /PYRENEES 😏$/);
+
+    const q6 = quiz.questions[5];
+    assert.equal(q6.id, 'q6_ouaf');
+    assert.equal(q6.type, 'dodge');
+    assert.equal(q6.question, 'Aboie pour moi (même un petit ouaf ouaf(stp))');
+    assert.equal(
+        q6.teaseQuestion,
+        'Clara je sais tu sais on sait, aller on fait un effort un petit ouaf ouaf du matin pour ton homme.'
+    );
+    assert.equal(q6.buttonLabel, 'Passer à la suite');
+    assert.equal(q6.shrinkStepsBeforeReveal, 4);
+    assert.equal(q6.firstImage, '/assets/aistudio/IMG_7099__1__39680edb.jpeg');
+    assert.equal(q6.firstCaption, "c'esssst bien merci");
+    assert.equal(q6.secondImage, '/assets/aistudio/DSCF0353__1__3e1c936c.jpeg');
+    assert.equal(q6.secondCaption, 'bon toutou 🐶');
 });

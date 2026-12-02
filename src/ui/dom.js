@@ -51,6 +51,7 @@ export const fsQuizInteraction = document.getElementById('fs-quiz-interaction');
 export const fsQuizFeedback = document.getElementById('fs-quiz-feedback');
 export const fsQuizNextBtn = document.getElementById('fs-quiz-next-btn');
 export const fsQuizFinalCard = document.getElementById('fs-quiz-final-card');
+export const fsQuizFinalCloseBtn = document.getElementById('fs-quiz-final-close-btn');
 export const fsQuizFinalMsg = document.getElementById('fs-quiz-final-msg');
 export const fsQuizFinishBtn = document.getElementById('fs-quiz-finish-btn');
 

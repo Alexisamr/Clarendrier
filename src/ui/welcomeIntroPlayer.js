@@ -14,6 +14,7 @@ import { WELCOME_INTRO_CONFIG } from '../data/welcomeIntroConfig.js';
 import { computeWelcomeIntroFrame } from '../logic/welcomeIntroLogic.js';
 import { setThemeColor, resetThemeColor } from '../utils/helpers.js';
 import { closeModal } from './modal.js';
+import { createIntroCloseButton } from './introCloseButton.js';
 
 let activeWelcomeCleanup = null;
 
@@ -57,13 +58,25 @@ export function playWelcomeIntro({
         credits.appendChild(p);
     });
 
+    const closeBtn = createIntroCloseButton(() => {
+        if (isFinished) return;
+        window.scrollTo(0, 0);
+        cleanup();
+        if (typeof onComplete === 'function') {
+            onComplete();
+        }
+    });
+
     viewport.appendChild(credits);
     overlay.appendChild(viewport);
+    overlay.appendChild(closeBtn);
     document.body.appendChild(overlay);
     setThemeColor('#0D1411');
 
-    // Bloque toute interaction (clic, toucher, molette, clavier) pendant l'intro
+    // Bloque toute interaction (clic, toucher, molette, clavier) sauf la petite croix de fermeture
+    const isCloseTarget = (e) => e.target instanceof Element && Boolean(e.target.closest('.intro-close-btn'));
     const blockEvent = (e) => {
+        if (isCloseTarget(e)) return;
         e.preventDefault();
         e.stopPropagation();
     };

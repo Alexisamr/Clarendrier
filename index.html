@@ -296,19 +296,40 @@
                     Passer à la question suivante
                 </button>
             </div>
+        </div>
 
-            <!-- Pop-up finale du Quiz avec l'image cap.png -->
-            <div class="fs-quiz-final-card" id="fs-quiz-final-card" hidden>
-                <span class="fs-quiz-kicker">Souvenir d'été • Cap Ferret</span>
-                <div class="fs-quiz-photo-frame">
-                    <img data-src="/assets/cap.webp" alt="Souvenir Cap Ferret" class="fs-quiz-photo" decoding="async" />
+        <!-- Écran final plein écran avec la photo du Cap Ferret et le message de fin -->
+        <div class="fs-quiz-final-card" id="fs-quiz-final-card" role="dialog" aria-modal="true" aria-label="Fin du quiz" hidden>
+            <img
+                data-src="/assets/cap.webp"
+                alt=""
+                aria-hidden="true"
+                class="fs-quiz-final-bg-blur"
+                decoding="async"
+                draggable="false"
+            />
+            <img
+                data-src="/assets/cap.webp"
+                alt="Souvenir Cap Ferret"
+                class="fs-quiz-photo fs-quiz-final-photo"
+                decoding="async"
+                draggable="false"
+            />
+
+            <div class="fs-quiz-final-top">
+                <span class="fs-quiz-final-kicker">Souvenir d'été • Cap Ferret</span>
+                <button type="button" class="fs-quiz-final-close-btn" id="fs-quiz-final-close-btn" aria-label="Retour au calendrier">&times;</button>
+            </div>
+
+            <div class="fs-quiz-final-scrim">
+                <div class="fs-quiz-final-content">
+                    <p class="fs-quiz-final-msg" id="fs-quiz-final-msg">
+                        je t'ai un peu taquiné oui complétement je l'assume j'ai le droit j'ai tout les droits j'éspère que tu m'en veux pas troppp. Le quizz est terminé à demain mon coeur ❤️. (ce bunker dans mon coeur vrmt).
+                    </p>
+                    <button type="button" class="btn-sober fs-quiz-finish-btn" id="fs-quiz-finish-btn">
+                        Retour au calendrier
+                    </button>
                 </div>
-                <p class="fs-quiz-final-msg" id="fs-quiz-final-msg">
-                    quizz terminé a demain ! (ce bunker dans mon cœur vrmt)
-                </p>
-                <button type="button" class="btn-sober" id="fs-quiz-finish-btn">
-                    Retour au calendrier
-                </button>
             </div>
         </div>
     </div>

@@ -4,6 +4,7 @@ import {
     FERRET_PHASES,
     FERRET_DUNE_CONFIG,
     createInitialDuneState,
+    computeSunsetState,
     computeDescentMotion,
     computeDuneGeometry,
     shouldSpawnDescentEntity,
@@ -56,6 +57,36 @@ test('progresses cleanly through ascent -> crest -> descent -> splashdown -> won
     const endSplash = stepDunePhase(state, FERRET_DUNE_CONFIG.SPLASH_DURATION_SEC * 0.6);
     assert.equal(endSplash.justFinishedWin, true);
     assert.equal(state.phase, FERRET_PHASES.WON);
+});
+
+test('computeSunsetState sets the sun progressively during crest and descent and holds golden-pink on splash', () => {
+    const s = createInitialDuneState();
+    const ascentStart = computeSunsetState(s);
+    assert.ok(ascentStart.sunsetT < 0.1 && ascentStart.nightFade === 0);
+
+    s.phase = FERRET_PHASES.CREST;
+    s.crestProgress = 0.5;
+    const midCrest = computeSunsetState(s);
+
+    s.phase = FERRET_PHASES.DESCENT;
+    s.descentProgress = 0;
+    const descentStart = computeSunsetState(s);
+    s.descentProgress = 85;
+    const descentEnd = computeSunsetState(s);
+
+    assert.ok(midCrest.sunsetT > ascentStart.sunsetT);
+    assert.ok(descentStart.sunsetT >= midCrest.sunsetT);
+    assert.ok(descentEnd.sunsetT > descentStart.sunsetT && descentEnd.sunsetT <= 0.95);
+    assert.equal(descentEnd.nightFade, 0);
+
+    s.phase = FERRET_PHASES.WON;
+    const wonSun = computeSunsetState(s);
+    assert.equal(wonSun.nightFade, 0);
+    assert.ok(wonSun.sunsetT > 0.85);
+
+    s.phase = FERRET_PHASES.LOST;
+    s.lossReason = 'time';
+    assert.equal(computeSunsetState(s).nightFade, 1);
 });
 
 test('computeDuneGeometry elevates horizon when pitching downward and advances shoreline to Clara feet', () => {

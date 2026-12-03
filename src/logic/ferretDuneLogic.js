@@ -18,13 +18,13 @@ export const FERRET_PHASES = Object.freeze({
 
 export const FERRET_DUNE_CONFIG = Object.freeze({
     TOTAL_ASCENT_TIME_SEC: 45,
-    DESCENT_BONUS_TIME_SEC: 20,
+    DESCENT_BONUS_TIME_SEC: 25,
     MAX_LIVES: 3,
-    CREST_DURATION_SEC: 2.1,
-    SPLASH_DURATION_SEC: 2.3,
-    DESCENT_BASE_SPEED: 6.2, // ~16s sans boost, ~11-13s avec glissades/coquillages
-    DESCENT_BOOST_MULT: 1.72,
-    DESCENT_STUMBLE_MULT: 0.45,
+    CREST_DURATION_SEC: 2.5,
+    SPLASH_DURATION_SEC: 2.6,
+    DESCENT_BASE_SPEED: 4.4, // ~22.7s en croisière tranquille, ~16-18s avec bonus doux
+    DESCENT_BOOST_MULT: 1.45,
+    DESCENT_STUMBLE_MULT: 0.58,
     DESCENT_BOOST_DURATION_SEC: 2.0,
     DESCENT_STUMBLE_DURATION_SEC: 0.75,
     DESCENT_SPAWN_STOP_PCT: 83,
@@ -61,24 +61,78 @@ export function createInitialDuneState() {
 }
 
 /**
+ * Calcule la progression du coucher de soleil doré/rose (sunsetT: 0..1)
+ * ainsi que l'assombrissement nocturne uniquement si le temps est écoulé.
+ * - Montée : fin d'après-midi lumineuse (0.04 -> 0.16)
+ * - Crête : le soleil amorce sa descente vers l'océan (0.16 -> 0.36)
+ * - Descente : beau coucher de soleil doré / rose jusqu'à l'horizon (0.36 -> 0.94)
+ * - Plouf / Victoire : apogée du coucher de soleil doré / rose (0.94)
+ */
+export function computeSunsetState(state) {
+    if (!state) return { sunsetT: 0.1, nightFade: 0 };
+
+    if (state.phase === FERRET_PHASES.ASCENT) {
+        const climbRatio = clampVal((state.altitude || 0) / 100, 0, 1);
+        return {
+            sunsetT: 0.04 + climbRatio * 0.12,
+            nightFade: 0
+        };
+    }
+
+    if (state.phase === FERRET_PHASES.CREST) {
+        const c = smoothstep(0, 1, clampVal(state.crestProgress || 0, 0, 1));
+        return {
+            sunsetT: 0.16 + c * 0.20,
+            nightFade: 0
+        };
+    }
+
+    if (state.phase === FERRET_PHASES.DESCENT) {
+        const d = clampVal((state.descentProgress || 0) / 100, 0, 1);
+        return {
+            sunsetT: 0.36 + smoothstep(0, 1, d) * 0.58,
+            nightFade: 0
+        };
+    }
+
+    if (state.phase === FERRET_PHASES.SPLASHDOWN || state.phase === FERRET_PHASES.WON) {
+        return {
+            sunsetT: 0.94,
+            nightFade: 0
+        };
+    }
+
+    // Phase LOST
+    if (state.lossReason === 'time') {
+        return { sunsetT: 1.0, nightFade: 1.0 };
+    }
+    const d = clampVal((state.descentProgress || 0) / 100, 0, 1);
+    const pitch = clampVal(state.slopePitch || 0, 0, 1);
+    return {
+        sunsetT: pitch > 0.2 ? (0.36 + d * 0.52) : 0.22,
+        nightFade: 0
+    };
+}
+
+/**
  * Calcule la vitesse instantanée et le facteur de défilement en phase de descente.
  */
 export function computeDescentMotion(slideBoostTimer, stumbleTimer) {
     if (stumbleTimer > 0) {
         return {
             progressSpeed: FERRET_DUNE_CONFIG.DESCENT_BASE_SPEED * FERRET_DUNE_CONFIG.DESCENT_STUMBLE_MULT,
-            scrollFactor: 0.75
+            scrollFactor: 0.62
         };
     }
     if (slideBoostTimer > 0) {
         return {
             progressSpeed: FERRET_DUNE_CONFIG.DESCENT_BASE_SPEED * FERRET_DUNE_CONFIG.DESCENT_BOOST_MULT,
-            scrollFactor: 2.25
+            scrollFactor: 1.55
         };
     }
     return {
         progressSpeed: FERRET_DUNE_CONFIG.DESCENT_BASE_SPEED,
-        scrollFactor: 1.48
+        scrollFactor: 1.02
     };
 }
 

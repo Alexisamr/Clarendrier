@@ -18,6 +18,7 @@ import {
     FERRET_PHASES,
     FERRET_DUNE_CONFIG,
     createInitialDuneState,
+    computeSunsetState,
     computeDescentMotion,
     computeDuneGeometry,
     shouldSpawnDescentEntity,
@@ -59,7 +60,7 @@ const NORMAL_CLIMB_SPEED = 2.5;
 const BIKE_CLIMB_SPEED = 5.2;
 const OFF_TRACK_CLIMB_SPEED = 0.08;
 const OBSTACLE_SPAWN_INTERVAL = 0.80;
-const DESCENT_SPAWN_INTERVAL = 0.68;
+const DESCENT_SPAWN_INTERVAL = 1.08;
 const GRANDMA_SPAWN_INTERVAL = 3.8;
 const FIRST_WHITE_BIKE_TIME = 11.0;
 const SECOND_WHITE_BIKE_TIME = 26.5;
@@ -69,6 +70,8 @@ export function closeFullscreenGame() {
     fsOverlay.classList.remove('active');
     fsOverlay.setAttribute('aria-hidden', 'true');
     fsEndCard.classList.remove('visible');
+    fsEndTitle.textContent = '';
+    fsEndDesc.textContent = '';
     releaseCanvasMemory(ferretCanvas);
     resetThemeColor();
 }
@@ -85,6 +88,8 @@ export function launchFullscreenFerretGame(item) {
     fsOverlay.setAttribute('aria-hidden', 'false');
     setThemeColor('#4A7BA7');
     fsEndCard.classList.remove('visible');
+    fsEndTitle.textContent = '';
+    fsEndDesc.textContent = '';
     if (fsHint) {
         fsHint.textContent = 'Glisse ton doigt ou utilise ◀ ▶ pour éviter les pièges';
         fsHint.style.opacity = '1';
@@ -297,49 +302,49 @@ export function launchFullscreenFerretGame(item) {
         }
     }
 
-    /* Apparition des éléments ludiques de la DESCENTE vers l'océan :
+    /* Apparition des éléments ludiques de la DESCENTE tranquille vers l'océan :
        glissades dorées, coquillages, bois flottés et petits crabes ! */
     function spawnDescentEntity() {
         const roll = Math.random();
-        const speedScale = 1.12 + (duneState.descentProgress / 100) * 0.25;
+        const speedScale = 0.82 + (duneState.descentProgress / 100) * 0.14;
 
         if (roll < 0.30) {
-            // Bande de glissade dorée sur le sable (accélère la descente !)
+            // Bande de glissade dorée sur le sable (accélère doucement la descente)
             obstacles.push({
                 kind: 'sand_slide',
                 lane: (Math.random() * 1.32) - 0.66,
                 progress: 0.04,
-                speed: 0.56 * speedScale,
+                speed: 0.46 * speedScale,
                 bonus: true,
                 label: 'Glissade dorée ! ⚡'
             });
-        } else if (roll < 0.52) {
+        } else if (roll < 0.54) {
             // Coquillage doré du Bassin
             obstacles.push({
                 kind: 'seashell',
                 lane: (Math.random() * 1.44) - 0.72,
                 progress: 0.04,
-                speed: 0.55 * speedScale,
+                speed: 0.45 * speedScale,
                 bonus: true,
                 label: 'Coquillage +6% 🐚'
             });
         } else if (roll < 0.80) {
-            // Tronc de bois flotté blanchi par l'océan (~1.15 voie, toujours contournable)
+            // Tronc de bois flotté blanchi par l'océan (toujours contournable aisément)
             lastDriftwoodSide = Math.random() < 0.7 ? -lastDriftwoodSide : lastDriftwoodSide;
-            const laneStart = lastDriftwoodSide < 0 ? -0.86 : -0.10;
-            const laneEnd = lastDriftwoodSide < 0 ? 0.10 : 0.86;
+            const laneStart = lastDriftwoodSide < 0 ? -0.84 : -0.08;
+            const laneEnd = lastDriftwoodSide < 0 ? 0.08 : 0.84;
             obstacles.push({
                 kind: 'driftwood',
                 laneStart,
                 laneEnd,
                 lane: (laneStart + laneEnd) / 2,
                 progress: 0.04,
-                speed: 0.54 * speedScale,
+                speed: 0.44 * speedScale,
                 bonus: false,
                 label: 'Bois flotté ! -1 ❤️'
             });
         } else {
-            // Crabe corail facétieux qui trottine latéralement sur le sable
+            // Crabe corail facétieux qui trottine tranquillement sur le sable
             const startSide = Math.random() < 0.5 ? -1 : 1;
             obstacles.push({
                 kind: 'crab',
@@ -347,7 +352,7 @@ export function launchFullscreenFerretGame(item) {
                 scuttleDir: -startSide,
                 scuttlePhase: Math.random() * Math.PI * 2,
                 progress: 0.04,
-                speed: 0.48 * speedScale,
+                speed: 0.40 * speedScale,
                 bonus: false,
                 label: 'Petit crabe ! -1 ❤️'
             });
@@ -562,70 +567,119 @@ export function launchFullscreenFerretGame(item) {
         ctx.restore();
     }
 
-    function drawEnvironment(sunProgress, dt, scrollFactor) {
+    function drawEnvironment(sunsetState, dt, scrollFactor) {
         const slopePitch = duneState.slopePitch;
+        const sunsetT = sunsetState?.sunsetT ?? 0.1;
+        const nightFade = sunsetState?.nightFade ?? 0;
+        const warmRose = clamp((sunsetT - 0.15) / 0.75, 0, 1);
+
         const geom = computeDuneGeometry(width, height, slopePitch, duneState.descentProgress, 0.81);
         const { horizonY, crestY, pathTopW, pathBotW, pathHeight, sunX } = geom;
 
-        // 1. Ciel dynamique (se réchauffe doucement en golden hour océanique lors de la descente)
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 10);
-        const topColor = lerpColor([209, 113, 102], [25, 34, 54], sunProgress * 0.82);
-        const midColor = lerpColor([244, 162, 110], [115, 75, 109], sunProgress * 0.82);
-        const botColor = lerpColor([255, 218, 158], [224, 128, 102], sunProgress * 0.82);
+        // 1. Ciel dynamique : fin d'après-midi dorée en montée -> beau coucher de soleil doré / rose en descente !
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 12);
+        let topColor = lerpColor([218, 128, 108], [136, 76, 126], warmRose);
+        let midColor = lerpColor([246, 174, 120], [240, 120, 148], warmRose);
+        let warmBandColor = lerpColor([255, 206, 148], [255, 164, 134], warmRose);
+        let botColor = lerpColor([255, 224, 168], [255, 198, 126], warmRose);
+
+        if (nightFade > 0.01) {
+            topColor = lerpColor([136, 76, 126], [20, 26, 44], nightFade * 0.88);
+            midColor = lerpColor([240, 120, 148], [72, 54, 88], nightFade * 0.88);
+            warmBandColor = lerpColor([255, 164, 134], [140, 80, 74], nightFade * 0.85);
+            botColor = lerpColor([255, 198, 126], [164, 96, 72], nightFade * 0.82);
+        }
+
         skyGrad.addColorStop(0, topColor);
-        skyGrad.addColorStop(0.55, midColor);
+        skyGrad.addColorStop(0.46, midColor);
+        skyGrad.addColorStop(0.78, warmBandColor);
         skyGrad.addColorStop(1, botColor);
         ctx.fillStyle = skyGrad;
-        ctx.fillRect(-30, -20, width + 60, horizonY + 32);
+        ctx.fillRect(-30, -20, width + 60, horizonY + 34);
 
-        // 2. Soleil avec double halo lumineux (reste resplendissant juste au-dessus de l'océan)
-        const sunY = (horizonY * 0.44) + sunProgress * (horizonY * 0.54);
-        const sunRadius = Math.min(width, height) * (0.11 - slopePitch * 0.015);
+        // Lueur horizontale dorée / rosée derrière le soleil couchant le long de l'océan
+        if (warmRose > 0.05 && nightFade < 0.8) {
+            const horizonGlow = ctx.createRadialGradient(
+                sunX,
+                horizonY,
+                10,
+                sunX,
+                horizonY,
+                width * 0.72
+            );
+            const glowStrength = warmRose * (1 - nightFade * 0.85);
+            horizonGlow.addColorStop(0, `rgba(255, 214, 132, ${0.46 * glowStrength})`);
+            horizonGlow.addColorStop(0.42, `rgba(255, 148, 168, ${0.32 * glowStrength})`);
+            horizonGlow.addColorStop(1, 'rgba(255, 130, 160, 0)');
+            ctx.fillStyle = horizonGlow;
+            ctx.fillRect(-30, Math.max(-20, horizonY - 120), width + 60, 136);
+        }
 
-        const haloGrad = ctx.createRadialGradient(sunX, sunY, sunRadius * 0.2, sunX, sunY, sunRadius * 2.9);
-        haloGrad.addColorStop(0, 'rgba(255, 248, 225, 0.95)');
-        haloGrad.addColorStop(0.35, 'rgba(255, 205, 135, 0.45)');
-        haloGrad.addColorStop(1, 'rgba(255, 160, 110, 0)');
+        // 2. Soleil qui se couche doucement dans l'océan à partir de la crête & descente
+        const sunRadius = Math.min(width, height) * (0.11 - slopePitch * 0.012);
+        const startSunY = horizonY * 0.44;
+        const setSunY = horizonY - sunRadius * 0.16; // Le bas du soleil effleure et plonge derrière l'horizon
+        const sunY = startSunY + Math.pow(sunsetT, 0.92) * (setSunY - startSunY) + nightFade * (sunRadius * 1.15);
+
+        const haloGrad = ctx.createRadialGradient(sunX, sunY, sunRadius * 0.18, sunX, sunY, sunRadius * 3.15);
+        haloGrad.addColorStop(0, warmRose > 0.2 ? 'rgba(255, 232, 168, 0.96)' : 'rgba(255, 248, 225, 0.95)');
+        haloGrad.addColorStop(0.32, warmRose > 0.2 ? 'rgba(255, 184, 128, 0.56)' : 'rgba(255, 205, 135, 0.45)');
+        haloGrad.addColorStop(0.64, warmRose > 0.2 ? 'rgba(255, 138, 166, 0.28)' : 'rgba(255, 175, 130, 0.18)');
+        haloGrad.addColorStop(1, 'rgba(255, 135, 165, 0)');
         ctx.fillStyle = haloGrad;
         ctx.beginPath();
-        ctx.arc(sunX, sunY, sunRadius * 2.9, 0, Math.PI * 2);
+        ctx.arc(sunX, sunY, sunRadius * 3.15, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = '#FFFDF6';
+        const sunDiscGrad = ctx.createLinearGradient(0, sunY - sunRadius, 0, sunY + sunRadius);
+        sunDiscGrad.addColorStop(0, lerpColor([255, 253, 246], [255, 232, 162], warmRose));
+        sunDiscGrad.addColorStop(0.65, lerpColor([255, 248, 220], [255, 192, 128], warmRose));
+        sunDiscGrad.addColorStop(1, lerpColor([255, 236, 198], [255, 148, 146], warmRose));
+        ctx.fillStyle = sunDiscGrad;
         ctx.beginPath();
         ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
         ctx.fill();
 
-        // Mouettes planant dans le ciel doré pendant la crête et la descente
+        // Mouettes planant dans le ciel doré-rosé pendant la crête et la descente
         drawSeagulls(ctx, width, horizonY, worldScroll, slopePitch);
 
-        // 3. Océan Atlantique à l'horizon (s'agrandit majestueusement quand la pente s'incline !)
+        // 3. Océan Atlantique à l'horizon (vient naturellement couper le bas du soleil couchant !)
         const oceanGrad = ctx.createLinearGradient(0, horizonY - 4, 0, crestY + 14);
-        oceanGrad.addColorStop(0, lerpColor([58, 90, 112], [22, 35, 48], sunProgress * 0.78));
-        oceanGrad.addColorStop(0.55, lerpColor([44, 88, 114], [19, 32, 46], sunProgress * 0.75));
-        oceanGrad.addColorStop(1, lerpColor([54, 126, 146], [24, 52, 68], sunProgress * 0.65));
+        if (nightFade > 0.05) {
+            oceanGrad.addColorStop(0, lerpColor([68, 84, 118], [20, 30, 44], nightFade * 0.85));
+            oceanGrad.addColorStop(0.55, lerpColor([72, 92, 124], [18, 28, 42], nightFade * 0.82));
+            oceanGrad.addColorStop(1, lerpColor([62, 126, 148], [22, 48, 66], nightFade * 0.72));
+        } else {
+            oceanGrad.addColorStop(0, lerpColor([58, 90, 112], [78, 84, 120], warmRose * 0.65));
+            oceanGrad.addColorStop(0.55, lerpColor([46, 92, 118], [84, 92, 124], warmRose * 0.52));
+            oceanGrad.addColorStop(1, lerpColor([54, 126, 146], [70, 128, 146], warmRose * 0.45));
+        }
         ctx.fillStyle = oceanGrad;
         ctx.fillRect(-30, horizonY - 4, width + 60, crestY - horizonY + 18);
 
-        if (sunProgress < 0.95 && geom.shoreT <= 0.001) {
+        if (nightFade < 0.95 && geom.shoreT <= 0.001) {
             const shimmerLines = Math.round(6 + slopePitch * 8);
             const bandSpan = Math.max(24, crestY - horizonY);
-            ctx.fillStyle = 'rgba(255, 232, 185, 0.45)';
+            ctx.fillStyle = warmRose > 0.2
+                ? `rgba(255, 212, 178, ${0.46 * (1 - nightFade * 0.6)})`
+                : 'rgba(255, 232, 185, 0.45)';
             for (let i = 0; i < shimmerLines; i++) {
                 const t = (i + 0.4) / shimmerLines;
                 const waveY = horizonY + 3 + t * (bandSpan - 6);
-                const waveW = (46 + slopePitch * 36 * t - i * 2.5) * (1 - sunProgress * 0.4);
-                const shimmer = Math.sin(worldScroll * 5 + i * 1.7) * (6 + slopePitch * 6);
+                const waveW = (46 + slopePitch * 38 * t - i * 2.5) * (1 - nightFade * 0.45);
+                const shimmer = Math.sin(worldScroll * 4.2 + i * 1.7) * (5 + slopePitch * 5);
                 if (waveW > 8) {
                     ctx.fillRect(sunX - waveW / 2 + shimmer, waveY, waveW, 2.2 + slopePitch * 0.8);
                 }
             }
         }
 
-        // 4. Corps de la Dune du Ferret (s'incline vers la plage et l'océan quand slopePitch -> 1)
+        // 4. Corps de la Dune du Ferret (sable doré réchauffé par les reflets rosés en descente)
         const sandGrad = ctx.createLinearGradient(0, crestY, 0, height);
-        sandGrad.addColorStop(0, lerpColor([238, 218, 188], [158, 140, 122], sunProgress * 0.58));
-        sandGrad.addColorStop(1, lerpColor([216, 190, 154], [122, 108, 92], sunProgress * 0.58));
+        const sandTopBase = lerpColor([238, 218, 188], [228, 190, 168], warmRose * 0.68);
+        const sandBotBase = lerpColor([216, 190, 154], [202, 166, 144], warmRose * 0.68);
+        sandGrad.addColorStop(0, nightFade > 0.01 ? lerpColor([228, 190, 168], [122, 108, 98], nightFade * 0.72) : sandTopBase);
+        sandGrad.addColorStop(1, nightFade > 0.01 ? lerpColor([202, 166, 144], [96, 84, 76], nightFade * 0.72) : sandBotBase);
         ctx.fillStyle = sandGrad;
 
         const crestArch = 14 * (1 - slopePitch * 0.8);
@@ -657,7 +711,7 @@ export function launchFullscreenFerretGame(item) {
             const bunkerX = width * 0.20 - bunkerProgress * 8 - slopePitch * 35;
             const bunkerY = crestY + 34 + bunkerProgress * 28 + slopePitch * 90;
             const bunkerScale = (Math.min(width, 430) / 390) * (0.82 + bunkerProgress * 0.16);
-            drawCapFerretBunker(bunkerX, bunkerY, bunkerScale, sunProgress);
+            drawCapFerretBunker(bunkerX, bunkerY, bunkerScale, nightFade * 0.8 + sunsetT * 0.18);
             ctx.restore();
         }
 
@@ -668,7 +722,7 @@ export function launchFullscreenFerretGame(item) {
         if (trackAlpha > 0.02) {
             ctx.save();
             ctx.globalAlpha = trackAlpha;
-            ctx.fillStyle = lerpColor([243, 229, 208], [168, 152, 136], sunProgress * 0.7);
+            ctx.fillStyle = lerpColor([243, 229, 208], [168, 152, 136], nightFade * 0.7 + sunsetT * 0.15);
             ctx.beginPath();
             for (let i = 0; i <= segments; i++) {
                 const p = i / segments;
@@ -727,7 +781,7 @@ export function launchFullscreenFerretGame(item) {
         drawDownhillSandDetails(ctx, width, height, geom, worldScroll, slopePitch, duneState.slideBoostTimer);
 
         // Rivage océanique qui s'avance vers Clara pendant la seconde moitié de la descente !
-        drawApproachingOcean(ctx, width, height, geom, sunProgress, worldScroll, slopePitch, elapsed);
+        drawApproachingOcean(ctx, width, height, geom, sunsetState, worldScroll, slopePitch, elapsed);
 
         // Silhouette du Phare du Cap Ferret au loin sur la droite (dessinée au-dessus de l'horizon océanique)
         const lhX = width * 0.84;
@@ -1434,21 +1488,19 @@ export function launchFullscreenFerretGame(item) {
         if (isAscent) {
             scrollFactor = bikeTimeLeft > 0 ? 1.85 : (isOffTrack ? 0.06 : 1.0);
         } else if (isCrest) {
-            scrollFactor = 1.35;
+            scrollFactor = 1.08;
         } else if (isDescent) {
             scrollFactor = computeDescentMotion(duneState.slideBoostTimer, duneState.stumbleTimer).scrollFactor;
         } else {
-            scrollFactor = 0.22;
+            scrollFactor = 0.16;
         }
 
-        // Progression douce du coucher de soleil
-        const maxRefTime = isAscent ? TOTAL_GAME_TIME_SEC : (TOTAL_GAME_TIME_SEC + FERRET_DUNE_CONFIG.DESCENT_BONUS_TIME_SEC);
-        const rawSunProgress = clamp(1 - (duneState.timeLeft / maxRefTime), 0.12, 0.92);
-        const sunProgress = isSplash ? 0.48 : (isRunning ? rawSunProgress : (phase === FERRET_PHASES.WON ? 0.48 : 0.95));
+        // Coucher de soleil doré / rose qui s'amorce dès la bascule et accompagne toute la descente
+        const sunsetState = computeSunsetState(duneState);
 
-        // Légère inclinaison dynamique de la caméra en descente quand Clara vire à gauche/droite
-        const targetBank = isDescent ? clamp((player.targetScreenPos - player.screenPos) * -0.055, -0.028, 0.028) : 0;
-        cameraBankTilt += (targetBank - cameraBankTilt) * 0.12;
+        // Légère inclinaison dynamique et douce de la caméra en descente quand Clara vire à gauche/droite
+        const targetBank = isDescent ? clamp((player.targetScreenPos - player.screenPos) * -0.036, -0.018, 0.018) : 0;
+        cameraBankTilt += (targetBank - cameraBankTilt) * 0.10;
 
         ctx.save();
         if (Math.abs(cameraBankTilt) > 0.0005) {
@@ -1458,7 +1510,7 @@ export function launchFullscreenFerretGame(item) {
             ctx.translate(-width * 0.5, -height * 0.5);
         }
 
-        const geom = drawEnvironment(sunProgress, dt, scrollFactor);
+        const geom = drawEnvironment(sunsetState, dt, scrollFactor);
 
         if (isRunning) {
             if (bikeTimeLeft > 0) {
@@ -1575,9 +1627,9 @@ export function launchFullscreenFerretGame(item) {
                 }
             }
 
-            // Spawns spécifiques à la descente vers l'océan
+            // Spawns spécifiques à la descente tranquille vers l'océan
             if (duneState.phase === FERRET_PHASES.DESCENT && shouldSpawnDescentEntity(duneState.descentProgress)) {
-                const descentSpawnMult = duneState.slideBoostTimer > 0 ? 1.35 : 1.05;
+                const descentSpawnMult = duneState.slideBoostTimer > 0 ? 1.18 : 0.96;
                 descentSpawnTimer += dt * descentSpawnMult;
                 if (descentSpawnTimer > DESCENT_SPAWN_INTERVAL) {
                     spawnDescentEntity();
@@ -1588,13 +1640,13 @@ export function launchFullscreenFerretGame(item) {
             // Petites éclaboussures continues tant que Clara saute de joie dans les vagues !
             if (duneState.phase === FERRET_PHASES.SPLASHDOWN) {
                 splashPulseTimer += dt;
-                if (splashPulseTimer >= 0.28) {
+                if (splashPulseTimer >= 0.34) {
                     splashPulseTimer = 0;
                     addWaterSplash(
                         player.x + (Math.random() - 0.5) * 18,
                         player.y + 16,
-                        16,
-                        0.72
+                        15,
+                        0.68
                     );
                 }
             }
@@ -1604,7 +1656,7 @@ export function launchFullscreenFerretGame(item) {
         for (let i = waterRipples.length - 1; i >= 0; i--) {
             const r = waterRipples[i];
             r.radius += r.speed * dt;
-            r.life -= dt * 0.72;
+            r.life -= dt * 0.65;
             if (r.life <= 0) {
                 waterRipples.splice(i, 1);
             }
@@ -1628,7 +1680,7 @@ export function launchFullscreenFerretGame(item) {
                         ? 1.35
                         : (isOffTrack ? 0.15 : 1.0);
                 } else if (duneState.phase === FERRET_PHASES.DESCENT) {
-                    obsScrollMult = duneState.slideBoostTimer > 0 ? 1.48 : (duneState.stumbleTimer > 0 ? 0.6 : 1.15);
+                    obsScrollMult = duneState.slideBoostTimer > 0 ? 1.16 : (duneState.stumbleTimer > 0 ? 0.58 : 0.86);
                 }
                 obs.progress += obs.speed * dt * obsScrollMult;
 
@@ -1645,8 +1697,8 @@ export function launchFullscreenFerretGame(item) {
                     obs.weavePhase += dt * 5.0;
                     obs.lane = obs.baseLane + Math.sin(obs.weavePhase) * 0.46;
                 } else if (obs.kind === 'crab') {
-                    obs.scuttlePhase += dt * 7.5;
-                    obs.lane += obs.scuttleDir * 0.52 * dt;
+                    obs.scuttlePhase += dt * 5.5;
+                    obs.lane += obs.scuttleDir * 0.32 * dt;
                     if (obs.lane > 0.82 || obs.lane < -0.82) {
                         obs.scuttleDir *= -1;
                         obs.lane = clamp(obs.lane, -0.82, 0.82);
@@ -1920,7 +1972,11 @@ export function launchFullscreenFerretGame(item) {
         jumpToPhase: (targetPhase) => {
             countdownTimeouts.forEach(clearTimeout);
             if (countdownEl) countdownEl.classList.remove('active');
+            fsEndCard.classList.remove('visible');
+            fsEndTitle.textContent = '';
+            fsEndDesc.textContent = '';
             isRunning = true;
+            duneState.lives = MAX_LIVES;
             obstacles.length = 0;
             if (targetPhase === 'crest') {
                 duneState.phase = FERRET_PHASES.ASCENT;

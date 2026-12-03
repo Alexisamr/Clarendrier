@@ -158,32 +158,39 @@ export function drawSeagulls(ctx, width, horizonY, worldScroll, slopePitch) {
  * Dessine l'océan Atlantique qui s'agrandit en passant la crête, puis le rivage
  * (sable mouillé miroitant + eau turquoise peu profonde + double ligne d'écume) qui avance vers Clara !
  */
-export function drawApproachingOcean(ctx, width, height, geom, sunProgress, worldScroll, slopePitch, timeSec) {
+export function drawApproachingOcean(ctx, width, height, geom, sunsetState, worldScroll, slopePitch, timeSec) {
     if (slopePitch <= 0.02 || geom.shoreT <= 0.001) return;
 
+    const sunsetT = typeof sunsetState === 'number' ? sunsetState : (sunsetState?.sunsetT ?? 0.45);
+    const nightFade = typeof sunsetState === 'number' ? 0 : (sunsetState?.nightFade ?? 0);
+    const warmRose = Math.max(0, Math.min(1, (sunsetT - 0.25) / 0.65)) * (1 - nightFade);
+
     const { horizonY, crestY, shorelineY, shoreT, sunX } = geom;
-    const wavePulse = Math.sin(timeSec * 3.1) * 7 + Math.cos(timeSec * 1.9) * 3.5;
+    const wavePulse = Math.sin(timeSec * 2.5) * 6 + Math.cos(timeSec * 1.6) * 3;
     const activeShoreY = shorelineY + wavePulse * Math.min(1, shoreT * 1.8);
     const padX = 28; // Marge latérale généreuse pour couvrir le léger roulis caméra en descente
 
     const getWaveY = (x) =>
         activeShoreY
-        + Math.sin(x * 0.018 + timeSec * 2.6) * (6 + shoreT * 6)
-        + Math.cos(x * 0.037 - timeSec * 1.9) * 3;
+        + Math.sin(x * 0.018 + timeSec * 2.1) * (5.5 + shoreT * 5.5)
+        + Math.cos(x * 0.037 - timeSec * 1.6) * 2.5;
 
     ctx.save();
 
-    // 1. Bande de sable mouillé sombre qui brille juste devant la vague (sans coupure rectangulaire)
+    // 1. Bande de sable mouillé qui reflète la lueur dorée/rosée du coucher de soleil
     const wetBandH = 30 + shoreT * 42;
     const wetGrad = ctx.createLinearGradient(0, activeShoreY - 10, 0, activeShoreY + wetBandH);
-    wetGrad.addColorStop(0, lerpColor([148, 120, 92], [92, 76, 64], sunProgress * 0.5));
-    wetGrad.addColorStop(0.42, 'rgba(176, 146, 114, 0.52)');
+    const wetTop = nightFade > 0.1
+        ? lerpColor([148, 120, 92], [68, 56, 54], nightFade * 0.85)
+        : lerpColor([154, 124, 96], [176, 122, 118], warmRose * 0.65);
+    wetGrad.addColorStop(0, wetTop);
+    wetGrad.addColorStop(0.42, warmRose > 0.2 ? 'rgba(202, 146, 134, 0.50)' : 'rgba(176, 146, 114, 0.52)');
     wetGrad.addColorStop(1, 'rgba(216, 190, 154, 0)');
     ctx.fillStyle = wetGrad;
     ctx.beginPath();
     ctx.moveTo(-padX, activeShoreY - 8);
     for (let x = -padX; x <= width + padX; x += 20) {
-        const curve = Math.sin(x * 0.014 + timeSec * 1.8) * (5 + shoreT * 6);
+        const curve = Math.sin(x * 0.014 + timeSec * 1.6) * (5 + shoreT * 6);
         ctx.lineTo(x, activeShoreY + wetBandH + curve);
     }
     ctx.lineTo(width + padX, activeShoreY + wetBandH);
@@ -191,8 +198,8 @@ export function drawApproachingOcean(ctx, width, height, geom, sunProgress, worl
     ctx.closePath();
     ctx.fill();
 
-    // Reflet doré doux du soleil sur le sable mouillé (radial sans bord rectangulaire)
-    const wetGlowRadius = width * 0.42;
+    // Reflet doré / rose doux du soleil couchant sur le sable mouillé (radial sans bord rectangulaire)
+    const wetGlowRadius = width * 0.44;
     const wetGlow = ctx.createRadialGradient(
         sunX,
         activeShoreY + wetBandH * 0.25,
@@ -201,8 +208,8 @@ export function drawApproachingOcean(ctx, width, height, geom, sunProgress, worl
         activeShoreY + wetBandH * 0.25,
         wetGlowRadius
     );
-    wetGlow.addColorStop(0, 'rgba(255, 224, 166, 0.36)');
-    wetGlow.addColorStop(0.55, 'rgba(255, 214, 148, 0.12)');
+    wetGlow.addColorStop(0, warmRose > 0.25 ? 'rgba(255, 202, 168, 0.44)' : 'rgba(255, 224, 166, 0.36)');
+    wetGlow.addColorStop(0.55, warmRose > 0.25 ? 'rgba(255, 164, 162, 0.18)' : 'rgba(255, 214, 148, 0.12)');
     wetGlow.addColorStop(1, 'rgba(255, 210, 140, 0)');
     ctx.fillStyle = wetGlow;
     ctx.beginPath();
@@ -212,11 +219,18 @@ export function drawApproachingOcean(ctx, width, height, geom, sunProgress, worl
     // 2. Nappe d'océan Atlantique unifiée sans couture depuis l'horizon jusqu'au bord de l'eau !
     const waterTopY = horizonY - 4;
     const waterGrad = ctx.createLinearGradient(0, waterTopY, 0, activeShoreY + 8);
-    waterGrad.addColorStop(0, lerpColor([58, 90, 112], [22, 35, 48], sunProgress * 0.78));
-    waterGrad.addColorStop(0.45, lerpColor([42, 88, 114], [19, 34, 50], sunProgress * 0.72));
-    waterGrad.addColorStop(0.76, lerpColor([48, 128, 150], [30, 74, 92], sunProgress * 0.55));
-    waterGrad.addColorStop(0.93, lerpColor([102, 182, 190], [68, 122, 134], sunProgress * 0.45));
-    waterGrad.addColorStop(1, 'rgba(184, 228, 230, 0.90)');
+    if (nightFade > 0.1) {
+        waterGrad.addColorStop(0, lerpColor([58, 90, 112], [22, 35, 48], nightFade * 0.85));
+        waterGrad.addColorStop(0.45, lerpColor([42, 88, 114], [19, 32, 46], nightFade * 0.82));
+        waterGrad.addColorStop(0.76, lerpColor([48, 128, 150], [30, 62, 82], nightFade * 0.72));
+        waterGrad.addColorStop(0.93, lerpColor([102, 182, 190], [60, 102, 118], nightFade * 0.65));
+    } else {
+        waterGrad.addColorStop(0, lerpColor([58, 90, 112], [74, 82, 118], warmRose * 0.65));
+        waterGrad.addColorStop(0.32, lerpColor([48, 96, 122], [86, 94, 126], warmRose * 0.50));
+        waterGrad.addColorStop(0.74, lerpColor([48, 128, 150], [64, 134, 154], warmRose * 0.45));
+        waterGrad.addColorStop(0.93, lerpColor([102, 182, 190], [134, 186, 188], warmRose * 0.45));
+    }
+    waterGrad.addColorStop(1, 'rgba(202, 232, 230, 0.90)');
 
     ctx.fillStyle = waterGrad;
     ctx.beginPath();
@@ -230,17 +244,20 @@ export function drawApproachingOcean(ctx, width, height, geom, sunProgress, worl
     ctx.closePath();
     ctx.fill();
 
-    // 3. Reflets scintillants du soleil couchant répartis harmonieusement de l'horizon au rivage
+    // 3. Reflets scintillants dorés & rosés du soleil couchant de l'horizon au rivage
     const oceanSpan = Math.max(24, activeShoreY - horizonY - 18);
     const sparkleRows = Math.floor(8 + shoreT * 10);
     for (let i = 0; i < sparkleRows; i++) {
         const t = (i + 0.35) / (sparkleRows + 0.4);
         const wy = horizonY + 4 + t * oceanSpan;
-        const wSpan = (32 + t * 82) * (1 - sunProgress * 0.28);
-        const drift = Math.sin(timeSec * 3.1 + i * 1.85) * (7 + t * 8);
-        ctx.fillStyle = `rgba(255, 236, 190, ${0.22 + (1 - Math.abs(t - 0.5)) * 0.24})`;
+        const wSpan = (34 + t * 86) * (1 - nightFade * 0.55);
+        const drift = Math.sin(timeSec * 2.5 + i * 1.85) * (6 + t * 7);
+        const sparkleAlpha = (0.24 + (1 - Math.abs(t - 0.48)) * 0.28) * (1 - nightFade * 0.6);
+        ctx.fillStyle = warmRose > 0.25
+            ? `rgba(255, 214, 182, ${sparkleAlpha})`
+            : `rgba(255, 236, 190, ${sparkleAlpha})`;
         ctx.beginPath();
-        ctx.roundRect(sunX - wSpan / 2 + drift, wy, wSpan, 2.2 + t * 1.4, 2);
+        ctx.roundRect(sunX - wSpan / 2 + drift, wy, wSpan, 2.3 + t * 1.4, 2);
         ctx.fill();
     }
 

@@ -33,10 +33,41 @@
     will-change: transform;
 }
 
+.bauble-interactive {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.left-bauble-btn {
+    position: absolute;
+    top: 66px;
+    left: 17px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    padding: 0;
+    pointer-events: auto;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.left-bauble-btn:focus-visible {
+    outline: 2px solid var(--gold-accent);
+    outline-offset: 2px;
+}
+
 @media (max-width: 420px) {
     .hanging-bauble {
         transform: scale(0.86);
     }
     .hanging-left { left: 4px; }
     .hanging-right { right: 4px; }
+    .left-bauble-btn {
+        top: 55px;
+        left: 14px;
+        width: 36px;
+        height: 36px;
+    }
 }

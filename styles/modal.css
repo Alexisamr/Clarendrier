@@ -161,6 +161,114 @@
     text-align: center;
 }
 
+/* --- MESSAGE CADEAU PHYSIQUE / TEXTE CLASSIQUE DANS LA MODALE --- */
+.modal-physical-message {
+    padding: 10px 4px 6px;
+    font-size: 1.02rem;
+    line-height: 1.72;
+    color: var(--text-primary);
+    text-align: center;
+}
+
+.modal-physical-message .modal-text-p {
+    margin: 0 0 16px 0;
+    line-height: 1.72;
+}
+
+.modal-physical-message .modal-text-p:last-child {
+    margin-bottom: 0;
+}
+
+/* --- PARENTHÈSE FLOUTÉE INTERACTIVE (SPOILER) --- */
+.spoiler-blur {
+    display: inline-block;
+    position: relative;
+    vertical-align: baseline;
+    cursor: pointer;
+    border-radius: 8px;
+    padding: 2px 6px;
+    margin: 2px 2px;
+    background: rgba(197, 155, 95, 0.14);
+    border: 1px dashed rgba(197, 155, 95, 0.5);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.spoiler-blur:hover {
+    background: rgba(197, 155, 95, 0.22);
+    border-color: rgba(197, 155, 95, 0.75);
+}
+
+.spoiler-blur:focus-visible {
+    outline: 2px solid var(--gold-accent);
+    outline-offset: 2px;
+}
+
+.spoiler-blur .spoiler-text {
+    display: inline-block;
+    filter: blur(8px);
+    opacity: 0.22;
+    user-select: none;
+    pointer-events: none;
+    transition: filter 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, color 0.3s ease;
+}
+
+.spoiler-blur .spoiler-badge {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: max-content;
+    height: max-content;
+    max-width: 95%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #2A3E31 0%, #172B20 100%);
+    color: #FFF8EE;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+    animation: spoilerBadgePulse 2.4s infinite ease-in-out;
+}
+
+@keyframes spoilerBadgePulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+/* ÉTAT DÉVOILÉ APRÈS LE CLIC */
+.spoiler-blur.revealed {
+    background: rgba(184, 51, 42, 0.08);
+    border-style: solid;
+    border-color: rgba(184, 51, 42, 0.35);
+    user-select: text;
+}
+
+.spoiler-blur.revealed .spoiler-text {
+    filter: blur(0);
+    opacity: 1;
+    pointer-events: auto;
+    color: #A32A2A;
+    font-weight: 600;
+}
+
+.spoiler-blur.revealed .spoiler-badge {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.8);
+}
+
 /* --- PETITE BOX D'APERÇU DU JEU DANS LA MODALE (JOUR 4) --- */
 .game-launch-box {
     margin-top: 18px;

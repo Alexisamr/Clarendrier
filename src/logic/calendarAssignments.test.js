@@ -14,8 +14,9 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
         "Clique sur moi, surprise (et après revient me voir hihi (conseil d'amoureux monte un petit peu le son 😊))"
     );
     assert.equal(byDay(3).surpriseKey, 'quiz_ete');
-    assert.equal(byDay(4).surpriseKey, 'coupon_chanson');
+    assert.equal(byDay(4).surpriseKey, 'physical_portecle');
     assert.equal(byDay(5).surpriseKey, 'ferret_dune');
+    assert.equal(byDay(6).surpriseKey, 'coupon_chanson');
     assert.equal(byDay(7).surpriseKey, 'scratch_photo_1');
     assert.equal(byDay(9).surpriseKey, 'coupon_spiderman');
     assert.equal(byDay(10).surpriseKey, 'pims_map');
@@ -36,12 +37,18 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
         byDay(10).content
     );
 
-    // Exact physical gift days
+    // Exact physical gift days (now day 4 is physical, day 6 is app coupon)
     const physicalDays = calendarData.filter((i) => i.giftKind === 'physical').map((i) => i.day);
-    assert.deepEqual(physicalDays, [2, 6, 8, 11, 13, 17, 19, 21, 24]);
+    assert.deepEqual(physicalDays, [2, 4, 8, 11, 13, 17, 19, 21, 24]);
 
     assert.equal(byDay(2).content, "Ouvre le gros paquet (merci mais nan mais pas le miens malheureusement)");
-    assert.match(byDay(6).content, /porte-clé bracelet fait main/i);
+    assert.match(byDay(4).content, /Ouvre l'enveloppe/);
+    assert.match(byDay(4).content, /périoste qui est la membrane fibreuse/);
+    assert.match(byDay(4).content, /a part mes fesses ça elle sait faire/);
+    assert.doesNotMatch(byDay(4).content, /clique sur moi/);
+    assert.doesNotMatch(byDay(4).content, /spoiler-blur/);
+    assert.match(byDay(4).content, /fibre de cellulose issues du bois/);
+    assert.equal(byDay(6).couponTitle, "Bon pour une chanson à 2 où JE chante (chippie va)");
     assert.match(byDay(8).content, /Ferrero Rocher/i);
     assert.match(byDay(11).content, /t-shirt I Love AA/i);
     assert.equal(byDay(13).content, '');
@@ -54,9 +61,9 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
         "Lettre malo + photo de nous deux avec dedans 3 raison de pourquoi je t'aime (et enfaite y'en a partout dans la carte) + (jbl go 4)"
     );
 
-    // Exact 'à faire' notes on days 2, 6, 17, 19, 21, and 24
+    // Exact 'à faire' notes on days 2, 4, 17, 19, 21, and 24
     const todoDays = calendarData.filter((i) => i.cardNote === 'à faire').map((i) => i.day);
-    assert.deepEqual(todoDays, [2, 6, 17, 19, 21, 24]);
+    assert.deepEqual(todoDays, [2, 4, 17, 19, 21, 24]);
 
     // Exact 'vide' notes on days 13, 15, 18, and 23
     const videDays = calendarData.filter((i) => i.cardNote === 'vide').map((i) => i.day);
@@ -77,7 +84,7 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
 
     // Exact app gift days
     const appDays = calendarData.filter((i) => i.giftKind === 'app').map((i) => i.day);
-    assert.deepEqual(appDays, [1, 3, 4, 5, 7, 9, 10, 12, 14, 16, 20, 22]);
+    assert.deepEqual(appDays, [1, 3, 5, 6, 7, 9, 10, 12, 14, 16, 20, 22]);
 
     // Massage coupon updated text
     assert.equal(SURPRISES_CATALOG.coupon_massage.couponTitle, 'Bon pour un EENORME massage');

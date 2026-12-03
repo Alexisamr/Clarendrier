@@ -223,9 +223,9 @@ export const DAY_ASSIGNMENTS = {
     1: 'spotify_just_two_of_us', // Jour 1 : Petit mot surprise -> notre musique à nous deux
     2: 'physical_chocolats',     // Jour 2 : Cadeau physique (chocolats et bonbons)
     3: 'quiz_ete',               // Jour 3 : Petit quizz de notre été
-    4: 'coupon_chanson',         // Jour 4 : Bon pour une chanson à 2
+    4: 'physical_portecle',      // Jour 4 : Cadeau physique (porte-clé bracelet dans enveloppe)
     5: 'ferret_dune',            // Jour 5 : Jeu Ascension de la Dune
-    6: 'physical_portecle',      // Jour 6 : Cadeau physique (porte-clé bracelet fait main)
+    6: 'coupon_chanson',         // Jour 6 : Bon pour une chanson à 2
     7: 'scratch_photo_1',        // Jour 7 : Les cartes à gratter
     8: 'physical_ferrero',       // Jour 8 : Cadeau physique (petite boîte de Ferrero Rocher)
     9: 'coupon_spiderman',       // Jour 9 : Bon pour aller voir Spider-Man
@@ -514,7 +514,7 @@ export const SURPRISES_CATALOG = {
         game: null,
         cardNote: "à faire",
         physicalTitle: "Porte-clé bracelet fait main",
-        content: "Cadeau physique : porte-clé bracelet fait main"
+        content: `<p class="modal-text-p">Ouvre l'enveloppe (mais nan je parle pas de la périoste qui est la membrane fibreuse et résistante qui entoure la surface externe de ton os et qui sert de point d'encrage à ton muscle (roh n'importe quoi elle vraiment hein elle suit jamais rien (a part mes fesses ça elle sait faire)))</p><p class="modal-text-p">je parle de l'enveloppe papier celle qui est fabriquer à partir de fibre de cellulose issues du bois.</p>`
     },
 
     physical_ferrero: {
@@ -585,15 +585,22 @@ export const UI_TEXTS = {
     DEV_MENU_QCM_SECTION_TITLE: 'Réponses de Clara au QCM',
     FERRET_GAME: {
         HUD_TITLE: 'Ascension de la dune',
+        HUD_CREST_TITLE: 'Sommet de la dune !',
+        HUD_DESCENT_TITLE: "Descente vers l'océan",
+        HUD_SPLASH_TITLE: "Plouf dans l'océan !",
+        CREST_BANNER: "Sommet atteint ! En route vers l'océan 🌊",
+        DESCENT_HINT: "Glisse sur les flèches dorées et file jusqu'à l'eau 🌊",
+        SPLASH_POPUP: 'Plouf ! 🌊💦',
         WIN_TITLE: "Bravo ! Trop forte t'as terminé le jeu",
         WIN_DESC: "Merci pour ces vacances au Cap Ferret ❤️",
         WIN_BTN: 'Fermer',
         LOSS_LIVES_BADGE: '3 obstacles percutés 💔',
         LOSS_LIVES_TITLE: 'Aïe, chute dans la dune !',
         LOSS_LIVES_DESC: "Tu t'es pris trop de barrières en bois et d'obstacles pendant la montée !",
+        LOSS_DESCENT_LIVES_DESC: "Aïe, trop de bois flottés et de crabes pendant la descente vers l'océan !",
         LOSS_TIME_BADGE: 'Trop tard...',
         LOSS_TIME_TITLE: 'Il fait nuit noire',
-        LOSS_TIME_DESC: "Le soleil a plongé dans l'océan avant que tu n'atteignes le sommet !",
+        LOSS_TIME_DESC: "Le soleil a plongé dans l'océan avant que tu n'atteignes l'eau !",
         RETRY_BTN: "Retenter l'ascension",
         OFF_TRACK_POPUP: 'Sable mou ! Tu es bloquée, reviens sur le chemin !'
     },

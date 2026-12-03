@@ -36,11 +36,11 @@
     <div class="ios-status-bar-backdrop" aria-hidden="true"></div>
 
     <!-- Boules de Noël suspendues en haut de l'écran (DA Beige / Rouge Velours / Or / Sapin) -->
-    <div class="hanging-deco-container" aria-hidden="true">
+    <div class="hanging-deco-container">
         <!-- Gauche : Boule Rouge Velours & Petite étoile dorée -->
-        <svg class="hanging-bauble hanging-left" width="76" height="135" viewBox="0 0 76 135" fill="none">
+        <svg class="hanging-bauble hanging-left" width="76" height="135" viewBox="0 0 76 135" fill="none" aria-hidden="true">
             <!-- Pendule 1 : Boule Rouge Velours principale (pivot x=26, y=0) -->
-            <g id="pendulum-left-main" class="bauble-pendulum">
+            <g id="pendulum-left-main" class="bauble-pendulum bauble-interactive">
                 <line class="bauble-thread" x1="26" y1="0" x2="26" y2="66" stroke="#C59B5F" stroke-width="1" stroke-dasharray="2 2" opacity="0.7"/>
                 <g class="bauble-bob">
                     <rect x="21" y="64" width="10" height="5" rx="1.5" fill="#C59B5F"/>
@@ -60,9 +60,15 @@
                 </g>
             </g>
         </svg>
+        <button
+            type="button"
+            id="left-bauble-btn"
+            class="left-bauble-btn"
+            aria-label="Surprise de la boule de Noël"
+        ></button>
 
         <!-- Droite : Boule Vert Sapin/Or & Goutte Rouge -->
-        <svg class="hanging-bauble hanging-right" width="76" height="145" viewBox="0 0 76 145" fill="none">
+        <svg class="hanging-bauble hanging-right" width="76" height="145" viewBox="0 0 76 145" fill="none" aria-hidden="true">
             <!-- Pendule 3 : Ornement goutte rouge sur fil court (pivot x=22, y=0) -->
             <g id="pendulum-right-drop" class="bauble-pendulum">
                 <line class="bauble-thread" x1="22" y1="0" x2="22" y2="48" stroke="#C59B5F" stroke-width="0.9" opacity="0.6"/>
@@ -480,8 +486,8 @@
         </div>
     </div>
 
-    <!-- Visionneuse Plein Écran : Surprise Dik-Dik (clic sur le petit sapin) -->
-    <div class="fs-dikdik-overlay" id="fs-dikdik-overlay" role="dialog" aria-modal="true" aria-label="Dik-dik" aria-hidden="true">
+    <!-- Visionneuse Plein Écran : Surprise Dik-Dik (sapin) & Shrek (boule gauche) -->
+    <div class="fs-dikdik-overlay" id="fs-dikdik-overlay" role="dialog" aria-modal="true" aria-label="Surprise" aria-hidden="true">
         <button type="button" class="fs-dikdik-close-btn" id="fs-dikdik-close-btn" aria-label="Fermer l'image">&times;</button>
         <img
             data-src="/assets/aistudio/dikdik__1__128d2526.jpg"

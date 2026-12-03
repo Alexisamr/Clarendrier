@@ -13,6 +13,7 @@ export const modalBody = document.getElementById('modal-body');
 export const toastEl = document.getElementById('toast');
 export const footerEl = document.querySelector('.app-footer');
 export const headerSapinBtn = document.getElementById('header-sapin-btn');
+export const leftBaubleBtn = document.getElementById('left-bauble-btn');
 export const fsDikdikOverlay = document.getElementById('fs-dikdik-overlay');
 export const fsDikdikCloseBtn = document.getElementById('fs-dikdik-close-btn');
 

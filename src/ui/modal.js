@@ -379,7 +379,7 @@ export function openModal(item) {
     } else if (item.game === 'museum_gallery') {
         renderMuseumGalleryModalContent(item, hasWon);
     } else {
-        modalBody.innerHTML = `<div>${item.content}</div>`;
+        modalBody.innerHTML = `<div class="modal-physical-message">${item.content}</div>`;
     }
 
     if (item.game) {
@@ -397,6 +397,23 @@ export function initModalAndEscapeListeners() {
     modalClose.addEventListener('click', closeModal);
     modalOverlay.addEventListener('click', (e) => {
         if (e.target === modalOverlay) closeModal();
+    });
+
+    modalBody.addEventListener('click', (e) => {
+        const spoiler = e.target.closest('.spoiler-blur');
+        if (spoiler) {
+            spoiler.classList.toggle('revealed');
+        }
+    });
+
+    modalBody.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            const spoiler = e.target.closest('.spoiler-blur');
+            if (spoiler) {
+                e.preventDefault();
+                spoiler.classList.toggle('revealed');
+            }
+        }
     });
 
     window.addEventListener('keydown', (e) => {

@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     FERRET_PHASES,
+    FERRET_DIFFICULTIES,
     FERRET_DUNE_CONFIG,
+    getDuneDifficultySettings,
     createInitialDuneState,
     computeSunsetState,
     computeDescentMotion,
@@ -134,4 +136,46 @@ test('time expiration triggers loss during ascent and descent without soft-locki
     assert.equal(ev2.justLost, true);
     assert.equal(ev2.lossReason, 'time');
     assert.equal(s2.phase, FERRET_PHASES.LOST);
+});
+
+test('hard mode tightens lives, timers, track width, obstacle speed, and disables crest healing', () => {
+    const normal = getDuneDifficultySettings(FERRET_DIFFICULTIES.NORMAL);
+    const hard = getDuneDifficultySettings(FERRET_DIFFICULTIES.HARD);
+
+    assert.equal(normal.maxLives, 3);
+    assert.equal(hard.maxLives, 2);
+    assert.ok(hard.totalAscentTimeSec < normal.totalAscentTimeSec);
+    assert.ok(hard.descentBonusTimeSec < normal.descentBonusTimeSec);
+    assert.ok(hard.obstacleSpawnInterval < normal.obstacleSpawnInterval);
+    assert.ok(hard.obstacleSpeedMult > normal.obstacleSpeedMult);
+    assert.ok(hard.descentSpawnInterval < normal.descentSpawnInterval);
+    assert.equal(hard.healAtCrest, false);
+
+    const hardState = createInitialDuneState(FERRET_DIFFICULTIES.HARD);
+    assert.equal(hardState.difficulty, FERRET_DIFFICULTIES.HARD);
+    assert.equal(hardState.lives, 2);
+    assert.equal(hardState.timeLeft, hard.totalAscentTimeSec);
+
+    // Lose 1 heart and reach crest: hard mode must NOT heal the missing heart and grants tighter bonus time
+    hardState.lives = 1;
+    const crestEvents = stepDunePhase(hardState, 1.0, { ascentClimbSpeed: 105 });
+    assert.equal(crestEvents.justEnteredCrest, true);
+    assert.equal(crestEvents.healedHeart, false);
+    assert.equal(hardState.lives, 1);
+    assert.ok(hardState.timeLeft <= hard.totalAscentTimeSec + hard.descentBonusTimeSec);
+
+    // Ascent track is narrower in hard mode
+    const normalGeom = computeDuneGeometry(390, 844, 0, 0, 0.81, FERRET_DIFFICULTIES.NORMAL);
+    const hardGeom = computeDuneGeometry(390, 844, 0, 0, 0.81, FERRET_DIFFICULTIES.HARD);
+    assert.ok(hardGeom.pathBotW < normalGeom.pathBotW);
+    assert.ok(hardGeom.pathTopW < normalGeom.pathTopW);
+
+    // Descent spawns continue deeper toward shore in hard mode (86% allowed in hard, stopped in normal)
+    assert.equal(shouldSpawnDescentEntity(86, FERRET_DIFFICULTIES.NORMAL), false);
+    assert.equal(shouldSpawnDescentEntity(86, FERRET_DIFFICULTIES.HARD), true);
+
+    // Stumble penalty is harsher in hard mode
+    const hardStumble = computeDescentMotion(0, 0.5, FERRET_DIFFICULTIES.HARD);
+    const normalStumble = computeDescentMotion(0, 0.5, FERRET_DIFFICULTIES.NORMAL);
+    assert.ok(hardStumble.progressSpeed < normalStumble.progressSpeed);
 });

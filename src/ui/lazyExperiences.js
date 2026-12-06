@@ -101,7 +101,7 @@ export async function launchGameExperience(gameType, item, extraArg) {
     if (!mod) return;
 
     if (gameType === 'ferret') {
-        mod.launchFullscreenFerretGame(item);
+        mod.launchFullscreenFerretGame(item, extraArg);
     } else if (gameType === 'midnight_swim') {
         await loadModuleOnce('ferret', () => import('./ferretGame.js'), 'initFullscreenGameListeners');
         mod.launchFullscreenMidnightSwim(item);

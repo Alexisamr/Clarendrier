@@ -82,9 +82,18 @@ function renderFerretModalContent(item, hasWon) {
             </div>
         `;
     launchBox.addEventListener('click', () => {
-        launchGameExperience('ferret', item);
+        launchGameExperience('ferret', item, 'normal');
     });
     modalBody.appendChild(launchBox);
+
+    const hardBtn = document.createElement('button');
+    hardBtn.type = 'button';
+    hardBtn.className = 'game-hard-btn';
+    hardBtn.textContent = UI_TEXTS.FERRET_GAME.HARD_MODE_BTN;
+    hardBtn.addEventListener('click', () => {
+        launchGameExperience('ferret', item, 'hard');
+    });
+    modalBody.appendChild(hardBtn);
 }
 
 function renderQuizModalContent(item, hasWon) {

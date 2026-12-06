@@ -143,7 +143,7 @@ test('hard mode tightens lives, timers, track width, obstacle speed, and disable
     const hard = getDuneDifficultySettings(FERRET_DIFFICULTIES.HARD);
 
     assert.equal(normal.maxLives, 3);
-    assert.equal(hard.maxLives, 2);
+    assert.equal(hard.maxLives, 3);
     assert.ok(hard.totalAscentTimeSec < normal.totalAscentTimeSec);
     assert.ok(hard.descentBonusTimeSec < normal.descentBonusTimeSec);
     assert.ok(hard.obstacleSpawnInterval < normal.obstacleSpawnInterval);
@@ -153,7 +153,7 @@ test('hard mode tightens lives, timers, track width, obstacle speed, and disable
 
     const hardState = createInitialDuneState(FERRET_DIFFICULTIES.HARD);
     assert.equal(hardState.difficulty, FERRET_DIFFICULTIES.HARD);
-    assert.equal(hardState.lives, 2);
+    assert.equal(hardState.lives, 3);
     assert.equal(hardState.timeLeft, hard.totalAscentTimeSec);
 
     // Lose 1 heart and reach crest: hard mode must NOT heal the missing heart and grants tighter bonus time
@@ -178,4 +178,14 @@ test('hard mode tightens lives, timers, track width, obstacle speed, and disable
     const hardStumble = computeDescentMotion(0, 0.5, FERRET_DIFFICULTIES.HARD);
     const normalStumble = computeDescentMotion(0, 0.5, FERRET_DIFFICULTIES.NORMAL);
     assert.ok(hardStumble.progressSpeed < normalStumble.progressSpeed);
+
+    // Clean run without any bonuses must still be comfortably winnable in Hard Mode (ascent + descent)
+    const simHard = createInitialDuneState(FERRET_DIFFICULTIES.HARD);
+    for (let i = 0; i < 1000 && simHard.phase !== FERRET_PHASES.WON && simHard.phase !== FERRET_PHASES.LOST; i++) {
+        stepDunePhase(simHard, 0.1, {
+            ascentClimbSpeed: simHard.phase === FERRET_PHASES.ASCENT ? hard.normalClimbSpeed : 0
+        });
+    }
+    assert.equal(simHard.phase, FERRET_PHASES.WON);
+    assert.ok(simHard.timeLeft > 3);
 });

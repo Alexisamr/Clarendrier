@@ -86,7 +86,7 @@ export function launchFullscreenFerretGame(item, difficulty = FERRET_DIFFICULTIE
     fsEndDesc.textContent = '';
     if (fsHint) {
         fsHint.textContent = isHard
-            ? 'Mode Difficile : chemin étroit, obstacles rapides, 2 cœurs !'
+            ? 'Mode Difficile : chemin étroit, obstacles rapides, 3 cœurs sans soin !'
             : 'Glisse ton doigt ou utilise ◀ ▶ pour éviter les pièges';
         fsHint.style.opacity = '1';
     }
@@ -214,8 +214,8 @@ export function launchFullscreenFerretGame(item, difficulty = FERRET_DIFFICULTIE
     function getPathCurveOffset(p) {
         const flatten = 1 - duneState.slopePitch * 0.82;
         const maxSwing = Math.min(width * diff.curveAmpRatio, diff.curveMaxPx) * flatten;
-        const wave1 = Math.sin(worldScroll * diff.curveFreq - p * (isHard ? 2.6 : 2.1));
-        const wave2 = Math.cos(worldScroll * (diff.curveFreq * 0.65) - p * 1.4) * (isHard ? 0.45 : 0.35);
+        const wave1 = Math.sin(worldScroll * diff.curveFreq - p * (isHard ? 2.35 : 2.1));
+        const wave2 = Math.cos(worldScroll * (diff.curveFreq * 0.65) - p * 1.4) * (isHard ? 0.40 : 0.35);
         const envelope = 0.20 + 0.80 * Math.pow(p, 1.15);
         return (wave1 + wave2) * maxSwing * envelope;
     }
@@ -256,17 +256,17 @@ export function launchFullscreenFerretGame(item, difficulty = FERRET_DIFFICULTIE
        principalement de vraies barrières en bois de 2 voies de large ! */
     function spawnObstacle() {
         const roll = Math.random();
-        const caneleCutoff = isHard ? 0.95 : 0.91;
-        const barrierCutoff = isHard ? 0.72 : 0.68;
+        const caneleCutoff = isHard ? 0.92 : 0.91;
+        const barrierCutoff = 0.68;
 
         if (roll < barrierCutoff) {
-            // VRAIE BARRIÈRE EN BOIS DE 2 DE LARGEUR (bloque 2/3 du chemin, laisse 1 passage étroit)
-            lastBarrierSide = Math.random() < (isHard ? 0.85 : 0.75) ? -lastBarrierSide : lastBarrierSide;
-            const innerReach = isHard ? 0.38 : 0.30;
+            // VRAIE BARRIÈRE EN BOIS DE 2 DE LARGEUR (bloque 2/3 du chemin, laisse 1 passage lisible)
+            lastBarrierSide = Math.random() < (isHard ? 0.80 : 0.75) ? -lastBarrierSide : lastBarrierSide;
+            const innerReach = isHard ? 0.32 : 0.30;
             const laneStart = lastBarrierSide < 0 ? -0.96 : -innerReach;
             const laneEnd = lastBarrierSide < 0 ? innerReach : 0.96;
 
-            const speedScale = (1 + (duneState.altitude / 100) * (isHard ? 0.32 : 0.26)) * diff.obstacleSpeedMult;
+            const speedScale = (1 + (duneState.altitude / 100) * (isHard ? 0.28 : 0.26)) * diff.obstacleSpeedMult;
             obstacles.push({
                 kind: 'wooden_barrier',
                 laneStart,
@@ -274,29 +274,13 @@ export function launchFullscreenFerretGame(item, difficulty = FERRET_DIFFICULTIE
                 lane: (laneStart + laneEnd) / 2,
                 progress: 0.02,
                 speed: 0.50 * speedScale,
-                penalty: isHard ? -15 : -10,
+                penalty: isHard ? -11 : -10,
                 bonus: false,
                 label: 'Barrière en bois ! -1 ❤️'
             });
-
-            // En mode difficile, une pomme de pin vient souvent piéger le couloir restant peu après
-            if (isHard && Math.random() < 0.55) {
-                const tightLane = lastBarrierSide < 0 ? 0.66 : -0.66;
-                obstacles.push({
-                    kind: 'standard',
-                    lane: tightLane + (Math.random() * 0.14 - 0.07),
-                    progress: -0.14,
-                    emoji: '🌲',
-                    label: 'Pomme de pin ! -1 ❤️',
-                    penalty: -10,
-                    speed: 0.50 * speedScale,
-                    bonus: false,
-                    color: '#8C5A3C'
-                });
-            }
         } else if (roll < caneleCutoff) {
             // Pomme de pin placée précisément dans le passage ouvert de la dernière barrière
-            const speedScale = (1 + (duneState.altitude / 100) * (isHard ? 0.32 : 0.26)) * diff.obstacleSpeedMult;
+            const speedScale = (1 + (duneState.altitude / 100) * (isHard ? 0.28 : 0.26)) * diff.obstacleSpeedMult;
             const targetOpenLane = lastBarrierSide < 0 ? 0.62 : -0.62;
             obstacles.push({
                 kind: 'standard',
@@ -304,7 +288,7 @@ export function launchFullscreenFerretGame(item, difficulty = FERRET_DIFFICULTIE
                 progress: 0.02,
                 emoji: '🌲',
                 label: 'Pomme de pin ! -1 ❤️',
-                penalty: isHard ? -12 : -8,
+                penalty: isHard ? -9 : -8,
                 speed: 0.50 * speedScale,
                 bonus: false,
                 color: '#8C5A3C'
@@ -316,8 +300,8 @@ export function launchFullscreenFerretGame(item, difficulty = FERRET_DIFFICULTIE
                 lane: (Math.random() * 1.3) - 0.65,
                 progress: 0.02,
                 emoji: '🧁',
-                label: isHard ? 'Canelé +4% ✨' : 'Canelé +5% ✨',
-                penalty: isHard ? +4 : +5,
+                label: 'Canelé +5% ✨',
+                penalty: +5,
                 speed: 0.50 * diff.obstacleSpeedMult,
                 bonus: true,
                 color: '#F4A261'
@@ -329,11 +313,11 @@ export function launchFullscreenFerretGame(item, difficulty = FERRET_DIFFICULTIE
        glissades dorées, coquillages, bois flottés et crabes ! */
     function spawnDescentEntity() {
         const roll = Math.random();
-        const speedScale = (0.82 + (duneState.descentProgress / 100) * (isHard ? 0.24 : 0.14)) * diff.descentSpeedMult;
+        const speedScale = (0.82 + (duneState.descentProgress / 100) * (isHard ? 0.18 : 0.14)) * diff.descentSpeedMult;
 
-        const slideCutoff = isHard ? 0.18 : 0.30;
-        const shellCutoff = isHard ? 0.32 : 0.54;
-        const woodCutoff = isHard ? 0.68 : 0.80;
+        const slideCutoff = isHard ? 0.24 : 0.30;
+        const shellCutoff = isHard ? 0.44 : 0.54;
+        const woodCutoff = isHard ? 0.76 : 0.80;
 
         if (roll < slideCutoff) {
             // Bande de glissade dorée sur le sable
@@ -353,12 +337,12 @@ export function launchFullscreenFerretGame(item, difficulty = FERRET_DIFFICULTIE
                 progress: 0.04,
                 speed: 0.45 * speedScale,
                 bonus: true,
-                label: isHard ? 'Coquillage +4% 🐚' : 'Coquillage +6% 🐚'
+                label: isHard ? 'Coquillage +5% 🐚' : 'Coquillage +6% 🐚'
             });
         } else if (roll < woodCutoff) {
             // Tronc de bois flotté blanchi par l'océan
-            lastDriftwoodSide = Math.random() < (isHard ? 0.82 : 0.7) ? -lastDriftwoodSide : lastDriftwoodSide;
-            const inner = isHard ? 0.18 : 0.08;
+            lastDriftwoodSide = Math.random() < (isHard ? 0.78 : 0.7) ? -lastDriftwoodSide : lastDriftwoodSide;
+            const inner = isHard ? 0.12 : 0.08;
             const laneStart = lastDriftwoodSide < 0 ? -0.88 : -inner;
             const laneEnd = lastDriftwoodSide < 0 ? inner : 0.88;
             obstacles.push({
@@ -380,7 +364,7 @@ export function launchFullscreenFerretGame(item, difficulty = FERRET_DIFFICULTIE
                 scuttleDir: -startSide,
                 scuttlePhase: Math.random() * Math.PI * 2,
                 progress: 0.04,
-                speed: (isHard ? 0.46 : 0.40) * speedScale,
+                speed: (isHard ? 0.42 : 0.40) * speedScale,
                 bonus: false,
                 label: 'Petit crabe ! -1 ❤️'
             });
@@ -402,7 +386,7 @@ export function launchFullscreenFerretGame(item, difficulty = FERRET_DIFFICULTIE
             wobblePhase: Math.random() * Math.PI * 2,
             progress: 0.02,
             speed: diff.grandmaSpeed,
-            penalty: isHard ? -15 : -12,
+            penalty: isHard ? -13 : -12,
             bonus: false,
             label: 'Mamie a tangué sur toi ! -1 ❤️'
         });
@@ -1522,7 +1506,7 @@ export function launchFullscreenFerretGame(item, difficulty = FERRET_DIFFICULTIE
         // Calcul du défilement selon la phase active
         let scrollFactor = 1.0;
         if (isAscent) {
-            scrollFactor = bikeTimeLeft > 0 ? 1.85 : (isOffTrack ? 0.06 : (isHard ? 1.24 : 1.0));
+            scrollFactor = bikeTimeLeft > 0 ? 1.85 : (isOffTrack ? 0.06 : (isHard ? 1.14 : 1.0));
         } else if (isCrest) {
             scrollFactor = 1.08;
         } else if (isDescent) {
@@ -1643,7 +1627,7 @@ export function launchFullscreenFerretGame(item, difficulty = FERRET_DIFFICULTIE
 
             // Spawns spécifiques à l'ascension
             if (duneState.phase === FERRET_PHASES.ASCENT) {
-                const spawnRateMult = 1 + (duneState.altitude / 100) * (isHard ? 0.36 : 0.22);
+                const spawnRateMult = 1 + (duneState.altitude / 100) * (isHard ? 0.28 : 0.22);
                 spawnTimer += dt * (isOffTrack && bikeTimeLeft <= 0 ? 0.25 : spawnRateMult);
                 if (spawnTimer > diff.obstacleSpawnInterval) {
                     spawnObstacle();
@@ -1866,7 +1850,7 @@ export function launchFullscreenFerretGame(item, difficulty = FERRET_DIFFICULTIE
                     });
                 } else if (obs.kind === 'seashell') {
                     duneState.shellsCollected += 1;
-                    duneState.descentProgress = clamp(duneState.descentProgress + (isHard ? 4 : 6), 0, 99.5);
+                    duneState.descentProgress = clamp(duneState.descentProgress + (isHard ? 5 : 6), 0, 99.5);
                     playFerretSfx('shell');
                     addParticles(ox, oy, '#FFF4D6', 18, 80);
                     addParticles(ox, oy, '#FAD2B4', 10, 80);

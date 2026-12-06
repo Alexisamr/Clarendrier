@@ -49,7 +49,7 @@
 .scratch-card-tabs {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     margin-bottom: 10px;
     width: min(100%, 380px);
     justify-content: center;
@@ -61,15 +61,19 @@
 
 .scratch-tab-btn {
     flex: 1;
-    padding: 8px 12px;
+    min-width: 0;
+    padding: 8px 4px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border-color);
     background-color: var(--white);
     color: var(--text-secondary);
     font-family: var(--font-sans);
-    font-size: var(--text-sm);
+    font-size: clamp(0.68rem, 2.9vw, 0.8rem);
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -120,9 +124,10 @@
 
 .scratch-viewport {
     position: relative;
-    width: 100%;
+    width: min(100%, calc(min(52dvh, 410px) * var(--card-ratio, 0.75)));
     aspect-ratio: 3 / 4;
     max-height: min(52dvh, 410px);
+    margin: 0 auto;
     border-radius: 16px;
     overflow: hidden;
     border: 1px solid var(--gold-accent);

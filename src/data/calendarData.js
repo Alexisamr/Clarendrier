@@ -56,8 +56,12 @@ export const QUIZ_SYNC_BASE_URL = 'https://ntfy.sh';
 export const ASSET_PATHS = {
     SCRATCH_DAY6_IMG1: '/assets/image1.webp',
     SCRATCH_DAY6_IMG2: '/assets/image2.webp',
+    SCRATCH_DAY7_IMG_FERRET: '/assets/aistudio/image_8f53ac16.png',
+    SCRATCH_DAY7_IMG_VERSAILLES: '/assets/aistudio/image_e45f53d7.png',
     SCRATCH_DAY7_IMG3: '/assets/image3.webp',
     SCRATCH_DAY7_IMG4: '/assets/image4.webp',
+    SCRATCH_DAY14_IMG_FUNNY_1: '/assets/aistudio/image_2dcf9f32.png',
+    SCRATCH_DAY14_IMG_FUNNY_2: '/assets/aistudio/image_a4fa187d.png',
     QUIZ_FINAL_CAP: '/assets/cap.webp',
     QUIZ_BARK_IMG_1: '/assets/aistudio/IMG_7099__1__39680edb.jpeg',
     QUIZ_BARK_IMG_2: '/assets/aistudio/DSCF0353__1__3e1c936c.jpeg'
@@ -266,7 +270,7 @@ export const SURPRISES_CATALOG = {
         game: "scratch_card",
         devSummary: "Gratter 1",
         gameTitle: "Tickets d'Or à Gratter",
-        gameSubtitle: "Surprise cachée • 2 Cartes à gratter",
+        gameSubtitle: "Surprise cachée • 4 Cartes à gratter",
         imageSrc: ASSET_PATHS.SCRATCH_DAY6_IMG1,
         cards: [
             {
@@ -283,6 +287,22 @@ export const SURPRISES_CATALOG = {
                 captionThreshold: 50,
                 revealThreshold: 50,
                 caption: "Notre première sortie tout les deux 😭"
+            },
+            {
+                id: "day7_img_ferret",
+                label: "Carte n°3",
+                imageSrc: ASSET_PATHS.SCRATCH_DAY7_IMG_FERRET,
+                aspectRatio: "813 / 573",
+                revealThreshold: 50,
+                caption: ""
+            },
+            {
+                id: "day7_img_versailles",
+                label: "Carte n°4",
+                imageSrc: ASSET_PATHS.SCRATCH_DAY7_IMG_VERSAILLES,
+                aspectRatio: "350 / 624",
+                revealThreshold: 50,
+                caption: ""
             }
         ],
         content: "Notre première sortie tout les deux 😭"
@@ -292,7 +312,7 @@ export const SURPRISES_CATALOG = {
         game: "scratch_card",
         devSummary: "Gratter 2",
         gameTitle: "Tickets d'Or à Gratter",
-        gameSubtitle: "Surprise cachée • 2 Cartes à gratter",
+        gameSubtitle: "Surprise cachée • 4 Cartes à gratter",
         imageSrc: ASSET_PATHS.SCRATCH_DAY7_IMG3,
         cards: [
             {
@@ -304,12 +324,28 @@ export const SURPRISES_CATALOG = {
                 caption: "on ira Clara promis."
             },
             {
-                id: "day7_img4",
+                id: "day14_img_funny_1",
                 label: "Carte n°2",
+                imageSrc: ASSET_PATHS.SCRATCH_DAY14_IMG_FUNNY_1,
+                aspectRatio: "346 / 565",
+                revealThreshold: 50,
+                caption: ""
+            },
+            {
+                id: "day7_img4",
+                label: "Carte n°3",
                 imageSrc: ASSET_PATHS.SCRATCH_DAY7_IMG4,
                 captionThreshold: 50,
                 revealThreshold: 50,
                 caption: "la plage des dunes ... j'en parlerais dans mon livre"
+            },
+            {
+                id: "day14_img_funny_2",
+                label: "Carte n°4",
+                imageSrc: ASSET_PATHS.SCRATCH_DAY14_IMG_FUNNY_2,
+                aspectRatio: "464 / 575",
+                revealThreshold: 50,
+                caption: ""
             }
         ],
         content: "la plage des dunes ... j'en parlerais dans mon livre"

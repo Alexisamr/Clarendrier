@@ -266,7 +266,7 @@ function renderScratchCardModalContent(item) {
             wonWrap.style.marginBottom = '18px';
             wonWrap.innerHTML = `
                     <div class="fs-quiz-photo-frame" style="margin: 4px 0 8px;">
-                        <img src="${card.imageSrc}" alt="Souvenir découvert ${idx + 1}" class="fs-quiz-photo" decoding="async" style="max-height: 290px; width: 100%; object-fit: cover;" />
+                        <img src="${card.imageSrc}" alt="Souvenir découvert ${idx + 1}" class="fs-quiz-photo" decoding="async" style="max-height: 300px; width: auto; max-width: 100%; margin: 0 auto; display: block; object-fit: contain;" />
                     </div>
                     ${card.caption ? `<div style="font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">${card.caption}</div>` : ''}
                 `;

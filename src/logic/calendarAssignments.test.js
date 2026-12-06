@@ -154,4 +154,44 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.equal(q6.firstCaption, "c'esssst bien merci");
     assert.equal(q6.secondImage, '/assets/aistudio/DSCF0353__1__3e1c936c.jpeg');
     assert.equal(q6.secondCaption, 'bon toutou 🐶');
+
+    // Day 7 has 4 scratch cards (including both user-attached photos as Card 3 & Card 4)
+    const day7 = byDay(7);
+    assert.equal(day7.game, 'scratch_card');
+    assert.equal(day7.gameSubtitle, 'Surprise cachée • 4 Cartes à gratter');
+    assert.equal(day7.cards.length, 4);
+    assert.deepEqual(
+        day7.cards.map((c) => c.id),
+        ['day6_img1', 'day6_img2', 'day7_img_ferret', 'day7_img_versailles']
+    );
+    assert.equal(day7.cards[2].label, 'Carte n°3');
+    assert.equal(day7.cards[2].imageSrc, '/assets/aistudio/image_8f53ac16.png');
+    assert.equal(day7.cards[2].aspectRatio, '813 / 573');
+    assert.equal(day7.cards[2].caption, '');
+    assert.equal(day7.cards[3].label, 'Carte n°4');
+    assert.equal(day7.cards[3].imageSrc, '/assets/aistudio/image_e45f53d7.png');
+    assert.equal(day7.cards[3].aspectRatio, '350 / 624');
+    assert.equal(day7.cards[3].caption, '');
+
+    // Day 14 alternates landscape -> funny -> landscape -> funny across 4 scratch cards
+    const day14 = byDay(14);
+    assert.equal(day14.game, 'scratch_card');
+    assert.equal(day14.gameSubtitle, 'Surprise cachée • 4 Cartes à gratter');
+    assert.equal(day14.cards.length, 4);
+    assert.deepEqual(
+        day14.cards.map((c) => c.id),
+        ['day7_img3', 'day14_img_funny_1', 'day7_img4', 'day14_img_funny_2']
+    );
+    assert.deepEqual(
+        day14.cards.map((c) => c.label),
+        ['Carte n°1', 'Carte n°2', 'Carte n°3', 'Carte n°4']
+    );
+    assert.equal(day14.cards[0].imageSrc, '/assets/image3.webp');
+    assert.equal(day14.cards[1].imageSrc, '/assets/aistudio/image_2dcf9f32.png');
+    assert.equal(day14.cards[1].aspectRatio, '346 / 565');
+    assert.equal(day14.cards[1].caption, '');
+    assert.equal(day14.cards[2].imageSrc, '/assets/image4.webp');
+    assert.equal(day14.cards[3].imageSrc, '/assets/aistudio/image_a4fa187d.png');
+    assert.equal(day14.cards[3].aspectRatio, '464 / 575');
+    assert.equal(day14.cards[3].caption, '');
 });

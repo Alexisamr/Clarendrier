@@ -48,6 +48,14 @@ export function closeFullscreenScratchCard() {
         activeScratchCleanup();
         activeScratchCleanup = null;
     }
+    if (scratchUnderImg) {
+        scratchUnderImg.style.opacity = '0';
+        scratchUnderImg.removeAttribute('src');
+    }
+    if (scratchViewport) {
+        scratchViewport.style.aspectRatio = '';
+        scratchViewport.style.removeProperty('--card-ratio');
+    }
     if (fsScratchOverlay) {
         fsScratchOverlay.classList.remove('active');
         fsScratchOverlay.setAttribute('aria-hidden', 'true');
@@ -198,8 +206,8 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
     // Dessine une pellicule dorée métallisée ultra-réaliste
     function renderMetallicGoldFoil(card, idx) {
         const rect = refreshViewportRect();
-        vw = Math.max(240, Math.round(rect.width));
-        vh = Math.max(300, Math.round(rect.height));
+        vw = Math.max(220, Math.round(rect.width));
+        vh = Math.max(160, Math.round(rect.height));
         scratchMask = createScratchMask(vw, vh);
 
         scratchFoilCanvas.width = vw * dpr;
@@ -284,17 +292,18 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
         // 7. Médaillon central gaufré « GRATTE ICI »
         const cx = vw / 2;
         const cy = vh / 2;
+        const medRadius = Math.min(64, Math.floor(Math.min(vw, vh) * 0.27));
         foilCtx.save();
         foilCtx.beginPath();
-        foilCtx.arc(cx, cy, 64, 0, Math.PI * 2);
-        foilCtx.fillStyle = idx === 1 ? 'rgba(30, 53, 43, 0.92)' : 'rgba(158, 42, 43, 0.9)';
+        foilCtx.arc(cx, cy, medRadius, 0, Math.PI * 2);
+        foilCtx.fillStyle = idx % 2 === 1 ? 'rgba(30, 53, 43, 0.92)' : 'rgba(158, 42, 43, 0.9)';
         foilCtx.fill();
         foilCtx.lineWidth = 2;
         foilCtx.strokeStyle = '#FAF0D4';
         foilCtx.stroke();
 
         foilCtx.beginPath();
-        foilCtx.arc(cx, cy, 58, 0, Math.PI * 2);
+        foilCtx.arc(cx, cy, medRadius - 6, 0, Math.PI * 2);
         foilCtx.lineWidth = 1;
         foilCtx.setLineDash([3, 3]);
         foilCtx.strokeStyle = 'rgba(232, 213, 181, 0.75)';
@@ -327,6 +336,14 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
         strokeCount = 0;
         shavings.length = 0;
 
+        // Cache l'image tant que la nouvelle pellicule dorée opaque n'a pas été dessinée par-dessus
+        scratchUnderImg.style.opacity = '0';
+        scratchViewport.style.aspectRatio = card.aspectRatio || '';
+        const ratioParts = (card.aspectRatio || '3 / 4').split('/').map((n) => parseFloat(n.trim()));
+        const numericRatio = (ratioParts.length === 2 && ratioParts[0] > 0 && ratioParts[1] > 0)
+            ? (ratioParts[0] / ratioParts[1])
+            : 0.75;
+        scratchViewport.style.setProperty('--card-ratio', String(numericRatio));
         scratchUnderImg.src = card.imageSrc || ASSET_PATHS.SCRATCH_DAY6_IMG1;
         scratchSerial.textContent = cards.length > 1
             ? `CARTE ${idx + 1} / ${cards.length} • ÉDITION D'OR`
@@ -347,6 +364,7 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
         renderTabs();
         requestAnimationFrame(() => {
             renderMetallicGoldFoil(card, idx);
+            scratchUnderImg.style.opacity = '1';
         });
     }
 

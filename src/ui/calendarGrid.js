@@ -5,7 +5,7 @@
  */
 
 import { calendarData, CALENDAR_CONFIG, UI_TEXTS } from '../data/calendarData.js';
-import { isDayOpened, markDayOpened, isDayUnlocked } from '../logic/state.js';
+import { isDayOpened, markDayOpened, isDayUnlocked, isDevUnlockAllDays } from '../logic/state.js';
 import { gridEl } from './dom.js';
 import { showToast } from './toast.js';
 import { openModal } from './modal.js';
@@ -48,6 +48,7 @@ function getStandardCardMarkup(day) {
 export function renderGrid() {
     gridEl.innerHTML = '';
     const fragment = document.createDocumentFragment();
+    const showDevSummary = isDevUnlockAllDays();
 
     calendarData.forEach((item) => {
         const card = document.createElement('div');
@@ -82,6 +83,14 @@ export function renderGrid() {
             card.innerHTML = getDay23CardMarkup(item.day);
         } else {
             card.innerHTML = getStandardCardMarkup(item.day);
+        }
+
+        if (showDevSummary) {
+            card.classList.add('has-dev-summary');
+            const summaryEl = document.createElement('span');
+            summaryEl.className = 'day-dev-summary';
+            summaryEl.textContent = item.devSummary || 'Vide';
+            card.appendChild(summaryEl);
         }
 
         card.addEventListener('click', () => {

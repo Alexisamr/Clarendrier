@@ -357,6 +357,31 @@
     color: rgba(240, 217, 176, 0.92);
 }
 
+/* Résumé ultra-simple (1 à 2 mots) affiché uniquement en mode dev « Tout déverrouiller » */
+.day-dev-summary {
+    margin-top: 5px;
+    padding: 2px 6px;
+    max-width: calc(100% - 12px);
+    border-radius: 5px;
+    background: rgba(44, 74, 62, 0.08);
+    font-family: var(--font-sans);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--pine-accent);
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.day-card.day-23 .day-dev-summary,
+.day-card.day-24 .day-dev-summary,
+.day-card.day-physical .day-dev-summary {
+    background: rgba(255, 255, 255, 0.14);
+    color: #F4E6C8;
+}
+
 /* Footer */
 .app-footer {
     margin-top: 32px;

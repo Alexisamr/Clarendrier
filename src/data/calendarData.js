@@ -227,12 +227,12 @@ export const DAY_ASSIGNMENTS = {
     5: 'ferret_dune',            // Jour 5 : Jeu Ascension de la Dune
     6: 'coupon_chanson',         // Jour 6 : Bon pour une chanson à 2
     7: 'scratch_photo_1',        // Jour 7 : Les cartes à gratter
-    8: 'physical_ferrero',       // Jour 8 : Cadeau physique (petite boîte de Ferrero Rocher)
-    9: 'coupon_spiderman',       // Jour 9 : Bon pour aller voir Spider-Man
+    8: 'physical_day13',         // Jour 8 : Case vide
+    9: 'physical_tshirt',        // Jour 9 : Cadeau physique (t-shirt I Love AA)
     10: 'pims_map',              // Jour 10 : Nouvelle application Pim'sMap
-    11: 'physical_tshirt',       // Jour 11 : Cadeau physique (t-shirt I Love AA)
+    11: 'coupon_spiderman',      // Jour 11 : Bon pour aller voir Spider-Man
     12: 'midnight_swim',         // Jour 12 : Jeu Bain de Minuit au Cap
-    13: 'physical_day13',        // Jour 13 : Case rouge vide
+    13: 'physical_ferrero',      // Jour 13 : Cadeau physique (petite boîte de Ferrero Rocher)
     14: 'scratch_photo_2',       // Jour 14 : Les autres cartes à gratter
     16: 'coupon_massage',        // Jour 16 : Bon pour un EENORME massage
     17: 'physical_bonbons_chocolats', // Jour 17 : Cadeau physique (bonbon / chocolats)
@@ -264,6 +264,7 @@ export const DEFAULT_WHEEL_SEGMENTS = WHEEL_SEGMENTS;
 export const SURPRISES_CATALOG = {
     scratch_photo_1: {
         game: "scratch_card",
+        devSummary: "Gratter 1",
         gameTitle: "Tickets d'Or à Gratter",
         gameSubtitle: "Surprise cachée • 2 Cartes à gratter",
         imageSrc: ASSET_PATHS.SCRATCH_DAY6_IMG1,
@@ -289,6 +290,7 @@ export const SURPRISES_CATALOG = {
 
     scratch_photo_2: {
         game: "scratch_card",
+        devSummary: "Gratter 2",
         gameTitle: "Tickets d'Or à Gratter",
         gameSubtitle: "Surprise cachée • 2 Cartes à gratter",
         imageSrc: ASSET_PATHS.SCRATCH_DAY7_IMG3,
@@ -315,6 +317,7 @@ export const SURPRISES_CATALOG = {
 
     spotify_just_two_of_us: {
         game: "spotify_link",
+        devSummary: "Spotify",
         secretKicker: "Petit mot secret",
         secretLabel: "Clique sur moi, surprise (et après revient me voir hihi (conseil d'amoureux monte un petit peu le son 😊))",
         spotifyUri: "spotify:track:5fdNHVZHbWB1AaXk4RBGVD",
@@ -324,6 +327,7 @@ export const SURPRISES_CATALOG = {
 
     pims_map: {
         game: "external_link",
+        devSummary: "Pim'sMap",
         linkTag: "Nouvelle application",
         linkTitle: "Pim'sMap",
         linkCta: "Accéder à Pim'sMap",
@@ -336,6 +340,7 @@ export const SURPRISES_CATALOG = {
 
     coupon_massage: {
         game: "coupon",
+        devSummary: "Bon Massage",
         theme: "red",
         gameTitle: "Bon Cadeau",
         couponTitle: "Bon pour un EENORME massage",
@@ -345,6 +350,7 @@ export const SURPRISES_CATALOG = {
 
     coupon_chanson: {
         game: "coupon",
+        devSummary: "Bon Chanson",
         theme: "pine",
         gameTitle: "Bon Cadeau",
         couponTitle: "Bon pour une chanson à 2 où JE chante (chippie va)",
@@ -354,6 +360,7 @@ export const SURPRISES_CATALOG = {
 
     coupon_spiderman: {
         game: "coupon",
+        devSummary: "Spider-Man",
         theme: "red",
         gameTitle: "Bon Cadeau",
         couponTitle: "Bon pour aller voir Spider-Man au ciné dès le premier week-end des vacances de Noël",
@@ -363,6 +370,7 @@ export const SURPRISES_CATALOG = {
 
     quiz_ete: {
         game: "quiz_ete",
+        devSummary: "Quiz été",
         gameTitle: "Tu te souviens de notre été ?",
         gameSubtitle: "Quiz Souvenirs • 6 Questions",
         finalImage: ASSET_PATHS.QUIZ_FINAL_CAP,
@@ -474,6 +482,7 @@ export const SURPRISES_CATALOG = {
 
     ferret_dune: {
         game: "ferret",
+        devSummary: "Jeu Dune",
         gameTitle: "L'Ascension de la Dune",
         gameSubtitle: "Défi Cap Ferret",
         content: `Merci pour ces vacances au Cap Ferret ❤️`
@@ -481,6 +490,7 @@ export const SURPRISES_CATALOG = {
 
     midnight_swim: {
         game: "midnight_swim",
+        devSummary: "Bain Minuit",
         gameTitle: "Bain de Minuit au Cap",
         gameSubtitle: "Dernière soirée",
         content: ""
@@ -488,6 +498,7 @@ export const SURPRISES_CATALOG = {
 
     lucky_wheel: {
         game: "lucky_wheel",
+        devSummary: "Roue Chance",
         gameTitle: "La Roue de la Chance",
         gameSubtitle: "",
         content: "",
@@ -496,6 +507,7 @@ export const SURPRISES_CATALOG = {
 
     museum_gallery: {
         game: "museum_gallery",
+        devSummary: "Jeu Muséum",
         gameTitle: "La Grande Galerie de l'Évolution",
         gameSubtitle: "Premier rendez-vous • Muséum de Paris",
         content: ""
@@ -504,6 +516,7 @@ export const SURPRISES_CATALOG = {
     physical_chocolats: {
         giftKind: "physical",
         game: null,
+        devSummary: "Chocolats",
         cardNote: "à faire",
         physicalTitle: "Chocolats et bonbons",
         content: "Ouvre le gros paquet (merci mais nan mais pas le miens malheureusement)"
@@ -512,6 +525,7 @@ export const SURPRISES_CATALOG = {
     physical_portecle: {
         giftKind: "physical",
         game: null,
+        devSummary: "Porte-clé",
         cardNote: "à faire",
         physicalTitle: "Porte-clé bracelet fait main",
         content: `<p class="modal-text-p">Ouvre l'enveloppe (mais nan je parle pas de la périoste qui est la membrane fibreuse et résistante qui entoure la surface externe de ton os et qui sert de point d'encrage à ton muscle (roh n'importe quoi elle vraiment hein elle suit jamais rien (a part mes fesses ça elle sait faire)))</p><p class="modal-text-p">je parle de l'enveloppe papier celle qui est fabriquer à partir de fibre de cellulose issues du bois.</p>`
@@ -520,6 +534,7 @@ export const SURPRISES_CATALOG = {
     physical_ferrero: {
         giftKind: "physical",
         game: null,
+        devSummary: "Ferrero",
         physicalTitle: "Petite boîte de Ferrero Rocher",
         content: "Cadeau physique : petite boîte de Ferrero Rocher"
     },
@@ -527,6 +542,7 @@ export const SURPRISES_CATALOG = {
     physical_tshirt: {
         giftKind: "physical",
         game: null,
+        devSummary: "T-shirt",
         physicalTitle: "T-shirt I Love AA",
         content: "Cadeau physique : t-shirt I Love AA"
     },
@@ -534,6 +550,7 @@ export const SURPRISES_CATALOG = {
     physical_day13: {
         giftKind: "physical",
         game: null,
+        devSummary: "Vide",
         cardNote: "vide",
         content: ""
     },
@@ -541,6 +558,7 @@ export const SURPRISES_CATALOG = {
     physical_bonbons_chocolats: {
         giftKind: "physical",
         game: null,
+        devSummary: "Bonbons",
         cardNote: "à faire",
         physicalTitle: "Bonbon / chocolats",
         content: "Cadeau physique : bonbon / chocolats"
@@ -549,6 +567,7 @@ export const SURPRISES_CATALOG = {
     physical_bracelet: {
         giftKind: "physical",
         game: null,
+        devSummary: "Bracelet",
         cardNote: "à faire",
         physicalTitle: "Bracelet fait main",
         content: "Cadeau physique : bracelet fait main"
@@ -557,6 +576,7 @@ export const SURPRISES_CATALOG = {
     physical_lettre: {
         giftKind: "physical",
         game: null,
+        devSummary: "Lettre photo",
         cardNote: "à faire",
         physicalTitle: "Lettre avec photo de nous deux",
         content: "Cadeau physique : lettre avec photo de nous deux"
@@ -565,6 +585,7 @@ export const SURPRISES_CATALOG = {
     physical_noel_24: {
         giftKind: "physical",
         game: null,
+        devSummary: "Lettre + JBL",
         cardNote: "à faire",
         physicalTitle: "Lettre malo + photo de nous deux avec dedans 3 raison de pourquoi je t'aime (et enfaite y'en a partout dans la carte) + (jbl go 4)",
         content: "Lettre malo + photo de nous deux avec dedans 3 raison de pourquoi je t'aime (et enfaite y'en a partout dans la carte) + (jbl go 4)"
@@ -637,6 +658,7 @@ export const calendarData = Array.from({ length: CALENDAR_CONFIG.TOTAL_DAYS }, (
         game: null,
         giftKind: 'empty',
         isEmpty: true,
+        devSummary: 'Vide',
         cardNote: 'vide',
         content: getDefaultDayContent(day)
     };

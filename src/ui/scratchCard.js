@@ -11,6 +11,7 @@
 import { ASSET_PATHS } from '../data/calendarData.js';
 import { clamp, closeAudioContextSafely, releaseCanvasMemory } from '../utils/helpers.js';
 import { createScratchMask } from '../logic/scratchMask.js';
+import { computeScratchViewportBox } from '../logic/scratchSizing.js';
 import {
     stopActiveGame,
     isCardScratched,
@@ -21,10 +22,8 @@ import {
 import {
     fsScratchOverlay,
     fsScratchCloseBtn,
-    fsScratchTopLabel,
+    scratchStage,
     scratchCardTabs,
-    scratchSerial,
-    scratchHeaderTitle,
     scratchViewport,
     scratchUnderImg,
     scratchFoilCanvas,
@@ -54,6 +53,8 @@ export function closeFullscreenScratchCard() {
     }
     if (scratchViewport) {
         scratchViewport.style.aspectRatio = '';
+        scratchViewport.style.width = '';
+        scratchViewport.style.height = '';
         scratchViewport.style.removeProperty('--card-ratio');
     }
     if (fsScratchOverlay) {
@@ -203,11 +204,28 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
         return viewportRect;
     }
 
+    function applyViewportSizing(card) {
+        const stageW = scratchStage?.clientWidth || window.innerWidth;
+        const stageH = scratchStage?.clientHeight || Math.max(240, window.innerHeight - 56);
+        const box = computeScratchViewportBox({
+            stageWidth: stageW,
+            stageHeight: stageH,
+            aspectRatio: card.aspectRatio || '3 / 4',
+            hasTabs: cards.length > 1,
+            hasCaption: Boolean(card.caption && card.caption.trim())
+        });
+        scratchViewport.style.width = `${box.width}px`;
+        scratchViewport.style.height = `${box.height}px`;
+        scratchViewport.style.aspectRatio = card.aspectRatio || '3 / 4';
+        scratchViewport.style.setProperty('--card-ratio', String(box.ratio));
+        return box;
+    }
+
     // Dessine une pellicule dorée métallisée ultra-réaliste
     function renderMetallicGoldFoil(card, idx) {
         const rect = refreshViewportRect();
-        vw = Math.max(220, Math.round(rect.width));
-        vh = Math.max(160, Math.round(rect.height));
+        vw = Math.max(120, Math.round(rect.width));
+        vh = Math.max(120, Math.round(rect.height));
         scratchMask = createScratchMask(vw, vh);
 
         scratchFoilCanvas.width = vw * dpr;
@@ -310,17 +328,18 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
         foilCtx.stroke();
         foilCtx.setLineDash([]);
 
+        const medScale = medRadius / 64;
         foilCtx.fillStyle = '#FAF7F2';
-        foilCtx.font = '600 11px Plus Jakarta Sans, sans-serif';
+        foilCtx.font = `600 ${Math.max(8, Math.round(11 * medScale * 10) / 10)}px Plus Jakarta Sans, sans-serif`;
         foilCtx.textAlign = 'center';
-        foilCtx.fillText(cards.length > 1 ? `✦ CARTE ${idx + 1}/${cards.length} ✦` : '✦ SURPRISE ✦', cx, cy - 16);
+        foilCtx.fillText('✦ SURPRISE ✦', cx, cy - 16 * medScale);
 
-        foilCtx.font = 'italic 600 22px Cormorant Garamond, Georgia, serif';
-        foilCtx.fillText('Gratte ici', cx, cy + 6);
+        foilCtx.font = `italic 600 ${Math.max(14, Math.round(22 * medScale * 10) / 10)}px Cormorant Garamond, Georgia, serif`;
+        foilCtx.fillText('Gratte ici', cx, cy + 6 * medScale);
 
         foilCtx.fillStyle = '#E8D5B5';
-        foilCtx.font = '500 10px Plus Jakarta Sans, sans-serif';
-        foilCtx.fillText('AVEC TON DOIGT', cx, cy + 25);
+        foilCtx.font = `500 ${Math.max(7.5, Math.round(10 * medScale * 10) / 10)}px Plus Jakarta Sans, sans-serif`;
+        foilCtx.fillText('AVEC TON DOIGT', cx, cy + 25 * medScale);
         foilCtx.restore();
     }
 
@@ -336,22 +355,12 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
         strokeCount = 0;
         shavings.length = 0;
 
+        renderTabs();
+
         // Cache l'image tant que la nouvelle pellicule dorée opaque n'a pas été dessinée par-dessus
         scratchUnderImg.style.opacity = '0';
-        scratchViewport.style.aspectRatio = card.aspectRatio || '';
-        const ratioParts = (card.aspectRatio || '3 / 4').split('/').map((n) => parseFloat(n.trim()));
-        const numericRatio = (ratioParts.length === 2 && ratioParts[0] > 0 && ratioParts[1] > 0)
-            ? (ratioParts[0] / ratioParts[1])
-            : 0.75;
-        scratchViewport.style.setProperty('--card-ratio', String(numericRatio));
+        applyViewportSizing(card);
         scratchUnderImg.src = card.imageSrc || ASSET_PATHS.SCRATCH_DAY6_IMG1;
-        scratchSerial.textContent = cards.length > 1
-            ? `CARTE ${idx + 1} / ${cards.length} • ÉDITION D'OR`
-            : `N° 00${item.day} • ÉDITION D'OR`;
-        if (scratchHeaderTitle) {
-            scratchHeaderTitle.textContent = card.label ? card.label.toUpperCase() : 'TICKET À GRATTER';
-        }
-        fsScratchTopLabel.textContent = `${card.label || 'Carte à Gratter'} • 0%`;
         scratchFooterText.textContent = 'Gratte la pellicule dorée avec ton doigt';
         scratchDoneBtn.hidden = true;
         scratchFoilCanvas.classList.remove('revealed');
@@ -361,8 +370,8 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
             scratchPhotoCaption.textContent = '';
         }
 
-        renderTabs();
         requestAnimationFrame(() => {
+            applyViewportSizing(card);
             renderMetallicGoldFoil(card, idx);
             scratchUnderImg.style.opacity = '1';
         });
@@ -462,7 +471,6 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
     function checkProgress() {
         const card = cards[currentCardIndex];
         const pct = computeScratchedPercentage();
-        fsScratchTopLabel.textContent = `${card.label || 'Carte à Gratter'} • ${pct}%`;
 
         if (pct >= 96) {
             scratchFooterText.textContent = '✨ Carte entièrement grattée !';
@@ -657,7 +665,12 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
     };
 
     const onResize = () => {
-        refreshViewportRect();
+        applyViewportSizing(cards[currentCardIndex]);
+        if (strokeCount === 0) {
+            renderMetallicGoldFoil(cards[currentCardIndex], currentCardIndex);
+        } else {
+            refreshViewportRect();
+        }
     };
 
     scratchFoilCanvas.addEventListener('touchstart', onTouchStart, { passive: true });

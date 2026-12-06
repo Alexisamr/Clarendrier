@@ -68,13 +68,11 @@ export const couponMainTitle = document.getElementById('coupon-main-title');
 export const couponClause = document.getElementById('coupon-clause');
 export const couponSparkles = document.getElementById('coupon-sparkles');
 
-// Éléments Plein Écran (Carte à gratter virtuelle - Jours 6 & 7)
+// Éléments Plein Écran (Carte à gratter virtuelle - Jours 7 & 14)
 export const fsScratchOverlay = document.getElementById('fs-scratch-overlay');
 export const fsScratchCloseBtn = document.getElementById('fs-scratch-close-btn');
-export const fsScratchTopLabel = document.getElementById('fs-scratch-top-label');
+export const scratchStage = document.getElementById('fs-scratch-stage');
 export const scratchCardTabs = document.getElementById('scratch-card-tabs');
-export const scratchSerial = document.getElementById('scratch-serial');
-export const scratchHeaderTitle = document.getElementById('scratch-header-title');
 export const scratchViewport = document.getElementById('scratch-viewport');
 export const scratchUnderImg = document.getElementById('scratch-under-img');
 export const scratchFoilCanvas = document.getElementById('scratch-foil-canvas');

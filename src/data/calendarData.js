@@ -277,6 +277,7 @@ export const SURPRISES_CATALOG = {
                 id: "day6_img1",
                 label: "Carte n°1",
                 imageSrc: ASSET_PATHS.SCRATCH_DAY6_IMG1,
+                aspectRatio: "3 / 4",
                 revealThreshold: 55,
                 caption: ""
             },
@@ -284,6 +285,7 @@ export const SURPRISES_CATALOG = {
                 id: "day6_img2",
                 label: "Carte n°2",
                 imageSrc: ASSET_PATHS.SCRATCH_DAY6_IMG2,
+                aspectRatio: "9 / 16",
                 captionThreshold: 50,
                 revealThreshold: 50,
                 caption: "Notre première sortie tout les deux 😭"
@@ -319,6 +321,7 @@ export const SURPRISES_CATALOG = {
                 id: "day7_img3",
                 label: "Carte n°1",
                 imageSrc: ASSET_PATHS.SCRATCH_DAY7_IMG3,
+                aspectRatio: "3 / 4",
                 captionThreshold: 50,
                 revealThreshold: 50,
                 caption: "on ira Clara promis."
@@ -335,6 +338,7 @@ export const SURPRISES_CATALOG = {
                 id: "day7_img4",
                 label: "Carte n°3",
                 imageSrc: ASSET_PATHS.SCRATCH_DAY7_IMG4,
+                aspectRatio: "3 / 4",
                 captionThreshold: 50,
                 revealThreshold: 50,
                 caption: "la plage des dunes ... j'en parlerais dans mon livre"

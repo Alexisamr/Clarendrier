@@ -474,8 +474,6 @@ export function launchFullscreenScratchCard(item, startCardIndex = 0) {
 
         if (pct >= 96) {
             scratchFooterText.textContent = '✨ Carte entièrement grattée !';
-        } else if (pct >= 50) {
-            scratchFooterText.textContent = 'Continue de gratter pour tout découvrir ✨';
         }
 
         revealCaptionIfNeeded(card, pct);

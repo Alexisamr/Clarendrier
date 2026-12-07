@@ -27,7 +27,10 @@ import { closeDikdikFullscreen } from './dikdikEasterEgg.js';
 import {
     prefetchGameExperience,
     launchGameExperience,
-    closeLoadedExperience
+    closeLoadedExperience,
+    preloadAnnecyExperience,
+    playIntroLazy,
+    createPreUnlockedAudioContext
 } from './lazyExperiences.js';
 import {
     notifyDay1SpotifyClicked,
@@ -362,6 +365,34 @@ function renderMuseumGalleryModalContent(item, hasWon) {
     modalBody.appendChild(launchBox);
 }
 
+function renderAnnecyModalContent(item) {
+    preloadAnnecyExperience();
+
+    const wrap = document.createElement('div');
+    wrap.className = 'annecy-modal-wrap';
+
+    const messageEl = document.createElement('p');
+    messageEl.className = 'modal-physical-message annecy-modal-message';
+    messageEl.textContent = item.content || 'Bonjour mon cœur bien dormi ? met un peu de son et profite ❤️';
+
+    const launchBtn = document.createElement('button');
+    launchBtn.type = 'button';
+    launchBtn.className = 'annecy-launch-btn';
+    launchBtn.dataset.testid = 'annecy-launch-btn';
+    launchBtn.textContent = item.ctaLabel || 'clique sur moi 😊';
+
+    launchBtn.addEventListener('click', () => {
+        const audioContext = createPreUnlockedAudioContext();
+        markGameWon(item.day);
+        closeModal();
+        playIntroLazy('annecy', { audioContext });
+    });
+
+    wrap.appendChild(messageEl);
+    wrap.appendChild(launchBtn);
+    modalBody.appendChild(wrap);
+}
+
 /* Ouvre la modale du jour avec la petite box cliquable pour le jeu, le quiz ou le coupon */
 export function openModal(item) {
     modalDay.textContent = UI_TEXTS.MODAL_DAY_TITLE(item.day);
@@ -387,11 +418,13 @@ export function openModal(item) {
         renderLuckyWheelModalContent(item);
     } else if (item.game === 'museum_gallery') {
         renderMuseumGalleryModalContent(item, hasWon);
+    } else if (item.game === 'annecy_walk') {
+        renderAnnecyModalContent(item);
     } else {
         modalBody.innerHTML = `<div class="modal-physical-message">${item.content}</div>`;
     }
 
-    if (item.game) {
+    if (item.game && item.game !== 'annecy_walk') {
         prefetchGameExperience(item.game);
     }
 

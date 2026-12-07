@@ -9,6 +9,7 @@ import { isDayOpened, markDayOpened, isDayUnlocked, isDevUnlockAllDays } from '.
 import { gridEl } from './dom.js';
 import { showToast } from './toast.js';
 import { openModal } from './modal.js';
+import { preloadAnnecyExperience } from './lazyExperiences.js';
 
 function getDay24CardMarkup(day) {
     return `
@@ -91,6 +92,10 @@ export function renderGrid() {
             summaryEl.className = 'day-dev-summary';
             summaryEl.textContent = item.devSummary || 'Vide';
             card.appendChild(summaryEl);
+        }
+
+        if (item.day === 8 && unlocked) {
+            card.addEventListener('pointerenter', () => preloadAnnecyExperience(), { once: true });
         }
 
         card.addEventListener('click', () => {

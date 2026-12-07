@@ -1,0 +1,152 @@
+/* ============================================================================
+   ANIMATION JOUR 8 — BALADE À VIEIL ANNECY AU LEVER DU SOLEIL (THREE.JS 3D)
+   - Styles autonomes, importés uniquement avec intro-annecy.js (code-splitting)
+   - Aucun backdrop-filter par-dessus le canvas WebGL (fluidité 60 fps mobile)
+   ============================================================================ */
+
+.intro-annecy-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 680;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    background: #4B2B4B;
+}
+
+.intro-annecy-overlay.is-visible {
+    opacity: 1;
+}
+
+.intro-annecy-overlay.is-passing-through {
+    pointer-events: none;
+}
+
+.intro-annecy-canvas-mount {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.intro-annecy-canvas-mount canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Voile rose-pêche doux pour le fondu de sortie vers le calendrier */
+.intro-annecy-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0;
+    will-change: opacity;
+    background: radial-gradient(
+        ellipse 78% 74% at 50% 48%,
+        rgba(255, 238, 244, 0.94) 0%,
+        rgba(248, 192, 212, 0.76) 52%,
+        rgba(214, 144, 178, 0.42) 100%
+    );
+}
+
+/* Message final en fondu doux dans la partie haute face au ciel & au soleil */
+.intro-annecy-message-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(54px, 7.2vh, 78px) clamp(18px, 5.5vw, 44px) 0;
+    pointer-events: none;
+}
+
+.intro-annecy-message {
+    margin: 0;
+    max-width: min(520px, 90vw);
+    padding: 4px 8px;
+    text-align: center;
+    font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+    font-size: clamp(1.16rem, 4.2vw, 1.78rem);
+    font-weight: 600;
+    font-style: italic;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    color: #FFFDFB;
+    text-shadow:
+        0 2px 14px rgba(58, 22, 54, 0.82),
+        0 1px 4px rgba(58, 22, 54, 0.72);
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    will-change: opacity, transform;
+}
+
+/* Boutons discrets en haut à droite (Son + Passer) sans backdrop-filter */
+.intro-annecy-controls {
+    position: absolute;
+    top: calc(max(env(safe-area-inset-top, 0px), 12px) + 4px);
+    right: calc(env(safe-area-inset-right, 0px) + 14px);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.3s ease;
+}
+
+.intro-annecy-overlay.is-passing-through .intro-annecy-controls {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.intro-annecy-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 250, 240, 0.24);
+    background: rgba(16, 22, 30, 0.42);
+    color: rgba(255, 251, 242, 0.88);
+    border-radius: 999px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    font-family: var(--font-sans, 'Montserrat', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.intro-annecy-btn--sound {
+    width: 32px;
+    padding: 0;
+}
+
+.intro-annecy-btn--skip {
+    padding: 0 13px;
+}
+
+.intro-annecy-btn:active {
+    transform: scale(0.94);
+    background: rgba(16, 22, 30, 0.64);
+    color: #FFFFFF;
+}
+
+@media (hover: hover) {
+    .intro-annecy-btn:hover {
+        background: rgba(16, 22, 30, 0.62);
+        color: #FFFFFF;
+    }
+}
+
+.intro-annecy-btn.is-muted {
+    color: rgba(255, 251, 242, 0.56);
+}

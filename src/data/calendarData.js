@@ -64,7 +64,8 @@ export const ASSET_PATHS = {
     SCRATCH_DAY14_IMG_FUNNY_2: '/assets/aistudio/image_a4fa187d.png',
     QUIZ_FINAL_CAP: '/assets/cap.webp',
     QUIZ_BARK_IMG_1: '/assets/aistudio/IMG_7099__1__39680edb.jpeg',
-    QUIZ_BARK_IMG_2: '/assets/aistudio/DSCF0353__1__3e1c936c.jpeg'
+    QUIZ_BARK_IMG_2: '/assets/aistudio/DSCF0353__1__3e1c936c.jpeg',
+    ANNECY_MUSIC: '/assets/aistudio/Richy_Mitch___The_Coal_Miners_-_Evergreen__Lyrics__8f890fa7.mp3'
 };
 
 /* -------------------------------------------------------------------------
@@ -231,7 +232,7 @@ export const DAY_ASSIGNMENTS = {
     5: 'ferret_dune',            // Jour 5 : Jeu Ascension de la Dune
     6: 'coupon_chanson',         // Jour 6 : Bon pour une chanson à 2
     7: 'scratch_photo_1',        // Jour 7 : Les cartes à gratter
-    8: 'physical_day13',         // Jour 8 : Case vide
+    8: 'annecy_walk',            // Jour 8 : Balade 3D dans le Vieil Annecy
     9: 'physical_tshirt',        // Jour 9 : Cadeau physique (t-shirt I Love AA)
     10: 'pims_map',              // Jour 10 : Nouvelle application Pim'sMap
     11: 'coupon_spiderman',      // Jour 11 : Bon pour aller voir Spider-Man
@@ -585,6 +586,14 @@ export const SURPRISES_CATALOG = {
         devSummary: "T-shirt",
         physicalTitle: "T-shirt I Love AA",
         content: "Cadeau physique : t-shirt I Love AA"
+    },
+
+    annecy_walk: {
+        giftKind: "app",
+        game: "annecy_walk",
+        devSummary: "Annecy 3D",
+        content: "Bonjour mon cœur bien dormi ? met un peu de son et profite ❤️",
+        ctaLabel: "clique sur moi 😊"
     },
 
     physical_day13: {

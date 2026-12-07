@@ -18,6 +18,8 @@ import { initSecretFooterTrigger } from './src/ui/secretNotebook.js';
 import { initDikdikEasterEgg } from './src/ui/dikdikEasterEgg.js';
 import { initAppUpdater } from './src/ui/appUpdater.js';
 import { initWelcomeIntroWatcher } from './src/ui/welcomeIntroWatcher.js';
+import { isDayUnlocked } from './src/logic/state.js';
+import { preloadAnnecyExperience } from './src/ui/lazyExperiences.js';
 
 initModalAndEscapeListeners();
 initSecretFooterTrigger();
@@ -28,3 +30,15 @@ initGate();
 renderGrid();
 initWelcomeIntroWatcher({ openDay1Modal: openModal });
 initHangingBaublesPhysics();
+
+// Précharge silencieusement l'animation 3D & la musique du jour 8 dès que la case est débloquée
+if (isDayUnlocked(8)) {
+    const startPreload = () => {
+        preloadAnnecyExperience();
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(startPreload, { timeout: 2000 });
+    } else {
+        window.setTimeout(startPreload, 1100);
+    }
+}

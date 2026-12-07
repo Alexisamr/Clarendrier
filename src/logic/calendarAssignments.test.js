@@ -18,7 +18,7 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.equal(byDay(5).surpriseKey, 'ferret_dune');
     assert.equal(byDay(6).surpriseKey, 'coupon_chanson');
     assert.equal(byDay(7).surpriseKey, 'scratch_photo_1');
-    assert.equal(byDay(8).surpriseKey, 'physical_day13');
+    assert.equal(byDay(8).surpriseKey, 'annecy_walk');
     assert.equal(byDay(9).surpriseKey, 'physical_tshirt');
     assert.equal(byDay(10).surpriseKey, 'pims_map');
     assert.equal(byDay(11).surpriseKey, 'coupon_spiderman');
@@ -40,9 +40,9 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
         byDay(10).content
     );
 
-    // Exact physical gift days (day 8=empty physical slot, day 9=t-shirt, day 13=Ferrero)
+    // Exact physical gift days (day 9=t-shirt, day 13=Ferrero, etc.)
     const physicalDays = calendarData.filter((i) => i.giftKind === 'physical').map((i) => i.day);
-    assert.deepEqual(physicalDays, [2, 4, 8, 9, 13, 17, 19, 21, 24]);
+    assert.deepEqual(physicalDays, [2, 4, 9, 13, 17, 19, 21, 24]);
 
     assert.equal(byDay(2).content, "Ouvre le gros paquet (merci mais nan mais pas le miens malheureusement)");
     assert.match(byDay(4).content, /Ouvre l'enveloppe/);
@@ -52,8 +52,9 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.doesNotMatch(byDay(4).content, /spoiler-blur/);
     assert.match(byDay(4).content, /fibre de cellulose issues du bois/);
     assert.equal(byDay(6).couponTitle, "Bon pour une chanson à 2 où JE chante (chippie va)");
-    assert.equal(byDay(8).content, '');
-    assert.equal(byDay(8).cardNote, 'vide');
+    assert.equal(byDay(8).game, 'annecy_walk');
+    assert.equal(byDay(8).content, 'Bonjour mon cœur bien dormi ? met un peu de son et profite ❤️');
+    assert.equal(byDay(8).ctaLabel, 'clique sur moi 😊');
     assert.match(byDay(9).content, /t-shirt I Love AA/i);
     assert.match(byDay(11).couponTitle, /Spider-Man au ciné/i);
     assert.match(byDay(13).content, /Ferrero Rocher/i);
@@ -69,9 +70,9 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     const todoDays = calendarData.filter((i) => i.cardNote === 'à faire').map((i) => i.day);
     assert.deepEqual(todoDays, [2, 4, 17, 19, 21, 24]);
 
-    // Exact 'vide' notes on days 8, 15, 18, and 23
+    // Exact 'vide' notes on days 15, 18, and 23
     const videDays = calendarData.filter((i) => i.cardNote === 'vide').map((i) => i.day);
-    assert.deepEqual(videDays, [8, 15, 18, 23]);
+    assert.deepEqual(videDays, [15, 18, 23]);
     videDays.forEach((d) => {
         assert.equal(byDay(d).content, '');
     });
@@ -88,14 +89,14 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
 
     // Exact app gift days
     const appDays = calendarData.filter((i) => i.giftKind === 'app').map((i) => i.day);
-    assert.deepEqual(appDays, [1, 3, 5, 6, 7, 10, 11, 12, 14, 16, 20, 22]);
+    assert.deepEqual(appDays, [1, 3, 5, 6, 7, 8, 10, 11, 12, 14, 16, 20, 22]);
 
     // Every day has a short 1-2 word devSummary label
     calendarData.forEach((item) => {
         assert.equal(typeof item.devSummary, 'string');
         assert.ok(item.devSummary.trim().length > 0 && item.devSummary.trim().length <= 16);
     });
-    assert.equal(byDay(8).devSummary, 'Vide');
+    assert.equal(byDay(8).devSummary, 'Annecy 3D');
     assert.equal(byDay(9).devSummary, 'T-shirt');
     assert.equal(byDay(11).devSummary, 'Spider-Man');
     assert.equal(byDay(13).devSummary, 'Ferrero');

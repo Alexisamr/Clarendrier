@@ -225,7 +225,7 @@ export function computeAnnecyAudioEnvelope(rawElapsed, rawDoorOpenProgress) {
         elapsed
     );
 
-    const musicGain = clampVal(introRamp * lerp(0.15, 0.56, doorBloom) * endFade, 0, 1);
+    const musicGain = clampVal(introRamp * lerp(0.10, 0.36, doorBloom) * endFade, 0, 1);
     const musicLowpassHz = lerp(1150, 20000, doorBloom);
     const outdoorAmbience = clampVal(doorBloom * endFade, 0, 1);
 

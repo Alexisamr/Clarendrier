@@ -57,7 +57,7 @@ export function createAnnecySoundscape() {
     let musicStartElapsed = 0;
     let lastEnvelope = computeAnnecyAudioEnvelope(0, 0);
 
-    const MASTER_VOLUME = 0.66;
+    const MASTER_VOLUME = 0.44;
 
     function applyMasterTarget(timeConstant = 0.08) {
         if (!ctx || !masterGain || isQuickFading) return;

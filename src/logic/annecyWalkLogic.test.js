@@ -143,7 +143,7 @@ test('Audio envelope starts softly indoors, blooms with birds & water as door ne
     );
 
     // Indoors: soft music, muffled filter, no outdoor birds/water yet
-    assert.ok(indoors.musicGain > 0.10 && indoors.musicGain < 0.20);
+    assert.ok(indoors.musicGain > 0.06 && indoors.musicGain < 0.14);
     assert.ok(indoors.musicLowpassHz < 1600);
     assert.equal(indoors.outdoorAmbience, 0);
     assert.equal(indoors.waterGain, 0);
@@ -153,12 +153,12 @@ test('Audio envelope starts softly indoors, blooms with birds & water as door ne
     assert.equal(midDoor.birdsEnabled, false);
 
     // Door nearly finished opening: music blooms & outdoor ambience kicks in
-    assert.ok(doorNearlyDone.musicGain > indoors.musicGain + 0.16);
+    assert.ok(doorNearlyDone.musicGain > indoors.musicGain + 0.10);
     assert.ok(doorNearlyDone.outdoorAmbience > 0.5);
     assert.equal(doorNearlyDone.birdsEnabled, true);
 
     // Full outdoor walk: gentle comfortable music & steady soft water/birds
-    assert.ok(outsideWalk.musicGain > 0.50 && outsideWalk.musicGain <= 0.60);
+    assert.ok(outsideWalk.musicGain > 0.32 && outsideWalk.musicGain <= 0.40);
     assert.ok(outsideWalk.musicLowpassHz >= 19500);
     assert.ok(outsideWalk.waterGain > 0.04 && outsideWalk.waterGain < 0.10);
     assert.equal(outsideWalk.birdsEnabled, true);

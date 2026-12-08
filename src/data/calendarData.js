@@ -585,7 +585,7 @@ export const SURPRISES_CATALOG = {
         game: null,
         devSummary: "T-shirt",
         physicalTitle: "T-shirt I Love AA",
-        content: "Cadeau physique : t-shirt I Love AA"
+        content: "Ouvre le paquet cadeau"
     },
 
     annecy_walk: {

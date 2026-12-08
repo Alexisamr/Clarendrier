@@ -55,7 +55,7 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.equal(byDay(8).game, 'annecy_walk');
     assert.equal(byDay(8).content, 'Bonjour mon cœur bien dormi ? met un peu de son et profite ❤️');
     assert.equal(byDay(8).ctaLabel, 'clique sur moi 😊');
-    assert.match(byDay(9).content, /t-shirt I Love AA/i);
+    assert.equal(byDay(9).content, 'Ouvre le paquet cadeau');
     assert.match(byDay(11).couponTitle, /Spider-Man au ciné/i);
     assert.match(byDay(13).content, /Ferrero Rocher/i);
     assert.match(byDay(17).content, /bonbon \/ chocolats/i);

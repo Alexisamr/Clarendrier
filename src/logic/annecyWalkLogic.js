@@ -490,3 +490,164 @@ export function computeResponsiveFovDeg(aspect) {
     const vertFovDeg = (vertFovRad * 180) / Math.PI;
     return clampVal(vertFovDeg, 54, 72);
 }
+
+/**
+ * Trajectoires PCHIP C¹ des 5 oiseaux du final face au Palais de l'Isle :
+ * - À droite : couple de 2 cygnes blancs contournant gracieusement la proue vers le bras droit du Thiou
+ * - À gauche : petite famille de 3 canards colverts (mâle, femelle & caneton) filant dans le bras gauche
+ * Tous nagent bec strictement en avant (yawRad = Math.atan2(vx, vz)), sans jamais toucher les murs
+ * du Palais ni se téléporter en fin d'animation.
+ */
+export const FINALE_WATERFOWL_SPECS = [
+    {
+        id: 'swan_right_lead',
+        kind: 'swan',
+        variant: 'swan',
+        phase: 0.4,
+        waypoints: [
+            { t: 32.0, x: 1.75, z: -39.2 },
+            { t: 42.5, x: 2.45, z: -43.8 },
+            { t: 48.0, x: 3.55, z: -47.0 },
+            { t: 54.5, x: 4.22, z: -51.4 },
+            { t: 62.2, x: 4.18, z: -56.8 }
+        ]
+    },
+    {
+        id: 'swan_right_mate',
+        kind: 'swan',
+        variant: 'swan',
+        phase: 2.1,
+        waypoints: [
+            { t: 32.0, x: 2.55, z: -38.1 },
+            { t: 42.5, x: 3.25, z: -42.6 },
+            { t: 48.5, x: 4.05, z: -46.0 },
+            { t: 55.0, x: 4.46, z: -50.4 },
+            { t: 62.2, x: 4.42, z: -55.6 }
+        ]
+    },
+    {
+        id: 'duck_left_drake',
+        kind: 'duck',
+        variant: 'drake',
+        phase: 1.2,
+        waypoints: [
+            { t: 32.0, x: -2.05, z: -41.2 },
+            { t: 42.5, x: -3.45, z: -47.2 },
+            { t: 48.0, x: -3.62, z: -50.2 },
+            { t: 54.5, x: -3.55, z: -53.8 },
+            { t: 62.2, x: -3.42, z: -58.0 }
+        ]
+    },
+    {
+        id: 'duck_left_hen',
+        kind: 'duck',
+        variant: 'hen',
+        phase: 2.8,
+        waypoints: [
+            { t: 32.0, x: -1.65, z: -40.2 },
+            { t: 42.5, x: -3.22, z: -46.1 },
+            { t: 48.5, x: -3.38, z: -49.2 },
+            { t: 55.0, x: -3.32, z: -52.8 },
+            { t: 62.2, x: -3.20, z: -56.9 }
+        ]
+    },
+    {
+        id: 'duck_left_duckling',
+        kind: 'duck',
+        variant: 'duckling',
+        phase: 4.1,
+        waypoints: [
+            { t: 32.0, x: -2.18, z: -39.5 },
+            { t: 42.5, x: -3.68, z: -45.4 },
+            { t: 48.5, x: -3.82, z: -48.5 },
+            { t: 55.0, x: -3.72, z: -52.0 },
+            { t: 62.2, x: -3.56, z: -56.1 }
+        ]
+    }
+];
+
+function buildContinuousPchipTangents(times, values) {
+    const n = values.length;
+    const tangents = buildPchipTangents(times, values);
+    if (n >= 2) {
+        tangents[0] = (values[1] - values[0]) / Math.max(0.0001, times[1] - times[0]);
+        tangents[n - 1] = (values[n - 1] - values[n - 2]) / Math.max(0.0001, times[n - 1] - times[n - 2]);
+    }
+    return tangents;
+}
+
+const FINALE_WATERFOWL_SAMPLERS = FINALE_WATERFOWL_SPECS.map((spec) => {
+    const times = spec.waypoints.map((w) => w.t);
+    const xs = spec.waypoints.map((w) => w.x);
+    const zs = spec.waypoints.map((w) => w.z);
+    const tx = buildContinuousPchipTangents(times, xs);
+    const tz = buildContinuousPchipTangents(times, zs);
+
+    const evalPosAndVel = (vals, tans, segIdx, h, s) => {
+        const s2 = s * s;
+        const s3 = s2 * s;
+        const h00 = 2 * s3 - 3 * s2 + 1;
+        const h10 = s3 - 2 * s2 + s;
+        const h01 = -2 * s3 + 3 * s2;
+        const h11 = s3 - s2;
+        const pos =
+            h00 * vals[segIdx] +
+            h10 * h * tans[segIdx] +
+            h01 * vals[segIdx + 1] +
+            h11 * h * tans[segIdx + 1];
+
+        const dh00 = 6 * s2 - 6 * s;
+        const dh10 = 3 * s2 - 4 * s + 1;
+        const dh01 = -6 * s2 + 6 * s;
+        const dh11 = 3 * s2 - 2 * s;
+        const vel =
+            (dh00 * vals[segIdx] +
+                dh10 * h * tans[segIdx] +
+                dh01 * vals[segIdx + 1] +
+                dh11 * h * tans[segIdx + 1]) / h;
+
+        return { pos, vel };
+    };
+
+    return {
+        spec,
+        sample(rawElapsed) {
+            const elapsed = clampVal(Number.isFinite(rawElapsed) ? rawElapsed : 0, 0, ANNECY_TIMELINE.TOTAL_DURATION);
+            const clampedT = clampVal(elapsed, times[0], times[times.length - 1]);
+            let segIdx = 0;
+            while (segIdx < times.length - 2 && clampedT > times[segIdx + 1]) {
+                segIdx += 1;
+            }
+            const h = Math.max(0.0001, times[segIdx + 1] - times[segIdx]);
+            const s = clampVal((clampedT - times[segIdx]) / h, 0, 1);
+
+            const rx = evalPosAndVel(xs, tx, segIdx, h, s);
+            const rz = evalPosAndVel(zs, tz, segIdx, h, s);
+            const y = Math.sin(elapsed * 2.1 + spec.phase) * 0.012;
+            const yawRad = Math.atan2(rx.vel, rz.vel);
+
+            return {
+                x: rx.pos,
+                y,
+                z: rz.pos,
+                vx: rx.vel,
+                vz: rz.vel,
+                yawRad
+            };
+        }
+    };
+});
+
+/**
+ * Échantillonne la position et l'orientation exacte (bec en avant) d'un oiseau du final.
+ */
+export function sampleFinaleWaterfowlPose(indexOrId, rawElapsed) {
+    const entry = typeof indexOrId === 'number'
+        ? FINALE_WATERFOWL_SAMPLERS[indexOrId]
+        : FINALE_WATERFOWL_SAMPLERS.find((e) => e.spec.id === indexOrId);
+    if (!entry) {
+        return { x: 0, y: 0, z: -40, vx: 0, vz: -0.5, yawRad: Math.PI };
+    }
+    return entry.sample(rawElapsed);
+}
+

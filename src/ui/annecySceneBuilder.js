@@ -27,6 +27,10 @@ import {
     buildCatBalconyLedge,
     buildAnnecyBlackCat
 } from './annecyCatBuilder.js';
+import {
+    FINALE_WATERFOWL_SPECS,
+    sampleFinaleWaterfowlPose
+} from '../logic/annecyWalkLogic.js';
 
 function registerMat(disposables, mat) {
     disposables.materials.push(mat);
@@ -2933,12 +2937,7 @@ export function buildAnnecyWorld(scene, maxAnisotropy, { shadowMapSize = 512 } =
     const swan1 = buildSwan(shared, disposables);
     swan1.position.set(1.6, 0.0, -10.5);
     scene.add(swan1);
-    waterfowl.push({ mesh: swan1, baseX: 1.6, baseZ: -10.5, speedZ: -0.32, swayAmp: 0.35, phase: 0.2, yawOffset: Math.PI, loopLen: 14.0 });
-
-    const swan2 = buildSwan(shared, disposables);
-    swan2.position.set(2.8, 0.0, -35.6);
-    scene.add(swan2);
-    waterfowl.push({ mesh: swan2, baseX: 2.8, baseZ: -35.6, speedZ: -0.24, swayAmp: 0.45, phase: 2.1, yawOffset: Math.PI, loopLen: 14.0 });
+    waterfowl.push({ mesh: swan1, baseX: 1.6, baseZ: -10.5, speedZ: -0.32, swayAmp: 0.35, phase: 0.2, loopLen: 14.0 });
 
     // Famille de jolis canards (colverts mâles, femelle & 3 canetons) qui passent juste devant le garde-corps
     // au moment où la caméra se penche vers l'eau (t ≈ 6.5s -> 9.0s)
@@ -2949,8 +2948,7 @@ export function buildAnnecyWorld(scene, maxAnisotropy, { shadowMapSize = 512 } =
         { x: 2.18, z: 8.18, spd: -0.25, ph: 2.3, variant: 'duckling', sway: 0.14 },
         { x: 1.92, z: 8.48, spd: -0.25, ph: 2.9, variant: 'duckling', sway: 0.14 },
         { x: 2.75, z: 6.30, spd: -0.22, ph: 3.6, variant: 'drake', sway: 0.22 },
-        { x: 2.85, z: -14.5, spd: -0.24, ph: 2.8, variant: 'drake', sway: 0.26 },
-        { x: -1.4, z: -36.5, spd: -0.20, ph: 4.1, variant: 'hen', sway: 0.24 }
+        { x: 2.85, z: -14.5, spd: -0.24, ph: 2.8, variant: 'drake', sway: 0.26 }
     ].forEach((d) => {
         const duck = buildDuck(shared, disposables, d.variant);
         duck.position.set(d.x, 0.0, d.z);
@@ -2962,8 +2960,24 @@ export function buildAnnecyWorld(scene, maxAnisotropy, { shadowMapSize = 512 } =
             speedZ: d.spd,
             swayAmp: d.sway,
             phase: d.ph,
-            yawOffset: Math.PI,
             loopLen: 18.0
+        });
+    });
+
+    // 8b. Groupe du final devant le Palais de l'Isle (couple de 2 cygnes à droite + trio de 3 colverts à gauche) :
+    // suivent une spline douce C¹ autour de la proue, toujours orientés bec strictement dans le sens de marche
+    FINALE_WATERFOWL_SPECS.forEach((spec, idx) => {
+        const mesh = spec.kind === 'swan'
+            ? buildSwan(shared, disposables)
+            : buildDuck(shared, disposables, spec.variant);
+        const initPose = sampleFinaleWaterfowlPose(idx, 32.0);
+        mesh.position.set(initPose.x, initPose.y, initPose.z);
+        mesh.rotation.y = initPose.yawRad;
+        scene.add(mesh);
+        waterfowl.push({
+            mesh,
+            phase: spec.phase,
+            finaleIndex: idx
         });
     });
 
@@ -3241,14 +3255,22 @@ export function buildAnnecyWorld(scene, maxAnisotropy, { shadowMapSize = 512 } =
             animatedWindows[i].emissiveIntensity = frame.windowGlow * 1.45;
         }
 
-        // D. Cygnes & canards glissant doucement avec petit mouvement de tête naturel
+        // D. Cygnes & canards glissant doucement bec en avant avec petit mouvement de tête naturel
         for (let i = 0; i < waterfowl.length; i++) {
             const wf = waterfowl[i];
-            const travel = (frame.elapsed * wf.speedZ) % wf.loopLen;
-            wf.mesh.position.z = wf.baseZ + travel;
-            wf.mesh.position.x = wf.baseX + Math.sin(frame.elapsed * 0.48 + wf.phase) * wf.swayAmp;
-            wf.mesh.position.y = Math.sin(frame.elapsed * 2.1 + wf.phase) * 0.012;
-            wf.mesh.rotation.y = wf.yawOffset + Math.cos(frame.elapsed * 0.48 + wf.phase) * 0.14;
+            if (typeof wf.finaleIndex === 'number') {
+                const pose = sampleFinaleWaterfowlPose(wf.finaleIndex, frame.elapsed);
+                wf.mesh.position.set(pose.x, pose.y, pose.z);
+                wf.mesh.rotation.y = pose.yawRad;
+            } else {
+                const travel = (frame.elapsed * wf.speedZ) % wf.loopLen;
+                const swayPhase = frame.elapsed * 0.48 + wf.phase;
+                const vx = 0.48 * wf.swayAmp * Math.cos(swayPhase);
+                wf.mesh.position.z = wf.baseZ + travel;
+                wf.mesh.position.x = wf.baseX + Math.sin(swayPhase) * wf.swayAmp;
+                wf.mesh.position.y = Math.sin(frame.elapsed * 2.1 + wf.phase) * 0.012;
+                wf.mesh.rotation.y = Math.atan2(vx, wf.speedZ);
+            }
             if (wf.mesh.userData.headGroup) {
                 wf.mesh.userData.headGroup.rotation.x = Math.sin(frame.elapsed * 2.4 + wf.phase) * 0.08;
                 wf.mesh.userData.headGroup.rotation.y = Math.sin(frame.elapsed * 1.15 + wf.phase * 1.7) * 0.16;

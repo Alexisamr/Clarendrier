@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     ANNECY_TIMELINE,
+    FINALE_WATERFOWL_SPECS,
     computeAnnecyFrameState,
-    computeResponsiveFovDeg
+    computeResponsiveFovDeg,
+    sampleFinaleWaterfowlPose
 } from './annecyWalkLogic.js';
 
 test('Annecy timeline covers ~47s across all 4 narrative phases cleanly', () => {
@@ -209,6 +211,69 @@ test('Black cat is present from the start and performs natural seated feline mic
     const tailTipPeak = computeAnnecyFrameState(44.3).catState;
     assert.ok(Math.abs(tailTipPeak.tailTipWave) > Math.abs(tailTipPeak.tailBaseDrift) * 2);
 });
+
+test('Finale waterfowl flock (2 swans + 3 ducks) all swim beak-first around Palais de l’Isle with zero teleportation or wall collisions', () => {
+    assert.equal(FINALE_WATERFOWL_SPECS.length, 5);
+    assert.equal(FINALE_WATERFOWL_SPECS.filter((s) => s.kind === 'swan').length, 2);
+    assert.equal(FINALE_WATERFOWL_SPECS.filter((s) => s.kind === 'duck').length, 3);
+
+    // Exact Palais de l'Isle stone plinth footprint in world coordinates (center x=0.35, z=-50.8)
+    const palaisBoundsAtZ = (z) => {
+        if (z > -44.95 || z < -57.20) return null;
+        if (z >= -52.25) {
+            const u = (-44.95 - z) / (-44.95 - (-52.25)); // 0 at prow tip -> 1 at widest flanks
+            return { minX: 0.35 - 2.95 * u, maxX: 0.35 + 2.95 * u };
+        }
+        const u = (-52.25 - z) / (-52.25 - (-57.20));
+        return {
+            minX: 0.35 - (2.95 + (2.68 - 2.95) * u),
+            maxX: 0.35 + (2.95 + (2.60 - 2.95) * u)
+        };
+    };
+
+    const dt = 0.2;
+    for (const spec of FINALE_WATERFOWL_SPECS) {
+        let prev = null;
+        for (let t = 34.0; t <= ANNECY_TIMELINE.TOTAL_DURATION; t += dt) {
+            const pose = sampleFinaleWaterfowlPose(spec.id, t);
+
+            // 1. Always advancing forward down the canal (-Z)
+            assert.ok(pose.vz < -0.15, `${spec.id} at t=${t.toFixed(1)} should glide forward (-Z), got vz=${pose.vz.toFixed(3)}`);
+
+            // 2. Exact beak-first alignment: forward local +Z rotated by yawRad matches velocity direction
+            const forwardX = Math.sin(pose.yawRad);
+            const forwardZ = Math.cos(pose.yawRad);
+            const speed = Math.hypot(pose.vx, pose.vz);
+            const dot = (forwardX * pose.vx + forwardZ * pose.vz) / speed;
+            assert.ok(dot > 0.9999, `${spec.id} at t=${t.toFixed(1)} must face strictly forward (dot=${dot.toFixed(5)})`);
+
+            // 3. No mid-finale teleports or jumps
+            if (prev) {
+                const stepDist = Math.hypot(pose.x - prev.x, pose.z - prev.z);
+                assert.ok(stepDist < 0.45, `${spec.id} jumped ${stepDist.toFixed(2)}m at t=${t.toFixed(1)}`);
+                assert.ok(pose.z < prev.z, `${spec.id} moved backward at t=${t.toFixed(1)}`);
+            }
+
+            // 4. Stays inside canal walls (-4.55 < x < 5.32) with comfortable margin
+            const margin = spec.kind === 'swan' ? 0.55 : 0.40;
+            assert.ok(pose.x > -4.55 + margin && pose.x < 5.32 - margin, `${spec.id} too close to quay wall at x=${pose.x.toFixed(2)}, z=${pose.z.toFixed(2)}`);
+
+            // 5. Clears the Palais de l'Isle stone walls cleanly on both sides
+            const hull = palaisBoundsAtZ(pose.z);
+            if (hull) {
+                const clearLeft = pose.x < hull.minX - margin;
+                const clearRight = pose.x > hull.maxX + margin;
+                assert.ok(
+                    clearLeft || clearRight,
+                    `${spec.id} collides with Palais wall at t=${t.toFixed(1)} (x=${pose.x.toFixed(2)}, z=${pose.z.toFixed(2)}, hull=[${hull.minX.toFixed(2)}, ${hull.maxX.toFixed(2)}])`
+                );
+            }
+
+            prev = pose;
+        }
+    }
+});
+
 
 
 

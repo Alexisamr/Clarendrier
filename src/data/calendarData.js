@@ -237,12 +237,10 @@ export const DAY_ASSIGNMENTS = {
     10: 'coupon_spiderman',      // Jour 10 : Bon pour aller voir Spider-Man
     11: 'pims_map',              // Jour 11 : Nouvelle application Pim'sMap
     12: 'midnight_swim',         // Jour 12 : Jeu Bain de Minuit au Cap
-    13: 'physical_ferrero',      // Jour 13 : Cadeau physique (petite boîte de Ferrero Rocher)
-    14: 'scratch_photo_2',       // Jour 14 : Les autres cartes à gratter
-    16: 'coupon_massage',        // Jour 16 : Bon pour un EENORME massage
-    17: 'physical_bonbons_chocolats', // Jour 17 : Cadeau physique (bonbon / chocolats)
+    13: 'scratch_photo_2',       // Jour 13 : Les autres cartes à gratter
+    14: 'coupon_massage',        // Jour 14 : Bon pour un EENORME massage
+    18: 'lucky_wheel',           // Jour 18 : La Roue de la Chance
     19: 'physical_lettre',       // Jour 19 : Cadeau physique (lettre avec photo de nous deux)
-    20: 'lucky_wheel',           // Jour 20 : La Roue de la Chance
     21: 'physical_bracelet',     // Jour 21 : Cadeau physique (bracelet fait main)
     22: 'museum_gallery',        // Jour 22 : Jeu Grande Galerie de l'Évolution (Muséum de Paris)
     24: 'physical_noel_24'       // Jour 24 : Cadeau physique (Lettre malo + photo + JBL Go 4)
@@ -252,8 +250,10 @@ export const DAY_ASSIGNMENTS = {
    6. TEXTE DES CASES VIDES (CHAÎNE VIDE "" PRÊTE À ÊTRE REMPLIE PLUS TARD)
    ------------------------------------------------------------------------- */
 export const EMPTY_DAYS_CONTENT = {
-    15: "",
-    18: "",
+    15: "Désolé j'ai fait n'importe quoi je manque de temps... 😔",
+    16: "Désolé j'ai fait n'importe quoi je manque de temps... 😔",
+    17: "Désolé j'ai fait n'importe quoi je manque de temps... 😔",
+    20: "",
     23: ""
 };
 

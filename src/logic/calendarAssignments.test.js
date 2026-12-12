@@ -23,10 +23,9 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.equal(byDay(10).surpriseKey, 'coupon_spiderman');
     assert.equal(byDay(11).surpriseKey, 'pims_map');
     assert.equal(byDay(12).surpriseKey, 'midnight_swim');
-    assert.equal(byDay(13).surpriseKey, 'physical_ferrero');
-    assert.equal(byDay(14).surpriseKey, 'scratch_photo_2');
-    assert.equal(byDay(16).surpriseKey, 'coupon_massage');
-    assert.equal(byDay(20).surpriseKey, 'lucky_wheel');
+    assert.equal(byDay(13).surpriseKey, 'scratch_photo_2');
+    assert.equal(byDay(14).surpriseKey, 'coupon_massage');
+    assert.equal(byDay(18).surpriseKey, 'lucky_wheel');
     assert.equal(byDay(22).surpriseKey, 'museum_gallery');
 
     // Day 11 Pim'sMap exact copy and URL
@@ -40,9 +39,9 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
         byDay(11).content
     );
 
-    // Exact physical gift days (day 9=t-shirt, day 13=Ferrero, etc.)
+    // Exact physical gift days (day 9=t-shirt, etc.)
     const physicalDays = calendarData.filter((i) => i.giftKind === 'physical').map((i) => i.day);
-    assert.deepEqual(physicalDays, [2, 4, 9, 13, 17, 19, 21, 24]);
+    assert.deepEqual(physicalDays, [2, 4, 9, 19, 21, 24]);
 
     assert.equal(byDay(2).content, "Ouvre le gros paquet (merci mais nan mais pas le miens malheureusement)");
     assert.match(byDay(4).content, /Ouvre l'enveloppe/);
@@ -57,8 +56,6 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.equal(byDay(8).ctaLabel, 'clique sur moi 😊');
     assert.equal(byDay(9).content, 'Ouvre le paquet cadeau');
     assert.match(byDay(10).couponTitle, /Spider-Man au ciné/i);
-    assert.match(byDay(13).content, /Ferrero Rocher/i);
-    assert.match(byDay(17).content, /bonbon \/ chocolats/i);
     assert.match(byDay(19).content, /lettre avec photo de nous deux/i);
     assert.match(byDay(21).content, /bracelet fait main/i);
     assert.equal(
@@ -66,30 +63,32 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
         "Lettre malo + photo de nous deux avec dedans 3 raison de pourquoi je t'aime (et enfaite y'en a partout dans la carte) + (jbl go 4)"
     );
 
-    // Exact 'à faire' notes on days 2, 4, 17, 19, 21, and 24
+    // Exact 'à faire' notes on days 2, 4, 19, 21, and 24
     const todoDays = calendarData.filter((i) => i.cardNote === 'à faire').map((i) => i.day);
-    assert.deepEqual(todoDays, [2, 4, 17, 19, 21, 24]);
+    assert.deepEqual(todoDays, [2, 4, 19, 21, 24]);
 
-    // Exact 'vide' notes on days 15, 18, and 23
+    // Exact 'vide' notes on days 15, 16, 17, 20, and 23
     const videDays = calendarData.filter((i) => i.cardNote === 'vide').map((i) => i.day);
-    assert.deepEqual(videDays, [15, 18, 23]);
-    videDays.forEach((d) => {
+    assert.deepEqual(videDays, [15, 16, 17, 20, 23]);
+    [15, 16, 17].forEach((d) => {
+        assert.equal(byDay(d).content, "Désolé j'ai fait n'importe quoi je manque de temps... 😔");
+    });
+    [20, 23].forEach((d) => {
         assert.equal(byDay(d).content, '');
     });
 
     // Exact empty/unassigned days
     const emptyDays = calendarData.filter((i) => i.giftKind === 'empty').map((i) => i.day);
-    assert.deepEqual(emptyDays, [15, 18, 23]);
+    assert.deepEqual(emptyDays, [15, 16, 17, 20, 23]);
     emptyDays.forEach((d) => {
         assert.equal(DAY_ASSIGNMENTS[d], undefined);
         assert.equal(byDay(d).isEmpty, true);
         assert.equal(byDay(d).cardNote, 'vide');
-        assert.equal(byDay(d).content, '');
     });
 
     // Exact app gift days
     const appDays = calendarData.filter((i) => i.giftKind === 'app').map((i) => i.day);
-    assert.deepEqual(appDays, [1, 3, 5, 6, 7, 8, 10, 11, 12, 14, 16, 20, 22]);
+    assert.deepEqual(appDays, [1, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 18, 22]);
 
     // Every day has a short 1-2 word devSummary label
     calendarData.forEach((item) => {
@@ -100,11 +99,13 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.equal(byDay(9).devSummary, 'T-shirt');
     assert.equal(byDay(10).devSummary, 'Spider-Man');
     assert.equal(byDay(11).devSummary, "Pim'sMap");
-    assert.equal(byDay(13).devSummary, 'Ferrero');
+    assert.equal(byDay(15).devSummary, 'Vide');
+    assert.equal(byDay(16).devSummary, 'Vide');
+    assert.equal(byDay(17).devSummary, 'Vide');
 
     // Massage coupon updated text
     assert.equal(SURPRISES_CATALOG.coupon_massage.couponTitle, 'Bon pour un EENORME massage');
-    assert.equal(byDay(16).couponTitle, 'Bon pour un EENORME massage');
+    assert.equal(byDay(14).couponTitle, 'Bon pour un EENORME massage');
 
     // Day 3 quiz includes 6 questions with Q5 0-10 scale prank & Q6 bark dodge sequence
     const quiz = SURPRISES_CATALOG.quiz_ete;
@@ -175,25 +176,25 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.equal(day7.cards[3].aspectRatio, '350 / 624');
     assert.equal(day7.cards[3].caption, '');
 
-    // Day 14 alternates landscape -> funny -> landscape -> funny across 4 scratch cards
-    const day14 = byDay(14);
-    assert.equal(day14.game, 'scratch_card');
-    assert.equal(day14.gameSubtitle, 'Surprise cachée • 4 Cartes à gratter');
-    assert.equal(day14.cards.length, 4);
+    // Day 13 alternates landscape -> funny -> landscape -> funny across 4 scratch cards
+    const day13 = byDay(13);
+    assert.equal(day13.game, 'scratch_card');
+    assert.equal(day13.gameSubtitle, 'Surprise cachée • 4 Cartes à gratter');
+    assert.equal(day13.cards.length, 4);
     assert.deepEqual(
-        day14.cards.map((c) => c.id),
+        day13.cards.map((c) => c.id),
         ['day7_img3', 'day14_img_funny_1', 'day7_img4', 'day14_img_funny_2']
     );
     assert.deepEqual(
-        day14.cards.map((c) => c.label),
+        day13.cards.map((c) => c.label),
         ['Carte n°1', 'Carte n°2', 'Carte n°3', 'Carte n°4']
     );
-    assert.equal(day14.cards[0].imageSrc, '/assets/image3.webp');
-    assert.equal(day14.cards[1].imageSrc, '/assets/aistudio/image_2dcf9f32.png');
-    assert.equal(day14.cards[1].aspectRatio, '346 / 565');
-    assert.equal(day14.cards[1].caption, '');
-    assert.equal(day14.cards[2].imageSrc, '/assets/image4.webp');
-    assert.equal(day14.cards[3].imageSrc, '/assets/aistudio/image_a4fa187d.png');
-    assert.equal(day14.cards[3].aspectRatio, '464 / 575');
-    assert.equal(day14.cards[3].caption, '');
+    assert.equal(day13.cards[0].imageSrc, '/assets/image3.webp');
+    assert.equal(day13.cards[1].imageSrc, '/assets/aistudio/image_2dcf9f32.png');
+    assert.equal(day13.cards[1].aspectRatio, '346 / 565');
+    assert.equal(day13.cards[1].caption, '');
+    assert.equal(day13.cards[2].imageSrc, '/assets/image4.webp');
+    assert.equal(day13.cards[3].imageSrc, '/assets/aistudio/image_a4fa187d.png');
+    assert.equal(day13.cards[3].aspectRatio, '464 / 575');
+    assert.equal(day13.cards[3].caption, '');
 });

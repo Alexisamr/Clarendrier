@@ -234,8 +234,8 @@ export const DAY_ASSIGNMENTS = {
     7: 'scratch_photo_1',        // Jour 7 : Les cartes à gratter
     8: 'annecy_walk',            // Jour 8 : Balade 3D dans le Vieil Annecy
     9: 'physical_tshirt',        // Jour 9 : Cadeau physique (t-shirt I Love AA)
-    10: 'pims_map',              // Jour 10 : Nouvelle application Pim'sMap
-    11: 'coupon_spiderman',      // Jour 11 : Bon pour aller voir Spider-Man
+    10: 'coupon_spiderman',      // Jour 10 : Bon pour aller voir Spider-Man
+    11: 'pims_map',              // Jour 11 : Nouvelle application Pim'sMap
     12: 'midnight_swim',         // Jour 12 : Jeu Bain de Minuit au Cap
     13: 'physical_ferrero',      // Jour 13 : Cadeau physique (petite boîte de Ferrero Rocher)
     14: 'scratch_photo_2',       // Jour 14 : Les autres cartes à gratter

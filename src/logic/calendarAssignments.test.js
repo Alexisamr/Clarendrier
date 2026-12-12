@@ -20,8 +20,8 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.equal(byDay(7).surpriseKey, 'scratch_photo_1');
     assert.equal(byDay(8).surpriseKey, 'annecy_walk');
     assert.equal(byDay(9).surpriseKey, 'physical_tshirt');
-    assert.equal(byDay(10).surpriseKey, 'pims_map');
-    assert.equal(byDay(11).surpriseKey, 'coupon_spiderman');
+    assert.equal(byDay(10).surpriseKey, 'coupon_spiderman');
+    assert.equal(byDay(11).surpriseKey, 'pims_map');
     assert.equal(byDay(12).surpriseKey, 'midnight_swim');
     assert.equal(byDay(13).surpriseKey, 'physical_ferrero');
     assert.equal(byDay(14).surpriseKey, 'scratch_photo_2');
@@ -29,15 +29,15 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.equal(byDay(20).surpriseKey, 'lucky_wheel');
     assert.equal(byDay(22).surpriseKey, 'museum_gallery');
 
-    // Day 10 Pim'sMap exact copy and URL
-    assert.equal(byDay(10).linkUrl, 'https://pimsmappp.vercel.app');
+    // Day 11 Pim'sMap exact copy and URL
+    assert.equal(byDay(11).linkUrl, 'https://pimsmappp.vercel.app');
     assert.equal(
-        byDay(10).content,
+        byDay(11).content,
         "CLARA, j'ai créer pour toi une nouvelle applications d'importance CA-PI-TALE que j'ai nommé Pim'sMap tu peux y accéder en cliquant ici."
     );
     assert.equal(
-        `${byDay(10).linkIntroBefore}${byDay(10).linkIntroAnchorText}${byDay(10).linkIntroAfter}`,
-        byDay(10).content
+        `${byDay(11).linkIntroBefore}${byDay(11).linkIntroAnchorText}${byDay(11).linkIntroAfter}`,
+        byDay(11).content
     );
 
     // Exact physical gift days (day 9=t-shirt, day 13=Ferrero, etc.)
@@ -56,7 +56,7 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.equal(byDay(8).content, 'Bonjour mon cœur bien dormi ? met un peu de son et profite ❤️');
     assert.equal(byDay(8).ctaLabel, 'clique sur moi 😊');
     assert.equal(byDay(9).content, 'Ouvre le paquet cadeau');
-    assert.match(byDay(11).couponTitle, /Spider-Man au ciné/i);
+    assert.match(byDay(10).couponTitle, /Spider-Man au ciné/i);
     assert.match(byDay(13).content, /Ferrero Rocher/i);
     assert.match(byDay(17).content, /bonbon \/ chocolats/i);
     assert.match(byDay(19).content, /lettre avec photo de nous deux/i);
@@ -98,7 +98,8 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     });
     assert.equal(byDay(8).devSummary, 'Annecy 3D');
     assert.equal(byDay(9).devSummary, 'T-shirt');
-    assert.equal(byDay(11).devSummary, 'Spider-Man');
+    assert.equal(byDay(10).devSummary, 'Spider-Man');
+    assert.equal(byDay(11).devSummary, "Pim'sMap");
     assert.equal(byDay(13).devSummary, 'Ferrero');
 
     // Massage coupon updated text

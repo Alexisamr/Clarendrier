@@ -5,6 +5,7 @@
  */
 
 import { clamp } from '../utils/helpers.js';
+import { shouldIgnoreCouponClose } from '../logic/couponLogic.js';
 import {
     stopActiveGame,
     markGameWon,
@@ -33,12 +34,26 @@ const MAX_SINGLE_JUMP_DELTA = 0.45;
 const CLAMPED_JUMP_INCREMENT = 0.22;
 
 let activeCouponCleanup = null;
+let lastCouponTornAtMs = null;
+let pointerStartedOnBackdrop = false;
+let lastGestureWasCutDrag = false;
+
+function isBackdropTarget(target) {
+    return Boolean(
+        target &&
+        (target === fsCouponOverlay ||
+            (target.classList && target.classList.contains('fs-coupon-stage')))
+    );
+}
 
 export function closeFullscreenCoupon() {
     if (activeCouponCleanup) {
         activeCouponCleanup();
         activeCouponCleanup = null;
     }
+    lastCouponTornAtMs = null;
+    pointerStartedOnBackdrop = false;
+    lastGestureWasCutDrag = false;
     if (fsCouponOverlay) {
         fsCouponOverlay.classList.remove('active');
         fsCouponOverlay.setAttribute('aria-hidden', 'true');
@@ -47,13 +62,43 @@ export function closeFullscreenCoupon() {
 
 export function initCouponListeners() {
     if (fsCouponCloseBtn) {
-        fsCouponCloseBtn.addEventListener('click', closeFullscreenCoupon);
+        fsCouponCloseBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (shouldIgnoreCouponClose({
+                isBackdropClick: false,
+                startedOnBackdrop: false,
+                wasDraggingCut: lastGestureWasCutDrag,
+                nowMs: performance.now(),
+                tornAtMs: lastCouponTornAtMs
+            })) {
+                return;
+            }
+            closeFullscreenCoupon();
+        });
     }
     if (fsCouponOverlay) {
-        fsCouponOverlay.addEventListener('click', (e) => {
-            if (e.target === fsCouponOverlay || e.target.classList.contains('fs-coupon-stage')) {
-                closeFullscreenCoupon();
+        const recordPointerOrigin = (e) => {
+            pointerStartedOnBackdrop = isBackdropTarget(e.target);
+            if (pointerStartedOnBackdrop) {
+                lastGestureWasCutDrag = false;
             }
+        };
+        fsCouponOverlay.addEventListener('mousedown', recordPointerOrigin);
+        fsCouponOverlay.addEventListener('touchstart', recordPointerOrigin, { passive: true });
+
+        fsCouponOverlay.addEventListener('click', (e) => {
+            if (!isBackdropTarget(e.target)) return;
+            const blocked = shouldIgnoreCouponClose({
+                isBackdropClick: true,
+                startedOnBackdrop: pointerStartedOnBackdrop,
+                wasDraggingCut: lastGestureWasCutDrag,
+                nowMs: performance.now(),
+                tornAtMs: lastCouponTornAtMs
+            });
+            pointerStartedOnBackdrop = false;
+            lastGestureWasCutDrag = false;
+            if (blocked) return;
+            closeFullscreenCoupon();
         });
     }
 }
@@ -85,6 +130,10 @@ export function launchFullscreenCoupon(item) {
         activeCouponCleanup();
         activeCouponCleanup = null;
     }
+
+    lastCouponTornAtMs = null;
+    pointerStartedOnBackdrop = false;
+    lastGestureWasCutDrag = false;
 
     fsCouponOverlay.classList.add('active');
     fsCouponOverlay.setAttribute('aria-hidden', 'false');
@@ -141,6 +190,8 @@ export function launchFullscreenCoupon(item) {
         if (isTorn) return;
         isTorn = true;
         isDragging = false;
+        lastCouponTornAtMs = performance.now();
+        pointerStartedOnBackdrop = false;
         updateCutVisuals(1);
 
         couponStub.style.transform = '';
@@ -179,6 +230,8 @@ export function launchFullscreenCoupon(item) {
     const onTouchStart = (e) => {
         if (isTorn) return;
         isDragging = true;
+        lastGestureWasCutDrag = true;
+        pointerStartedOnBackdrop = false;
         refreshPerfRect();
         if (e.touches && e.touches.length > 0) {
             handlePointerX(e.touches[0].clientX);
@@ -198,7 +251,10 @@ export function launchFullscreenCoupon(item) {
 
     const onMouseDown = (e) => {
         if (isTorn) return;
+        e.stopPropagation();
         isDragging = true;
+        lastGestureWasCutDrag = true;
+        pointerStartedOnBackdrop = false;
         refreshPerfRect();
         handlePointerX(e.clientX);
     };
@@ -217,8 +273,11 @@ export function launchFullscreenCoupon(item) {
     };
 
     // Permet aussi de tapoter les ciseaux pour avancer cran par cran si besoin
-    const onScissorsClick = () => {
+    const onScissorsClick = (e) => {
+        e.stopPropagation();
         if (isTorn) return;
+        lastGestureWasCutDrag = true;
+        pointerStartedOnBackdrop = false;
         refreshPerfRect();
         updateCutVisuals(cutProgress + SCISSORS_CLICK_STEP);
         if (cutProgress >= TEAR_COMPLETE_THRESHOLD) {

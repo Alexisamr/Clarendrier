@@ -384,9 +384,9 @@ export const SURPRISES_CATALOG = {
         devSummary: "Bon Massage",
         theme: "red",
         gameTitle: "Bon Cadeau",
-        couponTitle: "Bon pour un EENORME massage",
-        couponClause: "",
-        content: "Bon pour un EENORME massage"
+        couponTitle: "Bon pour un EEEENORME massage",
+        couponClause: "(mais vraiment un énorme hein genre d'1H minimum !!!!)",
+        content: "Bon pour un EEEENORME massage (mais vraiment un énorme hein genre d'1H minimum !!!!)"
     },
 
     coupon_chanson: {

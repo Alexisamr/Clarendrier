@@ -104,8 +104,20 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.equal(byDay(17).devSummary, 'Vide');
 
     // Massage coupon updated text
-    assert.equal(SURPRISES_CATALOG.coupon_massage.couponTitle, 'Bon pour un EENORME massage');
-    assert.equal(byDay(14).couponTitle, 'Bon pour un EENORME massage');
+    assert.equal(SURPRISES_CATALOG.coupon_massage.couponTitle, 'Bon pour un EEEENORME massage');
+    assert.equal(
+        SURPRISES_CATALOG.coupon_massage.couponClause,
+        "(mais vraiment un énorme hein genre d'1H minimum !!!!)"
+    );
+    assert.equal(byDay(14).couponTitle, 'Bon pour un EEEENORME massage');
+    assert.equal(
+        byDay(14).couponClause,
+        "(mais vraiment un énorme hein genre d'1H minimum !!!!)"
+    );
+    assert.equal(
+        byDay(14).content,
+        "Bon pour un EEEENORME massage (mais vraiment un énorme hein genre d'1H minimum !!!!)"
+    );
 
     // Day 3 quiz includes 6 questions with Q5 0-10 scale prank & Q6 bark dodge sequence
     const quiz = SURPRISES_CATALOG.quiz_ete;

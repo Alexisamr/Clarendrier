@@ -7,6 +7,7 @@
  */
 
 import { SURPRISES_CATALOG, UI_TEXTS } from '../data/calendarData.js';
+import { isDevAccessCodeValid } from '../logic/devAccessLogic.js';
 import {
     fetchMergedQuizAnswers,
     getLocalQuizAnswersList,
@@ -155,6 +156,7 @@ function renderQcmAnswersSection(qcmSectionEl, actionsGroup, qcmEntries) {
 
 export async function openSecretAnswersModal() {
     const currentSessionId = ++devModalSessionId;
+    modalOverlay.classList.remove('is-dev-code-only');
     modalDay.textContent = UI_TEXTS.DEV_MENU_TITLE;
     modalBody.innerHTML = '';
 
@@ -192,6 +194,63 @@ export async function openSecretAnswersModal() {
     }
 }
 
+export function openSecretDevAccessModal() {
+    ++devModalSessionId;
+    modalOverlay.classList.add('is-dev-code-only');
+    modalDay.textContent = '';
+    modalBody.innerHTML = '';
+
+    const form = document.createElement('form');
+    form.className = 'dev-code-form';
+    form.noValidate = true;
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.id = 'dev-code-input';
+    input.className = 'dev-code-input';
+    input.inputMode = 'numeric';
+    input.autocomplete = 'off';
+    input.autocapitalize = 'off';
+    input.spellcheck = false;
+    input.setAttribute('autocorrect', 'off');
+    input.setAttribute('aria-label', 'Code');
+    input.dataset.testid = 'dev-code-input';
+
+    const tryUnlock = (shakeOnWrong) => {
+        if (isDevAccessCodeValid(input.value)) {
+            input.blur();
+            openSecretAnswersModal();
+            return true;
+        }
+        if (shakeOnWrong) {
+            input.classList.remove('is-wrong');
+            void input.offsetWidth;
+            input.classList.add('is-wrong');
+            input.value = '';
+        }
+        return false;
+    };
+
+    input.addEventListener('input', () => {
+        tryUnlock(false);
+    });
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        tryUnlock(true);
+    });
+
+    form.appendChild(input);
+    modalBody.appendChild(form);
+    modalBody.scrollTop = 0;
+    modalOverlay.classList.add('active');
+    modalOverlay.setAttribute('aria-hidden', 'false');
+
+    requestAnimationFrame(() => {
+        input.focus();
+    });
+}
+
 export function initSecretFooterTrigger() {
     if (!footerEl) return;
 
@@ -203,7 +262,7 @@ export function initSecretFooterTrigger() {
         clearTimeout(tapTimer);
         if (tapCount >= SECRET_TRIGGER_TAPS) {
             tapCount = 0;
-            openSecretAnswersModal();
+            openSecretDevAccessModal();
         } else {
             tapTimer = setTimeout(() => {
                 tapCount = 0;

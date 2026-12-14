@@ -57,7 +57,7 @@ const SPOTIFY_FALLBACK_DELAY_MS = 650;
 const DEFAULT_SPOTIFY_WEB_URL = 'https://open.spotify.com/track/5fdNHVZHbWB1AaXk4RBGVD';
 
 export function closeModal() {
-    modalOverlay.classList.remove('active');
+    modalOverlay.classList.remove('active', 'is-dev-code-only');
     modalOverlay.setAttribute('aria-hidden', 'true');
 }
 
@@ -395,6 +395,7 @@ function renderAnnecyModalContent(item) {
 
 /* Ouvre la modale du jour avec la petite box cliquable pour le jeu, le quiz ou le coupon */
 export function openModal(item) {
+    modalOverlay.classList.remove('is-dev-code-only');
     modalDay.textContent = UI_TEXTS.MODAL_DAY_TITLE(item.day);
     modalBody.innerHTML = '';
 

@@ -73,7 +73,8 @@ export const ASSET_PATHS = {
    - Chaque question tombe uniquement à sa date prévue (1, 5, 10, 15, 20 décembre).
    - Une fois que Clara y a répondu correctement, la question ne lui est plus posée.
    ------------------------------------------------------------------------- */
-export const GATE_ADMIN_PASSWORDS = ['alexis', 'admin'];
+export const DEV_ACCESS_CODE = '5768';
+export const GATE_ADMIN_PASSWORDS = [DEV_ACCESS_CODE];
 // Mots passe-partout permettant d'entrer sur le site quelle que soit la question du jour (insensible à la casse : clara / Clara)
 export const GATE_MASTER_PASSWORDS = ['clara'];
 

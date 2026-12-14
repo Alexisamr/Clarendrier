@@ -867,3 +867,58 @@
 .annecy-launch-btn:active {
     transform: scale(0.97);
 }
+
+/* --- ACCÈS SECRET MODE DEV : UNIQUEMENT UNE BARRE DE CODE (ZÉRO TEXTE) --- */
+.modal-overlay.is-dev-code-only .modal-day-header,
+.modal-overlay.is-dev-code-only .modal-divider {
+    display: none;
+}
+
+.modal-overlay.is-dev-code-only .modal-sheet {
+    padding-top: 56px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 22px) + 26px);
+}
+
+.dev-code-form {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 4px 12px;
+}
+
+.dev-code-input {
+    width: 100%;
+    max-width: 240px;
+    height: 50px;
+    padding: 0 18px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border-color);
+    background: var(--white);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-align: center;
+    outline: none;
+    box-shadow: inset 0 1px 3px rgba(26, 33, 30, 0.05);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dev-code-input:focus {
+    border-color: var(--gold-accent);
+    box-shadow: 0 0 0 3px rgba(197, 155, 95, 0.18);
+}
+
+.dev-code-input.is-wrong {
+    border-color: var(--christmas-red);
+    animation: devCodeShake 0.34s ease;
+}
+
+@keyframes devCodeShake {
+    0%, 100% { transform: translateX(0); }
+    22% { transform: translateX(-7px); }
+    48% { transform: translateX(7px); }
+    74% { transform: translateX(-4px); }
+}
+

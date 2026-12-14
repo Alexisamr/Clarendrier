@@ -62,7 +62,7 @@ test('isDayUnlockedForDate locks all days before Dec 1 and unlocks progressively
     }
 });
 
-test('intro animations rotate strictly on Dec 1 (mountain), Dec 9 (capferret), and Dec 17 (museum)', () => {
+test('intro animations rotate strictly on Dec 1 (mountain), Dec 9 (capferret), skip Dec 15-16 (null), and start Dec 17 (museum)', () => {
     const nov27 = new Date(2026, 10, 27, 12, 0, 0);
     assert.equal(getScheduledIntroForDate(INTRO_ANIMATIONS_SCHEDULE, nov27), null);
 
@@ -71,9 +71,14 @@ test('intro animations rotate strictly on Dec 1 (mountain), Dec 9 (capferret), a
         assert.equal(getScheduledIntroForDate(INTRO_ANIMATIONS_SCHEDULE, d), 'mountain', `Dec ${day} -> mountain`);
     }
 
-    for (let day = 9; day <= 16; day++) {
+    for (let day = 9; day <= 14; day++) {
         const d = new Date(2026, 11, day, 12, 0, 0);
         assert.equal(getScheduledIntroForDate(INTRO_ANIMATIONS_SCHEDULE, d), 'capferret', `Dec ${day} -> capferret`);
+    }
+
+    for (let day = 15; day <= 16; day++) {
+        const d = new Date(2026, 11, day, 12, 0, 0);
+        assert.equal(getScheduledIntroForDate(INTRO_ANIMATIONS_SCHEDULE, d), null, `Dec ${day} -> skipped`);
     }
 
     for (let day = 17; day <= 31; day++) {
@@ -85,11 +90,11 @@ test('intro animations rotate strictly on Dec 1 (mountain), Dec 9 (capferret), a
     assert.equal(getScheduledIntroForDate(INTRO_ANIMATIONS_SCHEDULE, jan2027), null);
 });
 
-test('gate questions are scheduled strictly on Dec 1, 5, 10, 15, and 20 of 2026 and nowhere else', () => {
+test('gate questions are scheduled strictly on Dec 1, 5, 10, 17, and 20 of 2026 and nowhere else', () => {
     assert.equal(GATE_QUESTIONS.length, 5);
     assert.deepEqual(
         GATE_QUESTIONS.map((q) => q.scheduledDay),
-        [1, 5, 10, 15, 20]
+        [1, 5, 10, 17, 20]
     );
 
     // Before December (27/11/2026 -> 30/11/2026): no question blocks entry
@@ -102,7 +107,7 @@ test('gate questions are scheduled strictly on Dec 1, 5, 10, 15, and 20 of 2026 
     }
 
     // All 24 days of December 2026
-    const scheduledDays = new Set([1, 5, 10, 15, 20]);
+    const scheduledDays = new Set([1, 5, 10, 17, 20]);
     for (let day = 1; day <= 24; day++) {
         const decDate = new Date(2026, 11, day, 12, 0, 0);
         const q = getScheduledGateQuestionForDate(

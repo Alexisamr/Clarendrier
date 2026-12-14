@@ -70,7 +70,7 @@ export const ASSET_PATHS = {
 
 /* -------------------------------------------------------------------------
    4. CONFIGURATION DES QUESTIONS D'ACCÈS PROGRAMMÉES SUR DÉCEMBRE 2026
-   - Chaque question tombe uniquement à sa date prévue (1, 5, 10, 15, 20 décembre).
+   - Chaque question tombe uniquement à sa date prévue (1, 5, 10, 17, 20 décembre).
    - Une fois que Clara y a répondu correctement, la question ne lui est plus posée.
    ------------------------------------------------------------------------- */
 export const DEV_ACCESS_CODE = '5768';
@@ -174,7 +174,7 @@ export const GATE_QUESTIONS = [
     },
     {
         id: 'gate_trip',
-        scheduledDay: 15, // 15 décembre
+        scheduledDay: 17, // 17 décembre
         question: "Quel est le voyage ou la randonnée dont on rêve ensemble ?",
         answers: ["annecy", "pyrenees", "pyrénées"],
         acceptedKeywords: ["annecy", "pyrenees", "pyrenee"]
@@ -210,12 +210,14 @@ export const GATE_QUESTIONS = [
    4b. PROGRAMMATION DES ANIMATIONS D'OUVERTURE (DÉCEMBRE 2026)
    - Jouée à chaque ouverture du calendrier à partir du 1er décembre :
      • 1er au 8 décembre  : Montagne
-     • 9 au 16 décembre  : Cap Ferret
+     • 9 au 14 décembre  : Cap Ferret
+     • 15 au 16 décembre : Aucune animation (jours sautés)
      • 17 au 31 décembre : Grande Galerie de l'Évolution (Muséum)
    ------------------------------------------------------------------------- */
 export const INTRO_ANIMATIONS_SCHEDULE = [
     { startDay: 1, key: 'mountain' },
     { startDay: 9, key: 'capferret' },
+    { startDay: 15, key: null },
     { startDay: 17, key: 'museum' }
 ];
 
@@ -240,7 +242,7 @@ export const DAY_ASSIGNMENTS = {
     12: 'midnight_swim',         // Jour 12 : Jeu Bain de Minuit au Cap
     13: 'scratch_photo_2',       // Jour 13 : Les autres cartes à gratter
     14: 'coupon_massage',        // Jour 14 : Bon pour un EENORME massage
-    18: 'lucky_wheel',           // Jour 18 : La Roue de la Chance
+    17: 'lucky_wheel',           // Jour 17 : La Roue de la Chance
     19: 'physical_lettre',       // Jour 19 : Cadeau physique (lettre avec photo de nous deux)
     21: 'physical_bracelet',     // Jour 21 : Cadeau physique (bracelet fait main)
     22: 'museum_gallery',        // Jour 22 : Jeu Grande Galerie de l'Évolution (Muséum de Paris)
@@ -251,11 +253,15 @@ export const DAY_ASSIGNMENTS = {
    6. TEXTE DES CASES VIDES (CHAÎNE VIDE "" PRÊTE À ÊTRE REMPLIE PLUS TARD)
    ------------------------------------------------------------------------- */
 export const EMPTY_DAYS_CONTENT = {
-    15: "Désolé j'ai fait n'importe quoi je manque de temps... 😔",
-    16: "Désolé j'ai fait n'importe quoi je manque de temps... 😔",
-    17: "Désolé j'ai fait n'importe quoi je manque de temps... 😔",
+    15: "Désolé j'ai fait n'importe quoi je manque de temps... 😔 (t'inquiète je te prépare des trucs sympa fait moi confiance)",
+    16: "Désolé j'ai fait n'importe quoi je manque de temps... 😔 (je travail je travail je sais que tu ne m'en voudras pas mais quand même ma clara désolééé ... 😘)",
+    18: "Désolé j'ai fait n'importe quoi je manque de temps... 😔",
     20: "",
-    23: ""
+    23: "livre paullette"
+};
+
+export const EMPTY_DAYS_DEV_SUMMARIES = {
+    23: "paulette"
 };
 
 export function getDefaultDayContent(day) {
@@ -708,7 +714,7 @@ export const calendarData = Array.from({ length: CALENDAR_CONFIG.TOTAL_DAYS }, (
         game: null,
         giftKind: 'empty',
         isEmpty: true,
-        devSummary: 'Vide',
+        devSummary: EMPTY_DAYS_DEV_SUMMARIES[day] || 'Vide',
         cardNote: 'vide',
         content: getDefaultDayContent(day)
     };

@@ -53,7 +53,7 @@ export function getScheduledGateQuestionForDate(
 
 /**
  * Retourne la clé de l'animation d'ouverture à jouer pour la date donnée
- * ('mountain' du 1er au 8 déc, 'capferret' du 9 au 16 déc, 'museum' à partir du 17 déc),
+ * ('mountain' du 1er au 8 déc, 'capferret' du 9 au 14 déc, null les 15-16 déc, 'museum' à partir du 17 déc),
  * ou `null` hors décembre 2026.
  */
 export function getScheduledIntroForDate(

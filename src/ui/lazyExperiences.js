@@ -171,6 +171,8 @@ export function prefetchGameExperience(gameType) {
             return loadModuleOnce('scratch_card', () => import('./scratchCard.js'), 'initScratchCardListeners');
         case 'lucky_wheel':
             return loadModuleOnce('lucky_wheel', () => import('./luckyWheel.js'), 'initLuckyWheelListeners');
+        case 'holiday_snowglobe':
+            return loadModuleOnce('holiday_snowglobe', () => import('./snowglobe.js'), null);
         case 'museum_gallery':
             // Partage la fermeture de #fs-game-overlay avec ferretGame
             loadModuleOnce('ferret', () => import('./ferretGame.js'), 'initFullscreenGameListeners');
@@ -197,6 +199,8 @@ export async function launchGameExperience(gameType, item, extraArg) {
         mod.launchFullscreenScratchCard(item, extraArg);
     } else if (gameType === 'lucky_wheel') {
         mod.launchFullscreenLuckyWheel(item);
+    } else if (gameType === 'holiday_snowglobe') {
+        mod.launchFullscreenSnowglobe(item);
     } else if (gameType === 'museum_gallery') {
         await loadModuleOnce('ferret', () => import('./ferretGame.js'), 'initFullscreenGameListeners');
         mod.launchFullscreenMuseumGame(item);
@@ -211,4 +215,5 @@ export function closeLoadedExperience(key) {
     else if (key === 'quiz_ete' && mod.closeFullscreenQuiz) mod.closeFullscreenQuiz();
     else if (key === 'ferret' && mod.closeFullscreenGame) mod.closeFullscreenGame();
     else if (key === 'lucky_wheel' && mod.closeFullscreenLuckyWheel) mod.closeFullscreenLuckyWheel();
+    else if (key === 'holiday_snowglobe' && mod.closeFullscreenSnowglobe) mod.closeFullscreenSnowglobe();
 }

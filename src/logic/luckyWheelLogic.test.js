@@ -2,16 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     WHEEL_SEGMENTS,
+    WHEEL_AUDIO_CONFIG,
+    MYSTERY_DATE_PRIZE_TEXT,
     INITIAL_TURNS,
     createWheelSessionState,
     resolveNextSpinOutcome,
     computeTargetSpinTrajectory,
     getSegmentUnderPointer,
     sampleSpinCurve,
-    formatRemainingTurnsText
+    formatRemainingTurnsText,
+    getRevealKickerText,
+    getRevealStatusText
 } from './luckyWheelLogic.js';
 
-test('wheel contains 4 white, 2 green, and 2 red segments with all requested prizes', () => {
+test('wheel contains 4 white, 2 green, and 2 red Mystery Date segments with zero Chasse au trésor', () => {
     const whites = WHEEL_SEGMENTS.filter((s) => s.colorType === 'white');
     const greens = WHEEL_SEGMENTS.filter((s) => s.colorType === 'green');
     const reds = WHEEL_SEGMENTS.filter((s) => s.colorType === 'red');
@@ -27,83 +31,95 @@ test('wheel contains 4 white, 2 green, and 2 red segments with all requested pri
             '1 bisous',
             'surprise',
             "t'as encore le droit de rejouer (je suis vraiment sympa quand même)",
-            'tu gagnes tout mon respect'
+            'tu gagnes tout mon respect (a vie évidement)'
         ].sort()
     );
 
     assert.deepEqual(
         greens.map((s) => s.prizeText.toLowerCase()).sort(),
         [
-            'attaque de bisous sur demande',
+            'attaque de bisous sur demande (une vrai de vrai)',
             "t'as le droit de rejouer"
         ].sort()
     );
 
-    assert.deepEqual(
-        reds.map((s) => s.prizeText.toLowerCase()).sort(),
-        [
-            'chasse au trésor maison',
-            "mystery date (tu choisis la date, je m'occupe du reste)"
-        ].sort()
+    assert.equal(
+        MYSTERY_DATE_PRIZE_TEXT,
+        "Mystery date (tu choisis la date, je m'occupe du reste) (la journée va être folle hihi 😊)"
+    );
+    reds.forEach((seg) => {
+        assert.equal(seg.prizeText, MYSTERY_DATE_PRIZE_TEXT);
+    });
+    assert.equal(
+        WHEEL_SEGMENTS.some((s) => /chasse au tr/i.test(s.prizeText) || s.id === 'red_treasure'),
+        false
     );
 });
 
-test('follows the exact 5-spin scripted sequence and remaining turns count before random red finish', () => {
+test('follows the exact 5-spin scripted sequence ending deterministically on Mystery Date with lightened reveal texts', () => {
     let state = createWheelSessionState();
     assert.equal(state.turnsRemaining, INITIAL_TURNS);
     assert.equal(state.turnsRemaining, 3);
 
     // Spin 1: white « tu gagnes tout mon respect », loses 1 turn -> 2 left
-    const spin1 = resolveNextSpinOutcome(state, WHEEL_SEGMENTS, 0.1);
+    const spin1 = resolveNextSpinOutcome(state, WHEEL_SEGMENTS);
     assert.equal(spin1.segment.id, 'white_respect');
     assert.equal(spin1.segment.colorType, 'white');
     assert.equal(spin1.nextState.turnsRemaining, 2);
     assert.equal(spin1.nextState.finished, false);
+    assert.equal(getRevealKickerText(spin1.segment), '');
+    assert.equal(getRevealStatusText(spin1.segment, spin1.nextState.turnsRemaining), 'Il te reste 2 tours');
     state = spin1.nextState;
 
     // Spin 2: green « t'as le droit de rejouer », keeps 2 turns
-    const spin2 = resolveNextSpinOutcome(state, WHEEL_SEGMENTS, 0.9);
+    const spin2 = resolveNextSpinOutcome(state, WHEEL_SEGMENTS);
     assert.equal(spin2.segment.id, 'green_replay');
     assert.equal(spin2.segment.colorType, 'green');
     assert.equal(spin2.nextState.turnsRemaining, 2);
     assert.equal(spin2.nextState.finished, false);
+    assert.equal(getRevealKickerText(spin2.segment), 'Tour offert');
+    assert.equal(getRevealStatusText(spin2.segment, spin2.nextState.turnsRemaining), 'Il te reste 2 tours');
     state = spin2.nextState;
 
     // Spin 3: green « attaque de bisous sur demande », loses 1 turn -> 1 left
-    const spin3 = resolveNextSpinOutcome(state, WHEEL_SEGMENTS, 0.2);
+    const spin3 = resolveNextSpinOutcome(state, WHEEL_SEGMENTS);
     assert.equal(spin3.segment.id, 'green_kisses');
     assert.equal(spin3.segment.colorType, 'green');
     assert.equal(spin3.nextState.turnsRemaining, 1);
     assert.equal(spin3.nextState.finished, false);
+    assert.equal(getRevealKickerText(spin3.segment), 'Lot gagné');
+    assert.equal(getRevealStatusText(spin3.segment, spin3.nextState.turnsRemaining), 'Il te reste 1 tour');
     state = spin3.nextState;
 
     // Spin 4: white « t'as encore le droit de rejouer (...) », keeps 1 turn
-    const spin4 = resolveNextSpinOutcome(state, WHEEL_SEGMENTS, 0.8);
+    const spin4 = resolveNextSpinOutcome(state, WHEEL_SEGMENTS);
     assert.equal(spin4.segment.id, 'white_replay');
     assert.equal(spin4.segment.colorType, 'white');
     assert.equal(spin4.nextState.turnsRemaining, 1);
     assert.equal(spin4.nextState.finished, false);
+    assert.equal(getRevealKickerText(spin4.segment), 'Tour offert');
+    assert.equal(getRevealStatusText(spin4.segment, spin4.nextState.turnsRemaining), 'Il te reste 1 tour');
     state = spin4.nextState;
 
-    // Spin 5a (randomFloat < 0.5): red « Chasse au trésor maison » -> 0 turns, finished
-    const spin5a = resolveNextSpinOutcome(state, WHEEL_SEGMENTS, 0.12);
-    assert.equal(spin5a.segment.id, 'red_treasure');
-    assert.equal(spin5a.segment.colorType, 'red');
-    assert.equal(spin5a.isFinalRandomRed, true);
-    assert.equal(spin5a.nextState.turnsRemaining, 0);
-    assert.equal(spin5a.nextState.finished, true);
-    assert.equal(spin5a.nextState.wonPrizes.length, 3);
-
-    // Spin 5b (randomFloat >= 0.5): red « Mystery date (...) » -> 0 turns, finished
-    const spin5b = resolveNextSpinOutcome(state, WHEEL_SEGMENTS, 0.78);
-    assert.equal(spin5b.segment.id, 'red_mystery');
-    assert.equal(spin5b.segment.colorType, 'red');
-    assert.equal(spin5b.isFinalRandomRed, true);
-    assert.equal(spin5b.nextState.turnsRemaining, 0);
-    assert.equal(spin5b.nextState.finished, true);
+    // Spin 5: always red « Mystery date (...) » -> 0 turns, finished, empty subtext
+    const spin5 = resolveNextSpinOutcome(state, WHEEL_SEGMENTS);
+    assert.equal(spin5.segment.id, 'red_mystery');
+    assert.equal(spin5.segment.colorType, 'red');
+    assert.equal(spin5.segment.prizeText, MYSTERY_DATE_PRIZE_TEXT);
+    assert.equal(spin5.isFinalRed, true);
+    assert.equal(spin5.nextState.turnsRemaining, 0);
+    assert.equal(spin5.nextState.finished, true);
+    assert.equal(spin5.nextState.wonPrizes.length, 3);
+    assert.equal(getRevealKickerText(spin5.segment), 'Grand lot');
+    assert.equal(getRevealStatusText(spin5.segment, 0), '');
 
     // Spin 6: locked once turnsRemaining is 0
-    assert.equal(resolveNextSpinOutcome(spin5a.nextState, WHEEL_SEGMENTS, 0.5), null);
+    assert.equal(resolveNextSpinOutcome(spin5.nextState, WHEEL_SEGMENTS), null);
+
+    // Wheel audio volumes stay strictly discreet
+    assert.ok(WHEEL_AUDIO_CONFIG.PEG_MIN_VOL + WHEEL_AUDIO_CONFIG.PEG_SPEED_VOL <= 0.02);
+    assert.ok(WHEEL_AUDIO_CONFIG.CHIME_PEAK_VOL <= 0.02);
+    assert.ok(WHEEL_AUDIO_CONFIG.RED_FANFARE_PEAK_VOL <= 0.02);
 });
 
 test('computeTargetSpinTrajectory always lands inside the target segment in both directions', () => {

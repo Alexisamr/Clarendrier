@@ -14,6 +14,7 @@
 import { DEFAULT_WHEEL_SEGMENTS } from '../data/calendarData.js';
 import {
     POINTER_TOP_ANGLE,
+    WHEEL_AUDIO_CONFIG,
     createWheelSessionState,
     resolveNextSpinOutcome,
     computeTargetSpinTrajectory,
@@ -359,7 +360,7 @@ export function launchFullscreenLuckyWheel(item) {
     function populateRevealParticles(colorType) {
         if (!wheelRevealParticles) return;
         wheelRevealParticles.innerHTML = '';
-        const count = colorType === 'red' ? 28 : (colorType === 'green' ? 14 : 10);
+        const count = colorType === 'red' ? 12 : (colorType === 'green' ? 8 : 6);
         const colors = colorType === 'white'
             ? ['#C59B5F', '#D9B87A', '#9E2A2B']
             : ['#FAF0D4', '#F3D99B', '#FFFFFF'];
@@ -407,31 +408,31 @@ export function launchFullscreenLuckyWheel(item) {
 
             const osc = ac.createOscillator();
             const gain = ac.createGain();
-            osc.type = 'triangle';
-            const baseFreq = 520 + normSpeed * 340 + (Math.random() - 0.5) * 25;
+            osc.type = 'sine';
+            const baseFreq = 460 + normSpeed * 240 + (Math.random() - 0.5) * 20;
             osc.frequency.setValueAtTime(baseFreq, now);
-            osc.frequency.exponentialRampToValueAtTime(140, now + 0.028);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.024);
 
-            const vol = 0.04 + normSpeed * 0.085;
+            const vol = WHEEL_AUDIO_CONFIG.PEG_MIN_VOL + normSpeed * WHEEL_AUDIO_CONFIG.PEG_SPEED_VOL;
             gain.gain.setValueAtTime(vol, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
 
             osc.connect(gain);
             gain.connect(ac.destination);
             osc.start(now);
-            osc.stop(now + 0.035);
+            osc.stop(now + 0.032);
 
             const ping = ac.createOscillator();
             const pingGain = ac.createGain();
             ping.type = 'sine';
-            ping.frequency.setValueAtTime(2150 + normSpeed * 400, now);
-            pingGain.gain.setValueAtTime(vol * 0.22, now);
-            pingGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.022);
+            ping.frequency.setValueAtTime(1950 + normSpeed * 320, now);
+            pingGain.gain.setValueAtTime(vol * WHEEL_AUDIO_CONFIG.PEG_PING_RATIO, now);
+            pingGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
 
             ping.connect(pingGain);
             pingGain.connect(ac.destination);
             ping.start(now);
-            ping.stop(now + 0.025);
+            ping.stop(now + 0.022);
         } catch {
             // Ignore si l'audio est bloqué
         }
@@ -444,25 +445,27 @@ export function launchFullscreenLuckyWheel(item) {
             const notes = colorType === 'red'
                 ? RED_FANFARE_NOTES
                 : (colorType === 'green' ? GREEN_CHIME_NOTES : WHITE_CHIME_NOTES);
-            const stepDelay = colorType === 'red' ? 0.08 : 0.075;
-            const peakVol = colorType === 'red' ? 0.1 : 0.075;
-            const tailSec = colorType === 'red' ? 1.25 : 0.75;
+            const stepDelay = colorType === 'red' ? 0.085 : 0.075;
+            const peakVol = colorType === 'red'
+                ? WHEEL_AUDIO_CONFIG.RED_FANFARE_PEAK_VOL
+                : WHEEL_AUDIO_CONFIG.CHIME_PEAK_VOL;
+            const tailSec = colorType === 'red' ? 0.95 : 0.6;
 
             notes.forEach((freq, idx) => {
                 const start = ac.currentTime + idx * stepDelay;
                 const osc = ac.createOscillator();
                 const gain = ac.createGain();
-                osc.type = colorType === 'red' ? 'triangle' : 'sine';
+                osc.type = 'sine';
                 osc.frequency.setValueAtTime(freq, start);
 
-                gain.gain.setValueAtTime(0.001, start);
-                gain.gain.linearRampToValueAtTime(peakVol, start + 0.02);
-                gain.gain.exponentialRampToValueAtTime(0.0008, start + tailSec);
+                gain.gain.setValueAtTime(0.0001, start);
+                gain.gain.linearRampToValueAtTime(peakVol, start + 0.025);
+                gain.gain.exponentialRampToValueAtTime(0.0001, start + tailSec);
 
                 osc.connect(gain);
                 gain.connect(ac.destination);
                 osc.start(start);
-                osc.stop(start + tailSec + 0.05);
+                osc.stop(start + tailSec + 0.04);
             });
         } catch {
             // Ignore
@@ -492,10 +495,19 @@ export function launchFullscreenLuckyWheel(item) {
         wheelState = 'revealing';
         syncWheelDataAttributes();
 
+        const kickerText = getRevealKickerText(seg);
+        const statusText = getRevealStatusText(seg, turnsAfter);
+        const ornamentEl = wheelRevealOverlay.querySelector('.wheel-reveal-ornament');
+
         wheelRevealOverlay.dataset.theme = seg.colorType;
-        wheelRevealKicker.textContent = getRevealKickerText(seg);
+        wheelRevealKicker.textContent = kickerText;
+        wheelRevealKicker.hidden = !kickerText;
+        if (ornamentEl) {
+            ornamentEl.hidden = !kickerText;
+        }
         wheelRevealTitle.textContent = seg.prizeText;
-        wheelRevealSubtext.textContent = getRevealStatusText(seg, turnsAfter);
+        wheelRevealSubtext.textContent = statusText;
+        wheelRevealSubtext.hidden = !statusText;
         wheelRevealBtn.textContent = outcome.nextState.finished
             ? 'Garder mon lot'
             : (seg.consumesTurn ? 'Retour à la roue' : 'Rejouer');
@@ -529,11 +541,11 @@ export function launchFullscreenLuckyWheel(item) {
         wakeWheelLoop();
     };
 
-    // Lance un tour dirigé (ou aléatoire rouge au dernier tour) avec physique fluide
+    // Lance un tour dirigé (grand lot Mystery date garanti au dernier tour) avec physique fluide
     function triggerControlledSpin(direction = 1, baseImpulse = 0) {
         if (wheelState !== 'idle' || sessionState.finished) return;
 
-        const outcome = resolveNextSpinOutcome(sessionState, segments, getCryptoRandomFloat());
+        const outcome = resolveNextSpinOutcome(sessionState, segments);
         if (!outcome) return;
 
         ensureWheelAudio();

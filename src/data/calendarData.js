@@ -243,6 +243,7 @@ export const DAY_ASSIGNMENTS = {
     13: 'scratch_photo_2',       // Jour 13 : Les autres cartes à gratter
     14: 'coupon_massage',        // Jour 14 : Bon pour un EENORME massage
     17: 'lucky_wheel',           // Jour 17 : La Roue de la Chance
+    18: 'holiday_snowglobe',     // Jour 18 : La Boule à Neige des Vacances (dernier jour de travail)
     19: 'physical_lettre',       // Jour 19 : Cadeau physique (lettre avec photo de nous deux)
     21: 'physical_bracelet',     // Jour 21 : Cadeau physique (bracelet fait main)
     22: 'museum_gallery',        // Jour 22 : Jeu Grande Galerie de l'Évolution (Muséum de Paris)
@@ -255,12 +256,12 @@ export const DAY_ASSIGNMENTS = {
 export const EMPTY_DAYS_CONTENT = {
     15: "Désolé j'ai fait n'importe quoi je manque de temps... 😔 (t'inquiète je te prépare des trucs sympa fait moi confiance)",
     16: "Désolé j'ai fait n'importe quoi je manque de temps... 😔 (je travail je travail je sais que tu ne m'en voudras pas mais quand même ma clara désolééé ... 😘)",
-    18: "Désolé j'ai fait n'importe quoi je manque de temps... 😔",
-    20: "",
+    20: "Lego",
     23: "livre paullette"
 };
 
 export const EMPTY_DAYS_DEV_SUMMARIES = {
+    20: "Lego",
     23: "paulette"
 };
 
@@ -551,6 +552,14 @@ export const SURPRISES_CATALOG = {
         gameSubtitle: "",
         content: "",
         segments: DEFAULT_WHEEL_SEGMENTS
+    },
+
+    holiday_snowglobe: {
+        game: "holiday_snowglobe",
+        devSummary: "Boule Neige",
+        gameTitle: "La Boule à Neige des Vacances",
+        gameSubtitle: "Dernier jour avant les vacances",
+        content: "Secoue la boule à neige pour lancer officiellement tes vacances de Noël ❤️"
     },
 
     museum_gallery: {

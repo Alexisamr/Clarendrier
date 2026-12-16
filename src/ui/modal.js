@@ -345,6 +345,27 @@ function renderLuckyWheelModalContent(item) {
     modalBody.appendChild(wheelBox);
 }
 
+function renderSnowglobeModalContent(item, hasWon) {
+    const launchBtn = document.createElement('button');
+    launchBtn.type = 'button';
+    launchBtn.className = 'snowglobe-launch-box';
+    launchBtn.innerHTML = `
+            <div class="snowglobe-launch-dome" aria-hidden="true"></div>
+            <div class="game-launch-content">
+                <span class="game-launch-tag">${item.gameSubtitle}</span>
+                <h3 class="game-launch-title">${item.gameTitle}</h3>
+                <div class="game-launch-cta">
+                    <span>${hasWon ? 'Revoir la boule à neige' : 'Ouvrir la boule à neige'}</span>
+                </div>
+            </div>
+        `;
+    launchBtn.addEventListener('click', () => {
+        closeModal();
+        launchGameExperience('holiday_snowglobe', item);
+    });
+    modalBody.appendChild(launchBtn);
+}
+
 function renderMuseumGalleryModalContent(item, hasWon) {
     const launchBox = document.createElement('div');
     launchBox.className = 'museum-launch-box';
@@ -417,6 +438,8 @@ export function openModal(item) {
         renderMidnightSwimModalContent(item, hasWon);
     } else if (item.game === 'lucky_wheel') {
         renderLuckyWheelModalContent(item);
+    } else if (item.game === 'holiday_snowglobe') {
+        renderSnowglobeModalContent(item, hasWon);
     } else if (item.game === 'museum_gallery') {
         renderMuseumGalleryModalContent(item, hasWon);
     } else if (item.game === 'annecy_walk') {
@@ -472,6 +495,8 @@ export function initModalAndEscapeListeners() {
                 closeLoadedExperience('coupon');
             } else if (fsQuizOverlay && fsQuizOverlay.classList.contains('active')) {
                 closeLoadedExperience('quiz_ete');
+            } else if (document.getElementById('fs-snowglobe-overlay')?.classList.contains('active')) {
+                closeLoadedExperience('holiday_snowglobe');
             } else if (fsWheelOverlay && fsWheelOverlay.classList.contains('active')) {
                 closeLoadedExperience('lucky_wheel');
             } else if (fsOverlay.classList.contains('active')) {

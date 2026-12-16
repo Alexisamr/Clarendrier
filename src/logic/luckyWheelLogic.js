@@ -1,16 +1,28 @@
 /**
  * ============================================================================
- * LOGIQUE PURE DE LA ROUE DE LA CHANCE (JOUR 9)
+ * LOGIQUE PURE DE LA ROUE DE LA CHANCE (JOUR 17)
  * - Catalogue des 8 cases (4 blanches, 2 vertes, 2 rouges) et leurs lots exacts
  * - Déroulement dirigé des 3 tours (5 lancers au total grâce aux 2 rejouer)
- *   puis hasard cryptographique réel entre les 2 cases rouges au dernier tour
+ *   puis grand lot rouge garanti : Mystery date
  * - Calcul exact et fluide de la trajectoire d'arrêt sur la case cible
+ * - Volumes audio discrets et textes de révélation allégés
  * ============================================================================
  */
 
 export const POINTER_TOP_ANGLE = -Math.PI / 2;
 export const INITIAL_TURNS = 3;
 export const SPIN_EASE_POWER = 4.2;
+
+export const MYSTERY_DATE_PRIZE_TEXT =
+    "Mystery date (tu choisis la date, je m'occupe du reste) (la journée va être folle hihi 😊)";
+
+export const WHEEL_AUDIO_CONFIG = {
+    PEG_MIN_VOL: 0.005,
+    PEG_SPEED_VOL: 0.011,
+    PEG_PING_RATIO: 0.14,
+    CHIME_PEAK_VOL: 0.011,
+    RED_FANFARE_PEAK_VOL: 0.014
+};
 
 export const WHEEL_SEGMENTS = [
     {
@@ -27,16 +39,16 @@ export const WHEEL_SEGMENTS = [
         colorType: 'white',
         color: '#FAF7F2',
         textColor: '#1A211E',
-        prizeText: 'Tu gagnes tout mon respect',
+        prizeText: 'Tu gagnes tout mon respect (a vie évidement)',
         consumesTurn: true,
         keepInRecap: true
     },
     {
-        id: 'red_treasure',
+        id: 'red_mystery_top',
         colorType: 'red',
         color: '#9E2A2B',
         textColor: '#FAF7F2',
-        prizeText: 'Chasse au trésor maison',
+        prizeText: MYSTERY_DATE_PRIZE_TEXT,
         consumesTurn: true,
         keepInRecap: true
     },
@@ -54,7 +66,7 @@ export const WHEEL_SEGMENTS = [
         colorType: 'green',
         color: '#1E352B',
         textColor: '#FAF7F2',
-        prizeText: 'Attaque de bisous sur demande',
+        prizeText: 'Attaque de bisous sur demande (une vrai de vrai)',
         consumesTurn: true,
         keepInRecap: true
     },
@@ -72,7 +84,7 @@ export const WHEEL_SEGMENTS = [
         colorType: 'red',
         color: '#9E2A2B',
         textColor: '#FAF7F2',
-        prizeText: "Mystery date (tu choisis la date, je m'occupe du reste)",
+        prizeText: MYSTERY_DATE_PRIZE_TEXT,
         consumesTurn: true,
         keepInRecap: true
     },
@@ -88,12 +100,12 @@ export const WHEEL_SEGMENTS = [
 ];
 
 /**
- * Séquence imposée des 4 premiers lancers avant le tirage final véritablement aléatoire (case rouge) :
+ * Séquence dirigée des 5 lancers :
  * 1. Blanche : « Tu gagnes tout mon respect » -> 3 -> 2 tours
  * 2. Verte   : « T'as le droit de rejouer »  -> reste 2 tours
  * 3. Verte   : « Attaque de bisous sur demande » -> 2 -> 1 tour
  * 4. Blanche : « T'as encore le droit de rejouer (je suis vraiment sympa quand même) » -> reste 1 tour
- * 5. Rouge   : Hasard réel entre « Chasse au trésor maison » et « Mystery date (...) » -> 1 -> 0 tour
+ * 5. Rouge   : « Mystery date (...) » garanti -> 1 -> 0 tour
  */
 export const SCRIPTED_SEQUENCE_IDS = [
     'white_respect',
@@ -102,7 +114,7 @@ export const SCRIPTED_SEQUENCE_IDS = [
     'white_replay'
 ];
 
-export const RED_PRIZE_IDS = ['red_treasure', 'red_mystery'];
+export const RED_PRIZE_IDS = ['red_mystery'];
 
 export function normalizeAngle(angle) {
     const twoPi = Math.PI * 2;
@@ -127,23 +139,21 @@ export function createWheelSessionState() {
 /**
  * Résout le prochain lancer de roue à partir de l'état courant.
  * - Retourne `null` si Clara n'a plus de tour disponible.
- * - `randomFloat` (dans [0, 1[) n'est utilisé que pour le tirage final entre les 2 cases rouges.
+ * - Le dernier tour tombe systématiquement sur le grand lot rouge `red_mystery`.
  */
-export function resolveNextSpinOutcome(state, segments = WHEEL_SEGMENTS, randomFloat = 0.5) {
+export function resolveNextSpinOutcome(state, segments = WHEEL_SEGMENTS) {
     if (!state || state.finished || state.turnsRemaining <= 0) {
         return null;
     }
 
     let targetId;
-    let isFinalRandomRed = false;
+    let isFinalRed = false;
 
     if (state.spinCount < SCRIPTED_SEQUENCE_IDS.length) {
         targetId = SCRIPTED_SEQUENCE_IDS[state.spinCount];
     } else {
-        isFinalRandomRed = true;
-        const clampedRand = Math.max(0, Math.min(0.999999, Number.isFinite(randomFloat) ? randomFloat : 0.5));
-        const redIdx = Math.floor(clampedRand * RED_PRIZE_IDS.length);
-        targetId = RED_PRIZE_IDS[redIdx];
+        isFinalRed = true;
+        targetId = RED_PRIZE_IDS[0];
     }
 
     const segmentIndex = segments.findIndex((seg) => seg.id === targetId);
@@ -164,7 +174,7 @@ export function resolveNextSpinOutcome(state, segments = WHEEL_SEGMENTS, randomF
     return {
         segmentIndex,
         segment,
-        isFinalRandomRed,
+        isFinalRed,
         nextState: {
             spinCount: nextSpinCount,
             turnsRemaining: nextTurnsRemaining,
@@ -246,23 +256,16 @@ export function formatRemainingTurnsText(turnsRemaining) {
 
 export function getRevealKickerText(segment) {
     if (!segment) return '';
-    if (segment.colorType === 'red') return 'Case rouge · Grand lot';
-    if (segment.colorType === 'green') {
-        return segment.consumesTurn ? 'Case verte · Lot gagné' : 'Case verte · Tour offert';
-    }
-    return segment.consumesTurn ? 'Case blanche' : 'Case blanche · Tour offert';
+    if (segment.colorType === 'red') return 'Grand lot';
+    if (!segment.consumesTurn) return 'Tour offert';
+    if (segment.colorType === 'green') return 'Lot gagné';
+    return '';
 }
 
 export function getRevealStatusText(segment, turnsRemaining) {
     if (!segment) return '';
     if (turnsRemaining <= 0) {
-        return 'Dernier tour joué · Ce grand lot est pour toi';
-    }
-    if (!segment.consumesTurn) {
-        return `Tu ne perds pas de tour · ${formatRemainingTurnsText(turnsRemaining)}`;
-    }
-    if (segment.id === 'white_respect') {
-        return `Ce tour est perdu · ${formatRemainingTurnsText(turnsRemaining)}`;
+        return '';
     }
     return formatRemainingTurnsText(turnsRemaining);
 }

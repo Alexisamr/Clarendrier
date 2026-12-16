@@ -31,6 +31,7 @@ import {
     computeMuseumIntroFrame
 } from '../logic/museumIntroLogic.js';
 import {
+    drawMuseumIntroCeilingLeds,
     paintFarNaveAndVerriere,
     paintMidIronBalconies,
     paintMuseumPortalHalf,
@@ -58,6 +59,7 @@ export function lancerIntroMuseum({ onCovered, onComplete } = {}) {
         <div class="intro-museum-hall" data-role="hall">
             <div class="intro-museum-skylight-glow"></div>
             <div class="intro-museum-parallax-layer" data-role="parallax-far">
+                <canvas class="intro-museum-layer-canvas" data-role="led-canvas"></canvas>
                 <canvas class="intro-museum-layer-canvas" data-role="far-canvas"></canvas>
             </div>
             <div class="intro-museum-parallax-layer" data-role="parallax-mid">
@@ -94,12 +96,14 @@ export function lancerIntroMuseum({ onCovered, onComplete } = {}) {
     const crackBeamEl = overlay.querySelector('[data-role="crack-beam"]');
     const seamGlowEls = overlay.querySelectorAll('[data-role="seam-glow"]');
 
+    const ledCanvas = overlay.querySelector('[data-role="led-canvas"]');
     const farCanvas = overlay.querySelector('[data-role="far-canvas"]');
     const midCanvas = overlay.querySelector('[data-role="mid-canvas"]');
     const halfLeftCanvas = overlay.querySelector('[data-role="half-left-canvas"]');
     const halfRightCanvas = overlay.querySelector('[data-role="half-right-canvas"]');
     const fgCanvas = overlay.querySelector('[data-role="fg-canvas"]');
 
+    const ledCtx = ledCanvas.getContext('2d');
     const farCtx = farCanvas.getContext('2d');
     const midCtx = midCanvas.getContext('2d');
     const halfLeftCtx = halfLeftCanvas.getContext('2d');
@@ -120,6 +124,10 @@ export function lancerIntroMuseum({ onCovered, onComplete } = {}) {
 
         width = nextW;
         height = nextH;
+
+        ledCanvas.width = Math.max(1, Math.round(nextW * 0.5));
+        ledCanvas.height = Math.max(1, Math.round(nextH * 0.5));
+        ledCtx.setTransform(0.5, 0, 0, 0.5, 0, 0);
 
         const canvases = [
             [farCanvas, farCtx],
@@ -196,6 +204,7 @@ export function lancerIntroMuseum({ onCovered, onComplete } = {}) {
     }
 
     function releaseAllCanvases() {
+        releaseCanvasMemory(ledCanvas);
         releaseCanvasMemory(farCanvas);
         releaseCanvasMemory(midCanvas);
         releaseCanvasMemory(halfLeftCanvas);
@@ -306,11 +315,16 @@ export function lancerIntroMuseum({ onCovered, onComplete } = {}) {
             }
         }
 
+        // --- A2. RENDU DYNAMIQUE DES LEDS MULTICOLORES DIFFUSÉES SOUS LA VERRIÈRE ---
+        if (frame.bgFade > 0.01) {
+            drawMuseumIntroCeilingLeds(ledCtx, width, height, elapsed, frame.ledPalette, frame.lightPulse);
+        }
+
         // --- C. DESSIN AVANT-PLAN : RAYONS, CORTÈGE 3 PLANS, POUSSIÈRE & AVATARS ---
         fgCtx.clearRect(0, 0, width, height);
 
-        // 1. Rayons de lumière tamisée & chaude traversant la grande verrière + accents vivants
-        drawSunbeams(fgCtx, width, height, elapsed, frame.lightPulse, frame.bgFade);
+        // 1. Rayons de lumière tamisée & chaude teintés par la verrière LED + accents vivants
+        drawSunbeams(fgCtx, width, height, elapsed, frame.lightPulse, frame.bgFade, frame.ledPalette);
         drawLivingGalleryAccents(fgCtx, width, height, frame, elapsed);
 
         // 2. Cortège d'animaux naturalisés sur 3 plans de profondeur + oiseaux en hauteur

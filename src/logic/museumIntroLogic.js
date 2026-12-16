@@ -10,6 +10,13 @@
  */
 
 import { clamp } from '../utils/helpers.js';
+import { MUSEUM_LED_CONFIG } from '../data/museumGameConfig.js';
+
+export const MUSEUM_INTRO_LED_CONFIG = {
+    START_INDEX: 0.15,   // Démarre dans le violet / bleu royal emblématique de la verrière
+    CYCLE_SPEED: 0.62,   // Défilement fluide à travers la palette arc-en-ciel durant les ~5,5 s visibles
+    BAY_SPREAD: 1.15     // Décalage chromatique harmonieux entre travées gauche / centre / droite
+};
 
 export const MUSEUM_INTRO_CONFIG = {
     TOTAL_DURATION: 7.35,          // Durée totale identique à la montagne
@@ -79,6 +86,46 @@ export function easeInOutCubic(t) {
 export function smoothstep(edge0, edge1, x) {
     const t = clamp((x - edge0) / Math.max(0.0001, edge1 - edge0), 0, 1);
     return t * t * (3 - 2 * t);
+}
+
+/**
+ * Échantillonne une couleur RGB lisse le long de la palette arc-en-ciel
+ * `MUSEUM_LED_CONFIG.COLORS` (identique au jeu du Muséum case 22).
+ */
+export function sampleLedSpectrumAt(palettePosition, colors = MUSEUM_LED_CONFIG.COLORS) {
+    const count = colors.length;
+    if (count === 0) return { r: 255, g: 210, b: 140 };
+    const wrapped = ((palettePosition % count) + count) % count;
+    const idxA = Math.floor(wrapped);
+    const idxB = (idxA + 1) % count;
+    const frac = wrapped - idxA;
+    const mix = frac * frac * (3 - 2 * frac);
+
+    const a = colors[idxA].rgb;
+    const b = colors[idxB].rgb;
+    return {
+        r: Math.round(a[0] + (b[0] - a[0]) * mix),
+        g: Math.round(a[1] + (b[1] - a[1]) * mix),
+        b: Math.round(a[2] + (b[2] - a[2]) * mix)
+    };
+}
+
+/**
+ * Calcule les teintes LED multicolores de la verrière à l'instant `elapsed`
+ * pour l'animation d'ouverture (3 zones harmonieuses : gauche, centre, droite).
+ */
+export function sampleIntroMuseumLedPalette(elapsed, cfg = MUSEUM_INTRO_LED_CONFIG) {
+    const safeElapsed = Math.max(0, Number.isFinite(elapsed) ? elapsed : 0);
+    const basePos = cfg.START_INDEX + safeElapsed * cfg.CYCLE_SPEED;
+    const left = sampleLedSpectrumAt(basePos - cfg.BAY_SPREAD);
+    const center = sampleLedSpectrumAt(basePos);
+    const right = sampleLedSpectrumAt(basePos + cfg.BAY_SPREAD);
+    return {
+        left,
+        center,
+        right,
+        primary: center
+    };
 }
 
 /**
@@ -187,9 +234,10 @@ export function computeMuseumIntroFrame(elapsed, width, height) {
         ? Math.sin(walkPhase) * 2.4
         : Math.sin(elapsed * 2.1) * 1.4;
 
-    // 5. Légère respiration vivante de la lumière de la verrière
+    // 5. Légère respiration vivante de la lumière de la verrière + teintes LED multicolores
     const lightPulse = 0.88 + 0.12 * Math.sin(elapsed * 1.15) * Math.cos(elapsed * 0.53);
     const dustGlobalFade = 1 - smoothstep(cfg.SPLIT_END - 0.6, cfg.TOTAL_DURATION, elapsed);
+    const ledPalette = sampleIntroMuseumLedPalette(elapsed);
 
     return {
         isCovered,
@@ -227,6 +275,7 @@ export function computeMuseumIntroFrame(elapsed, width, height) {
             hairSway
         },
         lightPulse,
-        dustGlobalFade
+        dustGlobalFade,
+        ledPalette
     };
 }

@@ -192,14 +192,52 @@ test('Question 3 (dish): accepts tiramisu variants and rejects wrong dishes', ()
     assert.equal(isGateAnswerValid(qDish, 'raclette', GATE_MASTER_PASSWORDS), false);
 });
 
-test('Question 4 (trip): accepts Annecy and Pyrénées variants', () => {
+test('Question 4 (trip): accepts Annecy and Pyrénées variants (case, accents, singular/plural, common typos)', () => {
     const qTrip = GATE_QUESTIONS[3];
 
-    assert.equal(isGateAnswerValid(qTrip, 'Annecy', GATE_MASTER_PASSWORDS), true);
-    assert.equal(isGateAnswerValid(qTrip, 'annecy', GATE_MASTER_PASSWORDS), true);
-    assert.equal(isGateAnswerValid(qTrip, 'Pyrénées', GATE_MASTER_PASSWORDS), true);
-    assert.equal(isGateAnswerValid(qTrip, 'pyrénées', GATE_MASTER_PASSWORDS), true);
-    assert.equal(isGateAnswerValid(qTrip, 'les pyrenees', GATE_MASTER_PASSWORDS), true);
+    const validVariants = [
+        'Annecy',
+        'annecy',
+        'ANNECY',
+        'anecy',
+        'anneci',
+        'aneci',
+        'annécy',
+        'annesy',
+        "le lac d'annecy",
+        'Pyrénées',
+        'pyrénées',
+        'PYRENEES',
+        'pyrenees',
+        'pyrenee',
+        'pyrénée',
+        'pyrenée',
+        'pyrennees',
+        'pirenees',
+        'pirenee',
+        'pirénées',
+        'pyrenes',
+        'pyrene',
+        'les pyrenees',
+        'randonnée dans les pyrenees',
+        'GR10',
+        'Islande',
+        'islande',
+        'ISLANDE',
+        "l'islande",
+        "L'Islande",
+        'l islande',
+        'en islande',
+        'island',
+        'iceland',
+        'islende',
+        'iseland',
+        'yslande',
+        'voyage en islande'
+    ];
+    for (const ans of validVariants) {
+        assert.equal(isGateAnswerValid(qTrip, ans, GATE_MASTER_PASSWORDS), true, `Expected valid trip answer: ${ans}`);
+    }
     assert.equal(isGateAnswerValid(qTrip, 'Marseille', GATE_MASTER_PASSWORDS), false);
 });
 

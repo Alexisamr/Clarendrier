@@ -38,36 +38,332 @@ export function getMuseumLayout(width, height) {
 }
 
 /* -------------------------------------------------------------------------
-   1. COUCHE LOINTAINE (PARALLAXE FAR) : GRANDE VERRIÈRE & NEF SUPÉRIEURE
+   1A. COUCHE LED MULTICOLORE DIFFUSÉE SOUS LA VERRIÈRE (SCÉNOGRAPHIE MUSÉUM)
+       Rendu dynamique derrière la couche d'architecture fer forgé (`far-canvas`)
+       pour garder les ferronneries nettes et sombres comme dans le jeu case 22.
+   ------------------------------------------------------------------------- */
+export function drawMuseumIntroCeilingLeds(ctx, width, height, elapsed, ledPalette, lightPulse = 1) {
+    ctx.clearRect(0, 0, width, height);
+    if (!ledPalette) return;
+
+    const { centerX, horizonY, verriereBottomY } = getMuseumLayout(width, height);
+    const { left, center, right } = ledPalette;
+    const breathe = (0.92 + 0.08 * Math.sin(elapsed * 1.1)) * clamp(lightPulse, 0.78, 1.15);
+
+    ctx.save();
+
+    // 1. Fond lumineux de la grande verrière cintrée (base ivoire chaude + LED multicolores diffusées)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(width, 0);
+    ctx.lineTo(width, verriereBottomY * 0.96);
+    ctx.quadraticCurveTo(centerX, verriereBottomY * 1.24, 0, verriereBottomY * 0.96);
+    ctx.closePath();
+    ctx.clip();
+
+    // Base chaude lumineuse de verre dépoli
+    const baseGlass = ctx.createRadialGradient(
+        centerX,
+        verriereBottomY * 0.14,
+        width * 0.03,
+        centerX,
+        verriereBottomY * 0.44,
+        Math.max(width * 0.7, verriereBottomY * 1.55)
+    );
+    baseGlass.addColorStop(0, '#FFF8E6');
+    baseGlass.addColorStop(0.36, '#F4DCAA');
+    baseGlass.addColorStop(0.75, '#AE8352');
+    baseGlass.addColorStop(1, '#443122');
+    ctx.fillStyle = baseGlass;
+    ctx.fillRect(0, 0, width, verriereBottomY * 1.26);
+
+    // Grande vague chromatique LED arc-en-ciel diffusée à travers le verre dépoli (sans boîtier LED visible)
+    const ledSweep = ctx.createLinearGradient(0, 0, width, 0);
+    ledSweep.addColorStop(0, `rgba(${left.r}, ${left.g}, ${left.b}, ${(0.76 * breathe).toFixed(3)})`);
+    ledSweep.addColorStop(0.5, `rgba(${center.r}, ${center.g}, ${center.b}, ${(0.72 * breathe).toFixed(3)})`);
+    ledSweep.addColorStop(1, `rgba(${right.r}, ${right.g}, ${right.b}, ${(0.76 * breathe).toFixed(3)})`);
+    ctx.fillStyle = ledSweep;
+    ctx.fillRect(0, 0, width, verriereBottomY * 1.26);
+
+    // Rétro-éclairage doux des travées vitrées (3 zones groupées : 0 allocation de gradient par travée)
+    const paneCount = 14;
+    const bayZones = [
+        { start: 0, end: 5, color: left, phaseOffset: 0 },
+        { start: 5, end: 9, color: center, phaseOffset: 1.4 },
+        { start: 9, end: 14, color: right, phaseOffset: 2.8 }
+    ];
+    for (let z = 0; z < bayZones.length; z++) {
+        const zone = bayZones[z];
+        const c = zone.color;
+        const coreR = Math.round(c.r + (255 - c.r) * 0.50);
+        const coreG = Math.round(c.g + (255 - c.g) * 0.50);
+        const coreB = Math.round(c.b + (255 - c.b) * 0.50);
+        const bayPulse = (0.24 + 0.08 * Math.sin(elapsed * 1.4 + zone.phaseOffset)) * breathe;
+        const paneGrad = ctx.createLinearGradient(0, 0, 0, verriereBottomY * 0.92);
+        paneGrad.addColorStop(0, `rgba(${coreR}, ${coreG}, ${coreB}, ${(bayPulse * 1.25).toFixed(3)})`);
+        paneGrad.addColorStop(0.6, `rgba(${c.r}, ${c.g}, ${c.b}, ${(bayPulse * 0.65).toFixed(3)})`);
+        paneGrad.addColorStop(1, `rgba(${c.r}, ${c.g}, ${c.b}, 0)`);
+
+        ctx.fillStyle = paneGrad;
+        ctx.beginPath();
+        for (let i = zone.start; i < zone.end; i++) {
+            const t0 = i / paneCount;
+            const t1 = (i + 1) / paneCount;
+            const tMid = (t0 + t1) * 0.5;
+            const topX0 = width * (-0.08 + t0 * 1.16) + 3.5;
+            const topX1 = width * (-0.08 + t1 * 1.16) - 3.5;
+            const botX0 = centerX + (topX0 - centerX) * 0.68;
+            const botX1 = centerX + (topX1 - centerX) * 0.68;
+            const bayBottomY = verriereBottomY * (0.72 + Math.sin(tMid * Math.PI) * 0.24);
+            ctx.moveTo(topX0, 0);
+            ctx.lineTo(topX1, 0);
+            ctx.lineTo(botX1, bayBottomY);
+            ctx.lineTo(botX0, bayBottomY);
+            ctx.closePath();
+        }
+        ctx.fill();
+    }
+
+    // Halo zénithal lumineux au sommet de la verrière (mélange or chaleureux & teinte centrale)
+    const zenithR = Math.round(center.r * 0.45 + 255 * 0.55);
+    const zenithG = Math.round(center.g * 0.45 + 244 * 0.55);
+    const zenithB = Math.round(center.b * 0.45 + 218 * 0.55);
+    const zenithGlow = ctx.createRadialGradient(
+        centerX,
+        verriereBottomY * 0.10,
+        4,
+        centerX,
+        verriereBottomY * 0.34,
+        Math.max(width * 0.48, verriereBottomY * 1.25)
+    );
+    zenithGlow.addColorStop(0, `rgba(${zenithR}, ${zenithG}, ${zenithB}, ${(0.56 * breathe).toFixed(3)})`);
+    zenithGlow.addColorStop(0.55, `rgba(${center.r}, ${center.g}, ${center.b}, ${(0.22 * breathe).toFixed(3)})`);
+    zenithGlow.addColorStop(1, 'rgba(255, 240, 200, 0)');
+    ctx.fillStyle = zenithGlow;
+    ctx.fillRect(0, 0, width, verriereBottomY * 1.26);
+
+    ctx.restore();
+
+    // 2. Rétro-éclairage coloré qui traverse les baies hautes du mur du fond (clair-étage)
+    const clerestoryTop = verriereBottomY * 0.88;
+    const clerestoryH = Math.max(40, horizonY * 0.56 - clerestoryTop);
+    const clerestoryWash = ctx.createLinearGradient(0, clerestoryTop, width, clerestoryTop);
+    clerestoryWash.addColorStop(0, `rgba(${left.r}, ${left.g}, ${left.b}, ${(0.52 * breathe).toFixed(3)})`);
+    clerestoryWash.addColorStop(0.5, `rgba(${center.r}, ${center.g}, ${center.b}, ${(0.56 * breathe).toFixed(3)})`);
+    clerestoryWash.addColorStop(1, `rgba(${right.r}, ${right.g}, ${right.b}, ${(0.52 * breathe).toFixed(3)})`);
+    ctx.fillStyle = clerestoryWash;
+    ctx.fillRect(0, clerestoryTop, width, clerestoryH);
+
+    // 3. Lavis lumineux très doux qui descend sous la verrière sur le haut de la nef
+    const naveWash = ctx.createLinearGradient(0, verriereBottomY * 0.88, 0, horizonY);
+    naveWash.addColorStop(0, `rgba(${center.r}, ${center.g}, ${center.b}, ${(0.26 * breathe).toFixed(3)})`);
+    naveWash.addColorStop(0.45, `rgba(${center.r}, ${center.g}, ${center.b}, ${(0.10 * breathe).toFixed(3)})`);
+    naveWash.addColorStop(1, `rgba(${center.r}, ${center.g}, ${center.b}, 0)`);
+    ctx.fillStyle = naveWash;
+    ctx.fillRect(0, verriereBottomY * 0.88, width, horizonY - verriereBottomY * 0.88);
+
+    ctx.restore();
+}
+
+/* -------------------------------------------------------------------------
+   1B. COUCHE LOINTAINE (PARALLAXE FAR) : GRANDE VERRIÈRE & NEF SUPÉRIEURE
    ------------------------------------------------------------------------- */
 export function paintFarNaveAndVerriere(ctx, width, height) {
     ctx.clearRect(0, 0, width, height);
-    const { centerX, horizonY, verriereBottomY } = getMuseumLayout(width, height);
+    const { centerX, horizonY, verriereBottomY, doorHalfW, doorTopY, archCenterY, isNarrow } = getMuseumLayout(width, height);
 
-    // 1. Fond profond chaleureux de la nef
-    const wallGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 40);
-    wallGrad.addColorStop(0, '#3C2D1F');
-    wallGrad.addColorStop(0.28, '#2C2017');
-    wallGrad.addColorStop(0.68, '#1E1610');
-    wallGrad.addColorStop(1, '#16100C');
+    // 1. Fond profond chaleureux de la nef SOUS la verrière (laisse le verre ouvert sur les LEDs derrière)
+    const wallGrad = ctx.createLinearGradient(0, verriereBottomY * 0.86, 0, horizonY + 40);
+    wallGrad.addColorStop(0, '#36271C');
+    wallGrad.addColorStop(0.28, '#291E15');
+    wallGrad.addColorStop(0.68, '#1D150F');
+    wallGrad.addColorStop(1, '#150F0B');
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, verriereBottomY * 0.92);
+    ctx.quadraticCurveTo(centerX, verriereBottomY * 1.18, width, verriereBottomY * 0.92);
+    ctx.lineTo(width, horizonY + 40);
+    ctx.lineTo(0, horizonY + 40);
+    ctx.closePath();
     ctx.fillStyle = wallGrad;
-    ctx.fillRect(0, 0, width, horizonY + 40);
+    ctx.fill();
+    ctx.restore();
 
-    // 2. Grande Verrière cintrée lumineuse en haut de la nef
+    // 1b. Baies hautes cintrées (clair-étage) au-dessus des arcades : laissent filtrer la lueur LED du toit
+    const clerestoryTopY = verriereBottomY * 1.06;
+    const clerestoryBotY = Math.min(horizonY * 0.50, Math.max(verriereBottomY * 1.56, doorTopY + 22));
+    const bayPositions = isNarrow
+        ? [0.16, 0.34, 0.50, 0.66, 0.84]
+        : [0.12, 0.25, 0.38, 0.50, 0.62, 0.75, 0.88];
+    const bayWidth = isNarrow ? width * 0.13 : width * 0.088;
+
+    // Découpe douce semi-translucide dans le mur supérieur pour laisser passer le rétro-éclairage LED
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
+    for (let i = 0; i < bayPositions.length; i++) {
+        const bx = width * bayPositions[i];
+        const archR = bayWidth * 0.5;
+        const archCenterY = clerestoryTopY + archR + Math.sin(bayPositions[i] * Math.PI) * (verriereBottomY * 0.14);
+        const bayBottom = Math.max(archCenterY + 12, clerestoryBotY);
+
+        ctx.beginPath();
+        ctx.moveTo(bx - archR, bayBottom);
+        ctx.lineTo(bx - archR, archCenterY);
+        ctx.arc(bx, archCenterY, archR, Math.PI, 0);
+        ctx.lineTo(bx + archR, bayBottom);
+        ctx.closePath();
+        ctx.fill();
+    }
+    ctx.restore();
+
+    // Ferronnerie fine, meneaux et moulures dorées autour des baies du clair-étage
+    for (let i = 0; i < bayPositions.length; i++) {
+        const bx = width * bayPositions[i];
+        const archR = bayWidth * 0.5;
+        const archCenterY = clerestoryTopY + archR + Math.sin(bayPositions[i] * Math.PI) * (verriereBottomY * 0.14);
+        const bayBottom = Math.max(archCenterY + 12, clerestoryBotY);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(bx - archR, bayBottom);
+        ctx.lineTo(bx - archR, archCenterY);
+        ctx.arc(bx, archCenterY, archR, Math.PI, 0);
+        ctx.lineTo(bx + archR, bayBottom);
+        ctx.closePath();
+
+        // Légère patine chaude de verre ancien
+        ctx.fillStyle = 'rgba(255, 232, 186, 0.10)';
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(218, 178, 118, 0.34)';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+
+        // Meneaux internes en éventail + traverse horizontale
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(34, 25, 19, 0.72)';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(bx, archCenterY - archR);
+        ctx.lineTo(bx, bayBottom);
+        ctx.moveTo(bx - archR, archCenterY);
+        ctx.lineTo(bx + archR, archCenterY);
+        ctx.moveTo(bx, archCenterY);
+        ctx.lineTo(bx - archR * 0.75, archCenterY - archR * 0.75);
+        ctx.moveTo(bx, archCenterY);
+        ctx.lineTo(bx + archR * 0.75, archCenterY - archR * 0.75);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    // 1c. Coursive haute décorative (3e galerie du fond de la nef reliant les deux ailes)
+    const upperGalleryY = clerestoryBotY;
+    const upperRailH = Math.max(12, height * 0.022);
+    ctx.fillStyle = '#231A14';
+    ctx.fillRect(0, upperGalleryY, width, 6);
+    ctx.fillStyle = 'rgba(216, 176, 116, 0.34)';
+    ctx.fillRect(0, upperGalleryY, width, 1.3);
+
+    ctx.strokeStyle = 'rgba(116, 90, 62, 0.72)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, upperGalleryY - upperRailH);
+    ctx.lineTo(width, upperGalleryY - upperRailH);
+    ctx.stroke();
+
+    const farBarStep = isNarrow ? 12 : 16;
+    ctx.strokeStyle = 'rgba(42, 32, 24, 0.78)';
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    for (let x = 0; x <= width; x += farBarStep) {
+        ctx.moveTo(x, upperGalleryY);
+        ctx.lineTo(x, upperGalleryY - upperRailH);
+    }
+    ctx.stroke();
+
+    // 1d. Horloge / médaillon doré emblématique du Muséum centré sous la grande arche
+    //     (calculé avec marge nette au-dessus de la clé de voûte du portail)
+    const portalOuterR = doorHalfW + Math.max(14, doorHalfW * 0.14);
+    const keystoneTopY = archCenterY - portalOuterR - 5;
+    const corniceCenterY = verriereBottomY * 1.07;
+    const clearMedallionSpan = keystoneTopY - corniceCenterY - 12;
+    if (clearMedallionSpan >= 30) {
+        const medR = clamp(clearMedallionSpan * 0.34, 13, 24);
+        const medY = corniceCenterY + clearMedallionSpan * 0.50;
+
+        // Volutes latérales en fer forgé autour du médaillon
+        ctx.strokeStyle = 'rgba(218, 178, 116, 0.42)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(centerX - medR * 2.5, medY + 4);
+        ctx.quadraticCurveTo(centerX - medR * 1.5, medY - medR * 0.85, centerX - medR, medY);
+        ctx.moveTo(centerX + medR * 2.5, medY + 4);
+        ctx.quadraticCurveTo(centerX + medR * 1.5, medY - medR * 0.85, centerX + medR, medY);
+        ctx.stroke();
+
+        // Halo doré discret derrière le médaillon
+        const medHalo = ctx.createRadialGradient(centerX, medY, medR * 0.3, centerX, medY, medR * 1.85);
+        medHalo.addColorStop(0, 'rgba(255, 232, 170, 0.34)');
+        medHalo.addColorStop(1, 'rgba(255, 232, 170, 0)');
+        ctx.fillStyle = medHalo;
+        ctx.beginPath();
+        ctx.arc(centerX, medY, medR * 1.85, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cadran bronze et ivoire XIXe
+        ctx.fillStyle = '#2B2017';
+        ctx.beginPath();
+        ctx.arc(centerX, medY, medR + 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#F6E8C8';
+        ctx.beginPath();
+        ctx.arc(centerX, medY, medR - 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#C99B58';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(centerX, medY, medR + 0.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Graduations horaires & aiguilles délicates (10h10 classique)
+        ctx.strokeStyle = '#3C2B1E';
+        ctx.lineWidth = 1.1;
+        for (let h = 0; h < 12; h++) {
+            const ang = (h / 12) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(centerX + Math.cos(ang) * (medR - 5.5), medY + Math.sin(ang) * (medR - 5.5));
+            ctx.lineTo(centerX + Math.cos(ang) * (medR - 2.6), medY + Math.sin(ang) * (medR - 2.6));
+            ctx.stroke();
+        }
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(centerX, medY);
+        ctx.lineTo(centerX - medR * 0.36, medY - medR * 0.24);
+        ctx.moveTo(centerX, medY);
+        ctx.lineTo(centerX + medR * 0.44, medY - medR * 0.38);
+        ctx.stroke();
+    }
+
+    // 2. Grande Verrière cintrée : léger voile de verre doré + structure fer forgé XIXe au premier plan
     const skyVaultH = verriereBottomY * 1.08;
-    const glassGrad = ctx.createRadialGradient(
+    const glassVeil = ctx.createRadialGradient(
         centerX,
         skyVaultH * 0.12,
         width * 0.04,
         centerX,
-        skyVaultH * 0.42,
+        skyVaultH * 0.44,
         Math.max(width * 0.68, skyVaultH * 1.45)
     );
-    glassGrad.addColorStop(0, 'rgba(255, 249, 232, 0.94)');
-    glassGrad.addColorStop(0.28, 'rgba(247, 222, 168, 0.78)');
-    glassGrad.addColorStop(0.58, 'rgba(196, 152, 98, 0.42)');
-    glassGrad.addColorStop(0.86, 'rgba(84, 62, 44, 0.22)');
-    glassGrad.addColorStop(1, 'rgba(34, 24, 18, 0)');
+    glassVeil.addColorStop(0, 'rgba(255, 250, 236, 0.28)');
+    glassVeil.addColorStop(0.35, 'rgba(248, 224, 174, 0.16)');
+    glassVeil.addColorStop(0.75, 'rgba(92, 66, 44, 0.14)');
+    glassVeil.addColorStop(1, 'rgba(34, 24, 18, 0.26)');
 
     ctx.save();
     ctx.beginPath();
@@ -76,76 +372,113 @@ export function paintFarNaveAndVerriere(ctx, width, height) {
     ctx.lineTo(width, verriereBottomY * 0.92);
     ctx.quadraticCurveTo(centerX, verriereBottomY * 1.18, 0, verriereBottomY * 0.92);
     ctx.closePath();
-    ctx.fillStyle = glassGrad;
+    ctx.fillStyle = glassVeil;
     ctx.fill();
 
-    // Panneaux de verre chauds (légères bandes verticales perspective)
+    // Panneaux de verre & meneaux en perspective fuyant vers le centre de la nef
     ctx.clip();
     const paneCount = 14;
     for (let i = 0; i <= paneCount; i++) {
         const t = i / paneCount;
         const topX = width * (-0.08 + t * 1.16);
         const botX = centerX + (topX - centerX) * 0.66;
-        ctx.strokeStyle = 'rgba(66, 52, 40, 0.36)';
-        ctx.lineWidth = i % 2 === 0 ? 2.1 : 1.0;
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(38, 28, 21, 0.68)' : 'rgba(54, 41, 31, 0.42)';
+        ctx.lineWidth = i % 2 === 0 ? 2.4 : 1.15;
         ctx.beginPath();
         ctx.moveTo(topX, -6);
-        ctx.lineTo(botX, verriereBottomY * 1.12);
+        ctx.lineTo(botX, verriereBottomY * 1.18);
         ctx.stroke();
+
+        // Reflet fin doré le long des montants principaux
+        if (i % 2 === 0) {
+            ctx.strokeStyle = 'rgba(244, 214, 158, 0.24)';
+            ctx.lineWidth = 0.85;
+            ctx.beginPath();
+            ctx.moveTo(topX + 1.8, -6);
+            ctx.lineTo(botX + 1.4, verriereBottomY * 1.18);
+            ctx.stroke();
+        }
     }
 
     // Traverses horizontales courbes de la verrière
     for (let r = 1; r <= 5; r++) {
-        const ry = (r / 5.4) * verriereBottomY;
-        const archDip = Math.sin((r / 5.4) * Math.PI * 0.5) * 24;
-        ctx.strokeStyle = r === 5 ? 'rgba(42, 32, 24, 0.72)' : 'rgba(62, 48, 36, 0.42)';
-        ctx.lineWidth = r === 5 ? 3.2 : 1.3;
+        const ry = (r / 5.3) * verriereBottomY;
+        const archDip = Math.sin((r / 5.3) * Math.PI * 0.5) * 26;
+        ctx.strokeStyle = r === 5 ? 'rgba(32, 24, 18, 0.85)' : 'rgba(46, 35, 26, 0.48)';
+        ctx.lineWidth = r === 5 ? 3.8 : 1.35;
         ctx.beginPath();
         ctx.moveTo(0, ry - archDip * 0.35);
         ctx.quadraticCurveTo(centerX, ry + archDip * 0.85, width, ry - archDip * 0.35);
         ctx.stroke();
+
+        if (r < 5) {
+            ctx.strokeStyle = 'rgba(246, 218, 164, 0.22)';
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(0, ry - archDip * 0.35 + 1.4);
+            ctx.quadraticCurveTo(centerX, ry + archDip * 0.85 + 1.4, width, ry - archDip * 0.35 + 1.4);
+            ctx.stroke();
+        }
     }
     ctx.restore();
 
-    // 3. Grandes arches métalliques cintrées en fer forgé XIXe soutenant la verrière
-    const ribArcs = [0.42, 0.68, 0.94];
+    // 3. Grandes arches métalliques cintrées en fer forgé XIXe soutenant la verrière (5 plans en profondeur)
+    const ribArcs = [0.22, 0.42, 0.62, 0.80, 0.96];
     for (let i = 0; i < ribArcs.length; i++) {
         const f = ribArcs[i];
-        const yEdge = verriereBottomY * (0.45 + f * 0.52);
-        const yCrown = verriereBottomY * (0.04 + f * 0.36);
+        const yEdge = verriereBottomY * (0.36 + f * 0.60);
+        const yCrown = verriereBottomY * (0.02 + f * 0.38);
+        const isMainArch = i >= 3;
 
-        ctx.strokeStyle = i === 2 ? '#2B221B' : 'rgba(46, 36, 28, 0.78)';
-        ctx.lineWidth = i === 2 ? 5.2 : 3.2;
+        ctx.strokeStyle = i === 4 ? '#231B15' : (isMainArch ? '#2D231B' : 'rgba(44, 34, 26, 0.72)');
+        ctx.lineWidth = i === 4 ? 5.6 : (isMainArch ? 3.8 : 2.5);
         ctx.beginPath();
         ctx.moveTo(-12, yEdge);
         ctx.quadraticCurveTo(centerX, yCrown, width + 12, yEdge);
         ctx.stroke();
 
-        // Doublure supérieure de poutre treillis + petits anneaux décoratifs XIXe
-        ctx.strokeStyle = 'rgba(218, 178, 118, 0.24)';
-        ctx.lineWidth = 1.1;
+        // Doublure supérieure de poutre treillis + anneaux décoratifs XIXe
+        const trussOffset = i === 4 ? 9 : 6.5;
+        ctx.strokeStyle = isMainArch ? 'rgba(226, 186, 124, 0.34)' : 'rgba(218, 178, 118, 0.20)';
+        ctx.lineWidth = 1.05;
         ctx.beginPath();
-        ctx.moveTo(-12, yEdge - 7);
-        ctx.quadraticCurveTo(centerX, yCrown - 7, width + 12, yEdge - 7);
+        ctx.moveTo(-12, yEdge - trussOffset);
+        ctx.quadraticCurveTo(centerX, yCrown - trussOffset, width + 12, yEdge - trussOffset);
         ctx.stroke();
 
-        const ringCount = 12;
+        const ringCount = isMainArch ? 16 : 11;
         for (let k = 1; k < ringCount; k++) {
             const u = k / ringCount;
             const inv = 1 - u;
             const rx = inv * inv * -12 + 2 * inv * u * centerX + u * u * (width + 12);
-            const ry = inv * inv * (yEdge - 3.5) + 2 * inv * u * (yCrown - 3.5) + u * u * (yEdge - 3.5);
-            ctx.strokeStyle = 'rgba(42, 32, 24, 0.65)';
-            ctx.lineWidth = 1.2;
+            const ry = inv * inv * (yEdge - trussOffset * 0.5)
+                + 2 * inv * u * (yCrown - trussOffset * 0.5)
+                + u * u * (yEdge - trussOffset * 0.5);
+            ctx.strokeStyle = isMainArch ? 'rgba(36, 27, 20, 0.78)' : 'rgba(42, 32, 24, 0.56)';
+            ctx.lineWidth = isMainArch ? 1.3 : 1.05;
             ctx.beginPath();
-            ctx.arc(rx, ry, 3.2, 0, Math.PI * 2);
+            ctx.arc(rx, ry, isMainArch ? 3.5 : 2.6, 0, Math.PI * 2);
             ctx.stroke();
         }
     }
 
+    // Corniche métallique cintrée en bas de la verrière (souligne nettement la voûte lumineuse)
+    ctx.strokeStyle = '#231A14';
+    ctx.lineWidth = 5.5;
+    ctx.beginPath();
+    ctx.moveTo(-4, verriereBottomY * 0.92);
+    ctx.quadraticCurveTo(centerX, verriereBottomY * 1.18, width + 4, verriereBottomY * 0.92);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(224, 184, 122, 0.42)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-4, verriereBottomY * 0.92 - 2.2);
+    ctx.quadraticCurveTo(centerX, verriereBottomY * 1.18 - 2.2, width + 4, verriereBottomY * 0.92 - 2.2);
+    ctx.stroke();
+
     // 4. Arcades lointaines du fond de la nef (de chaque côté du futur portail central)
-    const farArchY = horizonY * 0.44;
-    const farArchH = horizonY * 0.56;
+    const farArchY = horizonY * 0.48;
     const archPositions = [0.12, 0.24, 0.36, 0.64, 0.76, 0.88];
     for (let i = 0; i < archPositions.length; i++) {
         const ax = width * archPositions[i];
@@ -177,7 +510,7 @@ export function paintFarNaveAndVerriere(ctx, width, height) {
     mistGrad.addColorStop(0.55, 'rgba(164, 118, 68, 0.10)');
     mistGrad.addColorStop(1, 'rgba(24, 17, 12, 0)');
     ctx.fillStyle = mistGrad;
-    ctx.fillRect(0, verriereBottomY * 0.6, width, horizonY);
+    ctx.fillRect(0, verriereBottomY * 0.9, width, horizonY);
 }
 
 /* -------------------------------------------------------------------------
@@ -648,17 +981,17 @@ export function paintMuseumPortalHalf(ctx, width, height, side) {
 }
 
 /* -------------------------------------------------------------------------
-   4. RAYONS DE LUMIÈRE CHAUDE & TAMISÉE DE LA VERRIÈRE
+   4. RAYONS DE LUMIÈRE CHAUDE & REFLETS LED TAMISÉS DE LA VERRIÈRE
    ------------------------------------------------------------------------- */
-export function drawSunbeams(ctx, width, height, elapsed, lightPulse, bgFade) {
+export function drawSunbeams(ctx, width, height, elapsed, lightPulse, bgFade, ledPalette = null) {
     if (bgFade <= 0.01) return;
 
     const beams = [
-        { topNx: 0.22, botNx: 0.14, topW: 0.06, botW: 0.15, phase: 0.2, alpha: 0.14 },
-        { topNx: 0.36, botNx: 0.29, topW: 0.07, botW: 0.17, phase: 1.4, alpha: 0.18 },
-        { topNx: 0.49, botNx: 0.48, topW: 0.09, botW: 0.22, phase: 2.3, alpha: 0.22 },
-        { topNx: 0.62, botNx: 0.68, topW: 0.07, botW: 0.17, phase: 3.1, alpha: 0.17 },
-        { topNx: 0.77, botNx: 0.85, topW: 0.06, botW: 0.15, phase: 4.4, alpha: 0.13 }
+        { topNx: 0.22, botNx: 0.14, topW: 0.06, botW: 0.15, phase: 0.2, alpha: 0.14, zone: 'left' },
+        { topNx: 0.36, botNx: 0.29, topW: 0.07, botW: 0.17, phase: 1.4, alpha: 0.18, zone: 'left' },
+        { topNx: 0.49, botNx: 0.48, topW: 0.09, botW: 0.22, phase: 2.3, alpha: 0.22, zone: 'center' },
+        { topNx: 0.62, botNx: 0.68, topW: 0.07, botW: 0.17, phase: 3.1, alpha: 0.17, zone: 'right' },
+        { topNx: 0.77, botNx: 0.85, topW: 0.06, botW: 0.15, phase: 4.4, alpha: 0.13, zone: 'right' }
     ];
 
     ctx.save();
@@ -676,10 +1009,19 @@ export function drawSunbeams(ctx, width, height, elapsed, lightPulse, bgFade) {
         const bw = b.botW * width;
         const botY = height * 0.88;
 
+        // Mélange harmonieux : or chaleureux dominant + reflet subtil de la couleur LED de la travée
+        const led = ledPalette ? ledPalette[b.zone] : null;
+        const topR = led ? Math.round(255 * 0.62 + led.r * 0.38) : 255;
+        const topG = led ? Math.round(245 * 0.62 + led.g * 0.38) : 245;
+        const topB = led ? Math.round(214 * 0.62 + led.b * 0.38) : 214;
+        const midR = led ? Math.round(246 * 0.68 + led.r * 0.32) : 246;
+        const midG = led ? Math.round(206 * 0.68 + led.g * 0.32) : 206;
+        const midB = led ? Math.round(136 * 0.68 + led.b * 0.32) : 136;
+
         const grad = ctx.createLinearGradient(tx, 0, bx, botY);
-        grad.addColorStop(0, `rgba(255, 245, 214, ${(beamAlpha * 1.15).toFixed(3)})`);
-        grad.addColorStop(0.45, `rgba(246, 206, 136, ${(beamAlpha * 0.72).toFixed(3)})`);
-        grad.addColorStop(0.85, `rgba(222, 170, 98, ${(beamAlpha * 0.25).toFixed(3)})`);
+        grad.addColorStop(0, `rgba(${topR}, ${topG}, ${topB}, ${(beamAlpha * 1.22).toFixed(3)})`);
+        grad.addColorStop(0.45, `rgba(${midR}, ${midG}, ${midB}, ${(beamAlpha * 0.72).toFixed(3)})`);
+        grad.addColorStop(0.85, `rgba(222, 170, 98, ${(beamAlpha * 0.24).toFixed(3)})`);
         grad.addColorStop(1, 'rgba(222, 170, 98, 0)');
 
         ctx.fillStyle = grad;
@@ -696,51 +1038,95 @@ export function drawSunbeams(ctx, width, height, elapsed, lightPulse, bgFade) {
 }
 
 /* -------------------------------------------------------------------------
-   4b. LUSTRE / LANTERNES SUSPENDUES & REFLET DORÉ DES PORTES SUR LE PARQUET
+   4b. SUSPENSIONS XIXe SOUS LA VOÛTE, REFLET LED AU PARQUET & LUEUR DES PORTES
    ------------------------------------------------------------------------- */
 export function drawLivingGalleryAccents(ctx, width, height, frame, elapsed) {
-    const { centerX, horizonY, verriereBottomY, doorHalfW, floorSpan } = getMuseumLayout(width, height);
-    const { bgFade, lightPulse, doors } = frame;
+    const { centerX, horizonY, verriereBottomY, doorHalfW, floorSpan, isNarrow } = getMuseumLayout(width, height);
+    const { bgFade, lightPulse, doors, ledPalette } = frame;
 
-    // 1. Petites lanternes suspendues en laiton qui oscillent très légèrement sous les arches
+    // 1. Rangée symétrique de suspensions globes en laiton & opaline sous les arches de la verrière
     if (bgFade > 0.02) {
-        const lanterns = [
-            { nx: 0.17, len: verriereBottomY * 0.42, phase: 0.4 },
-            { nx: 0.83, len: verriereBottomY * 0.42, phase: 2.1 }
-        ];
+        const lanterns = isNarrow
+            ? [
+                { nx: 0.19, lenFrac: 0.28, scale: 0.94, phase: 0.4 },
+                { nx: 0.35, lenFrac: 0.24, scale: 0.74, phase: 1.5 },
+                { nx: 0.65, lenFrac: 0.24, scale: 0.74, phase: 2.6 },
+                { nx: 0.81, lenFrac: 0.28, scale: 0.94, phase: 2.1 }
+            ]
+            : [
+                { nx: 0.13, lenFrac: 0.34, scale: 1.02, phase: 0.4 },
+                { nx: 0.25, lenFrac: 0.27, scale: 0.84, phase: 1.2 },
+                { nx: 0.36, lenFrac: 0.20, scale: 0.68, phase: 2.0 },
+                { nx: 0.64, lenFrac: 0.20, scale: 0.68, phase: 3.1 },
+                { nx: 0.75, lenFrac: 0.27, scale: 0.84, phase: 4.0 },
+                { nx: 0.87, lenFrac: 0.34, scale: 1.02, phase: 2.3 }
+            ];
+
         ctx.save();
         ctx.globalAlpha = bgFade;
         for (let i = 0; i < lanterns.length; i++) {
             const l = lanterns[i];
             const anchorX = l.nx * width;
-            const anchorY = verriereBottomY * 0.82;
-            const sway = Math.sin(elapsed * 1.05 + l.phase) * 3.5;
+            // Point d'ancrage qui suit naturellement la courbe de la verrière
+            const archLift = Math.sin(l.nx * Math.PI) * 0.16;
+            const anchorY = verriereBottomY * (0.76 + archLift);
+            const stemLen = verriereBottomY * l.lenFrac;
+            const sway = Math.sin(elapsed * 1.05 + l.phase) * (3.2 * l.scale);
             const gx = anchorX + sway;
-            const gy = anchorY + l.len;
+            const gy = anchorY + stemLen;
 
-            ctx.strokeStyle = 'rgba(44, 34, 24, 0.72)';
-            ctx.lineWidth = 1.2;
+            // Tige métallique fine + coupelle laiton XIXe
+            ctx.strokeStyle = 'rgba(42, 32, 24, 0.76)';
+            ctx.lineWidth = 1.25 * l.scale;
             ctx.beginPath();
             ctx.moveTo(anchorX, anchorY);
             ctx.lineTo(gx, gy);
             ctx.stroke();
 
-            const haloR = 24 * (0.9 + 0.12 * lightPulse);
-            const halo = ctx.createRadialGradient(gx, gy + 4, 1.5, gx, gy + 4, haloR);
-            halo.addColorStop(0, 'rgba(255, 240, 188, 0.78)');
-            halo.addColorStop(0.45, 'rgba(235, 178, 96, 0.25)');
+            ctx.fillStyle = '#6C5338';
+            ctx.beginPath();
+            ctx.ellipse(gx, gy, 4.2 * l.scale, 1.8 * l.scale, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Halo lumineux chaud de la lanterne
+            const haloR = 25 * l.scale * (0.9 + 0.12 * lightPulse);
+            const halo = ctx.createRadialGradient(gx, gy + 4 * l.scale, 1.4, gx, gy + 4 * l.scale, haloR);
+            halo.addColorStop(0, 'rgba(255, 244, 198, 0.82)');
+            halo.addColorStop(0.45, 'rgba(235, 178, 96, 0.26)');
             halo.addColorStop(1, 'rgba(235, 178, 96, 0)');
             ctx.fillStyle = halo;
             ctx.beginPath();
-            ctx.arc(gx, gy + 4, haloR, 0, Math.PI * 2);
+            ctx.arc(gx, gy + 4 * l.scale, haloR, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.fillStyle = '#FFF5D0';
+            // Globe en verre opalin
+            ctx.fillStyle = '#FFF6D6';
             ctx.beginPath();
-            ctx.arc(gx, gy + 4, 3.0, 0, Math.PI * 2);
+            ctx.arc(gx, gy + 4 * l.scale, 3.2 * l.scale, 0, Math.PI * 2);
             ctx.fill();
         }
         ctx.restore();
+
+        // Légère caresse lumineuse colorée des LEDs de la verrière sur le parquet ciré
+        if (ledPalette && ledPalette.center) {
+            const { r, g, b } = ledPalette.center;
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            const floorGlow = ctx.createRadialGradient(
+                centerX,
+                horizonY + floorSpan * 0.25,
+                16,
+                centerX,
+                horizonY + floorSpan * 0.45,
+                Math.max(width * 0.52, floorSpan * 0.95)
+            );
+            floorGlow.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(0.085 * bgFade * lightPulse).toFixed(3)})`);
+            floorGlow.addColorStop(0.6, `rgba(${r}, ${g}, ${b}, ${(0.032 * bgFade).toFixed(3)})`);
+            floorGlow.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+            ctx.fillStyle = floorGlow;
+            ctx.fillRect(0, horizonY, width, floorSpan);
+            ctx.restore();
+        }
     }
 
     // 2. Reflet lumineux doré qui s'allonge sur le parquet devant les grandes portes quand elles s'ouvrent

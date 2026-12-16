@@ -97,3 +97,32 @@ test('caravan includes all requested species across 3 depth planes while keeping
         assert.ok(a.nx <= 0.24 || a.nx >= 0.76, `Foreground animal ${a.id} encroaches on central aisle`);
     });
 });
+
+test('intro verrière LED palette produces valid, smooth multicolor hues across roof bays', () => {
+    const fEarly = computeMuseumIntroFrame(0.6, 1440, 900);
+    const fMid = computeMuseumIntroFrame(2.5, 1440, 900);
+    const fLate = computeMuseumIntroFrame(4.4, 1440, 900);
+
+    for (const frame of [fEarly, fMid, fLate]) {
+        assert.ok(frame.ledPalette, 'ledPalette should be present on every intro frame');
+        for (const zone of ['left', 'center', 'right', 'primary']) {
+            const c = frame.ledPalette[zone];
+            assert.ok(Number.isInteger(c.r) && c.r >= 0 && c.r <= 255);
+            assert.ok(Number.isInteger(c.g) && c.g >= 0 && c.g <= 255);
+            assert.ok(Number.isInteger(c.b) && c.b >= 0 && c.b <= 255);
+        }
+        // Left, center, and right bays form a rich multicolor gradient rather than a flat single color
+        const distLR =
+            Math.abs(frame.ledPalette.left.r - frame.ledPalette.right.r) +
+            Math.abs(frame.ledPalette.left.g - frame.ledPalette.right.g) +
+            Math.abs(frame.ledPalette.left.b - frame.ledPalette.right.b);
+        assert.ok(distLR > 60, 'Expected distinct multicolor spread across verrière bays');
+    }
+
+    // Color visibly shifts over the intro walk
+    const shift =
+        Math.abs(fEarly.ledPalette.center.r - fLate.ledPalette.center.r) +
+        Math.abs(fEarly.ledPalette.center.g - fLate.ledPalette.center.g) +
+        Math.abs(fEarly.ledPalette.center.b - fLate.ledPalette.center.b);
+    assert.ok(shift > 80, 'Expected roof LEDs to visibly glide across colors during the intro');
+});

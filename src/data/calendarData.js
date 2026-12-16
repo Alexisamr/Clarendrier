@@ -175,7 +175,7 @@ export const GATE_QUESTIONS = [
     {
         id: 'gate_trip',
         scheduledDay: 17, // 17 décembre
-        question: "Quel est le voyage ou la randonnée dont on rêve ensemble ?",
+        question: "Quel est le voyage ou la randonnée dont on rêve ensemble (y'a plusieurs bonnes réponses évidement) ?",
         answers: [
             "annecy",
             "Annecy",

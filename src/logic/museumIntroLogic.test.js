@@ -30,22 +30,31 @@ test('parallax layers move at strictly distinct speeds across far, mid, and fore
     assert.ok(midWalk.parallax.mid.lateralFactor < midWalk.parallax.fg.lateralFactor);
 });
 
-test('Alexis and Clara walk forward with exact mountain proportions, pause before the doors, and fade into light', () => {
+test('Alexis and Clara walk steadily closer to the doors without walking in place, pause, and fade into light', () => {
     const start = computeMuseumIntroFrame(0.40, 390, 844);
     const mid = computeMuseumIntroFrame(1.9, 390, 844);
+    const lateWalk = computeMuseumIntroFrame(2.76, 390, 844);
     const arrived = computeMuseumIntroFrame(3.55, 390, 844);
     const glowing = computeMuseumIntroFrame(4.4, 390, 844);
     const faded = computeMuseumIntroFrame(6.2, 390, 844);
 
     assert.equal(start.walk.isWalking, true);
     assert.equal(mid.walk.isWalking, true);
+    assert.equal(lateWalk.walk.isWalking, true);
     assert.equal(arrived.walk.isWalking, false);
 
-    // Couple moves upward from 0.94h to 0.785h and shrinks slightly in perspective
+    // Couple moves upward from 0.94h to 0.705h (right in front of the museum doors) and shrinks in perspective
     assert.ok(Math.abs(start.walk.coupleY - 844 * 0.94) < 0.01);
-    assert.ok(Math.abs(arrived.walk.coupleY - 844 * 0.785) < 0.01);
+    assert.ok(Math.abs(arrived.walk.coupleY - 844 * 0.705) < 0.01);
     assert.ok(mid.walk.perspScale < start.walk.perspScale);
     assert.ok(arrived.walk.perspScale < mid.walk.perspScale);
+
+    // No walking in place: during the final 25% of the walk (2.76s -> 3.55s), the couple still moves > 25px forward
+    const finalQuarterTravel = lateWalk.walk.coupleY - arrived.walk.coupleY;
+    assert.ok(finalQuarterTravel > 25, `Expected visible forward motion in final quarter, got ${finalQuarterTravel.toFixed(1)}px`);
+
+    // Stride phase is locked 1:1 to walkEase while walking
+    assert.ok(Math.abs(lateWalk.walk.walkPhase - lateWalk.walk.walkEase * 7 * Math.PI) < 0.001);
 
     // Side-by-side symmetry around screen center
     assert.ok(mid.walk.alexisX < 195);

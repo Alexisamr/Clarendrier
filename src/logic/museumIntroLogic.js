@@ -89,6 +89,22 @@ export function smoothstep(edge0, edge1, x) {
 }
 
 /**
+ * Courbe de marche à allure régulière avec léger freinage naturel uniquement sur
+ * la fin du trajet : évite l'effet « sur place » d'un easeOutCubic trop plat.
+ */
+export function computeSteadyWalkProgress(t, decelSpan = 0.22) {
+    const p = clamp(t, 0, 1);
+    const d = clamp(decelSpan, 0.05, 0.5);
+    const steadyEnd = 1 - d;
+    const totalNorm = 1 - d * 0.5;
+    if (p <= steadyEnd) {
+        return p / totalNorm;
+    }
+    const u = p - steadyEnd;
+    return (steadyEnd + u - (u * u) / (2 * d)) / totalNorm;
+}
+
+/**
  * Échantillonne une couleur RGB lisse le long de la palette arc-en-ciel
  * `MUSEUM_LED_CONFIG.COLORS` (identique au jeu du Muséum case 22).
  */
@@ -142,10 +158,13 @@ export function computeMuseumIntroFrame(elapsed, width, height) {
     const isPassingThrough = elapsed >= cfg.BG_FADE_END;
     const isFinished = elapsed >= cfg.TOTAL_DURATION;
 
-    // 1. Parallaxe multicouche pendant l'avancée dans la galerie
-    const approachProgress = easeOutCubic(
-        (elapsed - cfg.WALK_START) / (cfg.WALK_END - cfg.WALK_START)
+    // 1. Parallaxe multicouche synchronisée sur la marche régulière dans la galerie
+    const walkT = clamp(
+        (elapsed - cfg.WALK_START) / (cfg.WALK_END - cfg.WALK_START),
+        0,
+        1
     );
+    const approachProgress = computeSteadyWalkProgress(walkT, 0.22);
     const bgFade = 1 - smoothstep(cfg.BG_FADE_START, cfg.BG_FADE_END, elapsed);
 
     const parallax = {
@@ -203,33 +222,32 @@ export function computeMuseumIntroFrame(elapsed, width, height) {
     }
     const bloomScale = 0.65 + smoothstep(cfg.GLOW_START, cfg.BLOOM_END, elapsed) * 0.9;
 
-    // 4. Marche d'Alexis & Clara (EXACTEMENT identique à intro-montagne.js)
+    // 4. Marche d'Alexis & Clara : avancée fluide jusqu'aux grandes portes (zéro piétinement sur place)
     const avatarFadeIn = smoothstep(cfg.WALK_START, cfg.WALK_START + 0.5, elapsed);
     const avatarFadeOut = 1 - smoothstep(cfg.SPLIT_START + 0.35, cfg.SPLIT_START + 1.35, elapsed);
     const avatarAlpha = avatarFadeIn * avatarFadeOut;
 
-    const walkT = clamp(
-        (elapsed - cfg.WALK_START) / (cfg.WALK_END - cfg.WALK_START),
-        0,
-        1
-    );
-    const walkEase = easeOutCubic(walkT);
+    const walkEase = approachProgress;
     const isWalking = elapsed >= cfg.WALK_START && elapsed < cfg.WALK_END;
 
     const startY = safeH * 0.94;
-    const stopY = safeH * 0.785;
-    const stepIntoLight = smoothstep(cfg.SPLIT_START + 0.25, cfg.SPLIT_START + 1.35, elapsed) * 18;
+    const stopY = safeH * 0.705;
+    const stepIntoLight = smoothstep(cfg.SPLIT_START + 0.25, cfg.SPLIT_START + 1.35, elapsed) * 24;
     const coupleY = startY + (stopY - startY) * walkEase - stepIntoLight;
 
     const baseUnit = clamp(Math.min(safeW, safeH) / 420, 0.85, 1.25);
-    const perspScale = baseUnit * (1.28 - 0.34 * walkEase);
+    const perspScale = baseUnit * (1.28 - 0.42 * walkEase);
 
     const spacing = 22 * perspScale;
     const centerX = safeW * 0.5;
     const alexisX = centerX - spacing;
     const claraX = centerX + spacing;
 
-    const walkPhase = elapsed * 7.6;
+    // Phase de pas indexée 1:1 sur la distance réellement parcourue (les jambes ralentissent avec le corps)
+    const totalWalkRadians = 7 * Math.PI;
+    const walkPhase = isWalking
+        ? walkEase * totalWalkRadians
+        : totalWalkRadians + Math.max(0, elapsed - cfg.WALK_END) * 3.0;
     const hairSway = isWalking
         ? Math.sin(walkPhase) * 2.4
         : Math.sin(elapsed * 2.1) * 1.4;

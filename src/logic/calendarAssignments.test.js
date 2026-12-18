@@ -40,9 +40,9 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
         byDay(11).content
     );
 
-    // Exact physical gift days (day 9=t-shirt, etc.)
+    // Exact physical gift days (day 9=t-shirt, day 19=lettre, day 24=noel)
     const physicalDays = calendarData.filter((i) => i.giftKind === 'physical').map((i) => i.day);
-    assert.deepEqual(physicalDays, [2, 4, 9, 19, 21, 24]);
+    assert.deepEqual(physicalDays, [2, 4, 9, 19, 24]);
 
     assert.equal(byDay(2).content, "Ouvre le gros paquet (merci mais nan mais pas le miens malheureusement)");
     assert.match(byDay(4).content, /Ouvre l'enveloppe/);
@@ -57,20 +57,22 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.equal(byDay(8).ctaLabel, 'clique sur moi 😊');
     assert.equal(byDay(9).content, 'Ouvre le paquet cadeau');
     assert.match(byDay(10).couponTitle, /Spider-Man au ciné/i);
-    assert.match(byDay(19).content, /lettre avec photo de nous deux/i);
-    assert.match(byDay(21).content, /bracelet fait main/i);
+    assert.equal(
+        byDay(19).content,
+        "Ton cadeau arrive, je te le passerai aujourd'hui dans la journée ! J'aimerais que tu l'ouvres uniquement quand on se sera quittés ❤️"
+    );
     assert.equal(
         byDay(24).content,
         "Lettre malo + photo de nous deux avec dedans 3 raison de pourquoi je t'aime (et enfaite y'en a partout dans la carte) + (jbl go 4)"
     );
 
-    // Exact 'à faire' notes on days 2, 4, 19, 21, and 24
+    // Exact 'à faire' notes on days 2, 4, 19, and 24
     const todoDays = calendarData.filter((i) => i.cardNote === 'à faire').map((i) => i.day);
-    assert.deepEqual(todoDays, [2, 4, 19, 21, 24]);
+    assert.deepEqual(todoDays, [2, 4, 19, 24]);
 
-    // Exact 'vide' notes on days 15, 16, 20, and 23
+    // Exact 'vide' notes on days 15, 16, 20, 21, and 23
     const videDays = calendarData.filter((i) => i.cardNote === 'vide').map((i) => i.day);
-    assert.deepEqual(videDays, [15, 16, 20, 23]);
+    assert.deepEqual(videDays, [15, 16, 20, 21, 23]);
     assert.equal(
         byDay(15).content,
         "Désolé j'ai fait n'importe quoi je manque de temps... 😔 (t'inquiète je te prépare des trucs sympa fait moi confiance)"
@@ -79,12 +81,13 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
         byDay(16).content,
         "Désolé j'ai fait n'importe quoi je manque de temps... 😔 (je travail je travail je sais que tu ne m'en voudras pas mais quand même ma clara désolééé ... 😘)"
     );
-    assert.equal(byDay(20).content, 'Lego');
-    assert.equal(byDay(23).content, 'livre paullette');
+    assert.equal(byDay(20).content, '');
+    assert.equal(byDay(21).content, '');
+    assert.equal(byDay(23).content, '');
 
     // Exact empty/unassigned days
     const emptyDays = calendarData.filter((i) => i.giftKind === 'empty').map((i) => i.day);
-    assert.deepEqual(emptyDays, [15, 16, 20, 23]);
+    assert.deepEqual(emptyDays, [15, 16, 20, 21, 23]);
     emptyDays.forEach((d) => {
         assert.equal(DAY_ASSIGNMENTS[d], undefined);
         assert.equal(byDay(d).isEmpty, true);
@@ -108,8 +111,12 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.equal(byDay(16).devSummary, 'Vide');
     assert.equal(byDay(17).devSummary, 'Roue Chance');
     assert.equal(byDay(18).devSummary, 'Boule Vacances');
-    assert.equal(byDay(20).devSummary, 'Lego');
-    assert.equal(byDay(23).devSummary, 'paulette');
+    assert.equal(byDay(19).devSummary, 'Lettre');
+    assert.equal(byDay(20).devSummary, 'Paulette');
+    assert.equal(byDay(21).devSummary, 'Chocolats');
+    assert.equal(byDay(22).devSummary, 'Jeu Muséum');
+    assert.equal(byDay(23).devSummary, 'LEGO');
+    assert.equal(byDay(24).devSummary, 'Lettre + JBL');
 
     // Massage coupon updated text
     assert.equal(SURPRISES_CATALOG.coupon_massage.couponTitle, 'Bon pour un EEEENORME massage');

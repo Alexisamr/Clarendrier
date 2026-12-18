@@ -70,6 +70,9 @@ export const SNOWGLOBE_AUDIO_CONFIG = Object.freeze({
     FINALE_PEAK_VOL: 0.016
 });
 
+export const VACATION_COMPLETION_MESSAGE =
+    'Tu les auras bien mérité ces vacances ... Bon courage pour ta dernière journée de cours ce soir tu fête ça comme il se doit !';
+
 /**
  * Retourne les métadonnées d'un monde (0..3).
  */

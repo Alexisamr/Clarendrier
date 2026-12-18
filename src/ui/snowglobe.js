@@ -21,6 +21,7 @@ import {
     VACATION_GLOBE_WORLDS,
     SNOWGLOBE_3D_DOME_RADIUS,
     SNOWGLOBE_AUDIO_CONFIG,
+    VACATION_COMPLETION_MESSAGE,
     getVacationWorldInfo,
     createVacationGlobeSession,
     accumulateGlobeAgitation,
@@ -211,6 +212,10 @@ export function launchFullscreenSnowglobe(item) {
     overlay.innerHTML = `
         <div class="snowglobe-viewport" id="snowglobe-viewport"></div>
         <button type="button" class="snowglobe-close-btn" id="snowglobe-close-btn" aria-label="Fermer">&times;</button>
+        <div class="snowglobe-completion-note" id="snowglobe-completion-note" role="status" aria-live="polite" aria-hidden="true">
+            <p class="snowglobe-completion-text" id="snowglobe-completion-text"></p>
+            <button type="button" class="snowglobe-completion-dismiss" id="snowglobe-completion-dismiss" aria-label="Masquer le message">&times;</button>
+        </div>
         <div class="snowglobe-minimal-hud" id="snowglobe-hud">
             <div class="snowglobe-agitation-track" id="snowglobe-agitation-track" aria-hidden="true">
                 <div class="snowglobe-agitation-fill" id="snowglobe-agitation-fill"></div>
@@ -228,10 +233,19 @@ export function launchFullscreenSnowglobe(item) {
 
     const viewportEl = overlay.querySelector('#snowglobe-viewport');
     const closeBtn = overlay.querySelector('#snowglobe-close-btn');
+    const completionNoteEl = overlay.querySelector('#snowglobe-completion-note');
+    const completionTextEl = overlay.querySelector('#snowglobe-completion-text');
+    const completionDismissBtn = overlay.querySelector('#snowglobe-completion-dismiss');
     const agitationTrack = overlay.querySelector('#snowglobe-agitation-track');
     const agitationFill = overlay.querySelector('#snowglobe-agitation-fill');
     const worldLabelEl = overlay.querySelector('#snowglobe-world-label');
     const dotButtons = Array.from(overlay.querySelectorAll('.snowglobe-dot'));
+
+    completionTextEl.textContent = VACATION_COMPLETION_MESSAGE;
+    completionDismissBtn.addEventListener('click', () => {
+        completionNoteEl.classList.remove('is-visible');
+        completionNoteEl.setAttribute('aria-hidden', 'true');
+    });
 
     const audio = createGlobeAudio();
 
@@ -547,6 +561,7 @@ export function launchFullscreenSnowglobe(item) {
     let tiltVelZ = 0;
     let tiltVelX = 0;
     let markedWon = false;
+    let completionNoteTimer = null;
 
     // Préconstruction douce en arrière-plan d'Annecy, du Vignemale puis de l'Islande (zéro lag au clic ni au morph)
     const prewarmTimer1 = setTimeout(() => {
@@ -667,6 +682,16 @@ export function launchFullscreenSnowglobe(item) {
                 markedWon = true;
                 markGameWon(item.day);
             }
+            if (morphRes.justCompletedAll) {
+                overlay.dataset.completed = 'true';
+                if (completionNoteTimer) clearTimeout(completionNoteTimer);
+                completionNoteTimer = setTimeout(() => {
+                    if (!destroyed) {
+                        completionNoteEl.classList.add('is-visible');
+                        completionNoteEl.setAttribute('aria-hidden', 'false');
+                    }
+                }, 480);
+            }
             if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true;
             renderMinimalHud();
         } else {
@@ -747,6 +772,7 @@ export function launchFullscreenSnowglobe(item) {
         clearTimeout(prewarmTimer1);
         clearTimeout(prewarmTimer2);
         clearTimeout(prewarmTimer3);
+        if (completionNoteTimer) clearTimeout(completionNoteTimer);
         if (rafId) cancelAnimationFrame(rafId);
         if (resumeAutoRotateTimer) clearTimeout(resumeAutoRotateTimer);
         if (pendingFence && glCtx instanceof WebGL2RenderingContext && glCtx.deleteSync) {

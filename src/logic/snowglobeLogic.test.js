@@ -8,6 +8,7 @@ import {
     GLOBE_MORPH_DURATION_S,
     SNOWGLOBE_AUDIO_CONFIG,
     SNOWGLOBE_3D_DOME_RADIUS,
+    VACATION_COMPLETION_MESSAGE,
     getVacationWorldInfo,
     createVacationGlobeSession,
     accumulateGlobeAgitation,
@@ -33,8 +34,12 @@ test('vacation globe defines 4 distinct destinations (Hiver, Annecy, Vignemale, 
     assert.ok(SNOWGLOBE_AUDIO_CONFIG.CHIME_PEAK_VOL <= 0.018);
     assert.ok(SNOWGLOBE_AUDIO_CONFIG.FINALE_PEAK_VOL <= 0.018);
 
-    const allCopy = VACATION_GLOBE_WORLDS.map((w) => `${w.label} ${w.plaque}`).join(' ');
+    const allCopy = `${VACATION_GLOBE_WORLDS.map((w) => `${w.label} ${w.plaque}`).join(' ')} ${VACATION_COMPLETION_MESSAGE}`;
     assert.doesNotMatch(allCopy, /jbl|lego|paulette|paullette|bracelet/i);
+    assert.equal(
+        VACATION_COMPLETION_MESSAGE,
+        'Tu les auras bien mérité ces vacances ... Bon courage pour ta dernière journée de cours ce soir tu fête ça comme il se doit !'
+    );
 });
 
 test('normal 360 exploration (even brisk full turns) keeps interior stable without accidental world switch', () => {

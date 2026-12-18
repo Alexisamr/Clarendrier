@@ -241,30 +241,93 @@ test('Question 4 (trip): accepts Annecy and Pyrénées variants (case, accents, 
     assert.equal(isGateAnswerValid(qTrip, 'Marseille', GATE_MASTER_PASSWORDS), false);
 });
 
-test('Question 5 (anniversary date): accepts 11/04/2006, 11/04, 11 avril, and 11 janvier 2026 variants', () => {
+test('Question 5 (anniversary date): accepts 11 mars, 11 avril, and 11 mai 2026 variants and rejects other months and years', () => {
     const qDate = GATE_QUESTIONS[4];
 
     const validDates = [
-        '11/04/2006',
+        // 11 mars 2026
+        '11/03/2026',
+        '11/03/26',
+        '11/3/2026',
+        '11/03',
+        '11/3',
+        '11-03',
+        '11.03.2026',
+        '1103',
+        '11032026',
+        '11 mars',
+        '11 Mars 2026',
+        '11 mar.',
+        'onze mars',
+        'le 11 mars 2026',
+        // 11 avril 2026
         '11/04/2026',
+        '11/04/26',
+        '11/4/2026',
+        '11/4/26',
         '11/04',
         '11/4',
         '11-04',
+        '11-04-2026',
         '11.04',
+        '11.04.2026',
+        '11 04 2026',
+        '1104',
+        '110426',
+        '11042026',
         '11 avril',
+        '11 Avril',
         '11 avril 2026',
-        '11 avril 2006',
+        '11 Avril 2026',
+        '11 avril 26',
+        '11 avr',
+        '11 avr.',
+        '11 avr. 2026',
+        '11avril',
+        '11avril2026',
+        'onze avril',
+        'onze avril 2026',
         'le 11 avril',
-        '11 janvier 2026',
-        '11 janvier',
-        '11/01/2026',
-        '11/01'
+        'le 11 avril 2026',
+        "c'est le 11/04/2026",
+        // 11 mai 2026
+        '11/05/2026',
+        '11/05/26',
+        '11/5/2026',
+        '11/05',
+        '11/5',
+        '11-05',
+        '11.05.2026',
+        '1105',
+        '11052026',
+        '11 mai',
+        '11 Mai 2026',
+        '11mai',
+        'onze mai',
+        'le 11 mai 2026'
     ];
     for (const ans of validDates) {
         assert.equal(isGateAnswerValid(qDate, ans, GATE_MASTER_PASSWORDS), true, `Expected valid date: ${ans}`);
     }
 
-    const invalidDates = ['12/04', '11/05', '15 avril', '25/12/2026', '11/04/1999'];
+    const invalidDates = [
+        '11 janvier',
+        '11 janvier 2026',
+        '11/01',
+        '11/01/2026',
+        '11/02',
+        '11 février',
+        '11/06',
+        '11 juin',
+        '11/04/2006',
+        '11 avril 2006',
+        '11/04/2025',
+        '11/04/2024',
+        '12/04',
+        '15 avril',
+        '25/12/2026',
+        '11/04/1999'
+    ];
     for (const ans of invalidDates) {
         assert.equal(isGateAnswerValid(qDate, ans, GATE_MASTER_PASSWORDS), false, `Expected invalid date: ${ans}`);
     }

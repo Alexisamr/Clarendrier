@@ -149,7 +149,7 @@ function matchesDateVariants(dateConfig, normalizedInput) {
 
     if (monthNames.length > 0) {
         const textualRegex = new RegExp(
-            `^${dayPattern}\\s*(?:${monthNames.join('|')})(?:\\s+${yearsPattern})?$`
+            `^${dayPattern}\\s*(?:${monthNames.join('|')})\\.?(?:\\s*${yearsPattern})?$`
         );
         if (textualRegex.test(cleaned)) return true;
     }

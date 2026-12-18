@@ -628,10 +628,10 @@ export const SURPRISES_CATALOG = {
 
     holiday_snowglobe: {
         game: "holiday_snowglobe",
-        devSummary: "Boule Neige",
-        gameTitle: "La Boule à Neige des Vacances",
-        gameSubtitle: "Dernier jour avant les vacances",
-        content: "Secoue la boule à neige pour lancer officiellement tes vacances de Noël ❤️"
+        devSummary: "Boule Vacances",
+        gameTitle: "La Boule Vacance",
+        gameSubtitle: "18 Décembre · Vacances",
+        content: ""
     },
 
     museum_gallery: {

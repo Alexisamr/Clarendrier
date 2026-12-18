@@ -107,7 +107,7 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.equal(byDay(15).devSummary, 'Vide');
     assert.equal(byDay(16).devSummary, 'Vide');
     assert.equal(byDay(17).devSummary, 'Roue Chance');
-    assert.equal(byDay(18).devSummary, 'Boule Neige');
+    assert.equal(byDay(18).devSummary, 'Boule Vacances');
     assert.equal(byDay(20).devSummary, 'Lego');
     assert.equal(byDay(23).devSummary, 'paulette');
 

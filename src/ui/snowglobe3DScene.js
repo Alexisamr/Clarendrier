@@ -11,7 +11,10 @@
  */
 
 import * as THREE from 'three';
-import { SNOWGLOBE_3D_DOME_RADIUS, SNOWGLOBE_TOTAL_STAGES } from '../logic/snowglobeLogic.js';
+import { SNOWGLOBE_3D_DOME_RADIUS } from '../logic/snowglobeLogic.js';
+import { buildAnnecyWorld } from './snowglobeAnnecyWorld.js';
+import { buildVignemaleWorld } from './snowglobeVignemaleWorld.js';
+import { buildIcelandWorld } from './snowglobeIcelandWorld.js';
 
 const R = SNOWGLOBE_3D_DOME_RADIUS;
 const FLOOR_BASE_Y = -R * 0.25;
@@ -185,7 +188,7 @@ function createPlaquePainter(maxAnisotropy) {
 
         // Inscription gravée haute lisibilité
         ctx.fillStyle = '#25170B';
-        ctx.font = '600 44px "Plus Jakarta Sans", -apple-system, sans-serif';
+        ctx.font = '600 36px "Plus Jakarta Sans", -apple-system, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(label, canvas.width / 2, canvas.height / 2 + 2);
@@ -193,7 +196,7 @@ function createPlaquePainter(maxAnisotropy) {
         texture.needsUpdate = true;
     }
 
-    update(`18 DÉC · 0 / ${SNOWGLOBE_TOTAL_STAGES}`);
+    update('VACANCES · HIVER');
     return { texture, update };
 }
 
@@ -1153,7 +1156,16 @@ export function buildSnowglobe3D({ renderer, isSoftwareGl, snowParticles3D }) {
     root.add(contactShadow);
 
     // =========================================================================
-    // 2. SOL ENNEIGÉ SCULPTÉ ÉPOUSANT PARFAITEMENT L'INTÉRIEUR DU DÔME SPHÉRIQUE
+    // CONTENEUR DES 3 MONDES DE VACANCES (HIVER / ANNECY / VIGNEMALE)
+    // =========================================================================
+    const dioramaContainer = new THREE.Group();
+    globePivot.add(dioramaContainer);
+
+    const winterGroup = new THREE.Group();
+    dioramaContainer.add(winterGroup);
+
+    // =========================================================================
+    // 2. MONDE 1 (HIVER) — SOL ENNEIGÉ SCULPTÉ ÉPOUSANT L'INTÉRIEUR DU DÔME
     // =========================================================================
     const terrainGeo = new THREE.SphereGeometry(
         R * 0.962,
@@ -1178,7 +1190,7 @@ export function buildSnowglobe3D({ renderer, isSoftwareGl, snowParticles3D }) {
     terrainGeo.computeVertexNormals();
     const terrainBowl = new THREE.Mesh(terrainGeo, mats.snow);
     terrainBowl.receiveShadow = true;
-    globePivot.add(terrainBowl);
+    winterGroup.add(terrainBowl);
 
     // Disque supérieur enneigé organique (surface où reposent chalet, sapins & personnages)
     const topDiscR = Math.sqrt(Math.max(0.1, (R * 0.962) ** 2 - (FLOOR_BASE_Y + 0.02) ** 2));
@@ -1202,7 +1214,7 @@ export function buildSnowglobe3D({ renderer, isSoftwareGl, snowParticles3D }) {
 
     const terrainMesh = new THREE.Mesh(snowCapGeo, mats.snow);
     terrainMesh.receiveShadow = true;
-    globePivot.add(terrainMesh);
+    winterGroup.add(terrainMesh);
 
     // Petit chemin de pierres plates sinueux menant du chalet vers le sapin
     const pathStones = [
@@ -1222,11 +1234,11 @@ export function buildSnowglobe3D({ renderer, isSoftwareGl, snowParticles3D }) {
         stone.position.set(sx, snowHeightAt(sx, sz) + 0.008, sz);
         stone.rotation.y = i * 0.9;
         stone.receiveShadow = true;
-        globePivot.add(stone);
+        winterGroup.add(stone);
     }
 
     // =========================================================================
-    // 3. CHAÎNE DE MONTAGNES ALPINES ENNEIGÉES (Annecy / Pyrénées)
+    // 3. CHAÎNE DE MONTAGNES ALPINES ENNEIGÉES
     // =========================================================================
     const mountainSpecs = [
         { x: -0.78, z: -0.68, r: 0.48, h: 0.88, rot: 0.3 },
@@ -1259,7 +1271,7 @@ export function buildSnowglobe3D({ renderer, isSoftwareGl, snowParticles3D }) {
         cap.receiveShadow = true;
         mGroup.add(cap);
 
-        globePivot.add(mGroup);
+        winterGroup.add(mGroup);
     }
 
     // =========================================================================
@@ -1269,7 +1281,7 @@ export function buildSnowglobe3D({ renderer, isSoftwareGl, snowParticles3D }) {
     const { group: chaletGroup, smokePuffs } = buildAlpineChalet(mats, shadowEnabled);
     chaletGroup.position.set(chaletPos.x, snowHeightAt(chaletPos.x, chaletPos.z) - 0.03, chaletPos.z);
     chaletGroup.rotation.y = 0.28;
-    globePivot.add(chaletGroup);
+    winterGroup.add(chaletGroup);
 
     // =========================================================================
     // 5. SAPIN DE NOËL ILLUMINÉ (à droite-avant)
@@ -1277,7 +1289,7 @@ export function buildSnowglobe3D({ renderer, isSoftwareGl, snowParticles3D }) {
     const xmasPos = { x: 0.58, z: 0.16 };
     const { group: xmasTreeGroup, star: treeStarMesh } = buildChristmasTree(mats, shadowEnabled);
     xmasTreeGroup.position.set(xmasPos.x, snowHeightAt(xmasPos.x, xmasPos.z) - 0.02, xmasPos.z);
-    globePivot.add(xmasTreeGroup);
+    winterGroup.add(xmasTreeGroup);
 
     // =========================================================================
     // 6. FORÊT DE SAPINS ALPINS ENNEIGÉS SUR 360°
@@ -1297,7 +1309,7 @@ export function buildSnowglobe3D({ renderer, isSoftwareGl, snowParticles3D }) {
     for (const p of pinePlacements) {
         const pine = buildCompositePine(p.h, p.r, mats);
         pine.position.set(p.x, snowHeightAt(p.x, p.z) - 0.025, p.z);
-        globePivot.add(pine);
+        winterGroup.add(pine);
     }
 
     // =========================================================================
@@ -1307,41 +1319,90 @@ export function buildSnowglobe3D({ renderer, isSoftwareGl, snowParticles3D }) {
     const { group: coupleGroup, heart: heartMesh } = buildCoupleFigures(mats, shadowEnabled);
     coupleGroup.position.set(couplePos.x, snowHeightAt(couplePos.x, couplePos.z) - 0.015, couplePos.z);
     coupleGroup.rotation.y = 0.08;
-    globePivot.add(coupleGroup);
+    winterGroup.add(coupleGroup);
 
     const lanternPos = { x: -0.12, z: 0.12 };
     const lanternPost = buildLanternPost(mats);
     lanternPost.position.set(lanternPos.x, snowHeightAt(lanternPos.x, lanternPos.z) - 0.015, lanternPos.z);
-    globePivot.add(lanternPost);
+    winterGroup.add(lanternPost);
 
     const benchPos = { x: 0.28, z: -0.16 };
     const bench = buildWoodenBench(mats);
     bench.position.set(benchPos.x, snowHeightAt(benchPos.x, benchPos.z) - 0.012, benchPos.z);
     bench.rotation.y = -0.35;
-    globePivot.add(bench);
+    winterGroup.add(bench);
 
     const snowmanPos = { x: -0.62, z: 0.56 };
     const snowman = buildMiniSnowman(mats);
     snowman.position.set(snowmanPos.x, snowHeightAt(snowmanPos.x, snowmanPos.z) - 0.012, snowmanPos.z);
     snowman.rotation.y = 0.55;
-    globePivot.add(snowman);
+    winterGroup.add(snowman);
 
     // =========================================================================
-    // 8. LUMIÈRES DYNAMIQUES INTÉRIEURES (CHALET + SAPIN)
+    // 8. LUMIÈRES DYNAMIQUES INTÉRIEURES (CHALET + SAPIN — MONDE HIVER)
     // =========================================================================
-    const chaletLight = new THREE.PointLight('#FFB962', 0, 2.4, 2);
+    const chaletLight = new THREE.PointLight('#FFB962', 2.4, 2.4, 2);
     chaletLight.position.set(chaletPos.x + 0.16, snowHeightAt(chaletPos.x, chaletPos.z) + 0.36, chaletPos.z + 0.34);
-    globePivot.add(chaletLight);
+    winterGroup.add(chaletLight);
 
-    const treeLight = new THREE.PointLight('#FFD784', 0, 2.2, 2);
+    const treeLight = new THREE.PointLight('#FFD784', 2.0, 2.2, 2);
     treeLight.position.set(xmasPos.x, snowHeightAt(xmasPos.x, xmasPos.z) + 0.56, xmasPos.z + 0.12);
-    globePivot.add(treeLight);
+    winterGroup.add(treeLight);
 
     // =========================================================================
-    // 9. AURORE ALPINE 3D (ÉTAPE 3+)
+    // 9. AURORE ALPINE 3D (MONDE HIVER)
     // =========================================================================
     const aurora = buildAuroraRibbon();
-    globePivot.add(aurora.mesh);
+    winterGroup.add(aurora.mesh);
+
+    // =========================================================================
+    // MONDES 2, 3 & 4 : CONSTRUCTION DIFFÉRÉE À LA VOLÉE / EN ARRIÈRE-PLAN (ZÉRO LAG AU LANCEMENT)
+    // =========================================================================
+    let annecyWorld = null;
+    let vignemaleWorld = null;
+    let icelandWorld = null;
+
+    function freezeStaticTree(rootObj, dynamicSet) {
+        rootObj.traverse((obj) => {
+            if (obj === rootObj || dynamicSet.has(obj)) return;
+            if (obj.isMesh || obj.isGroup) {
+                obj.updateMatrix();
+                obj.matrixAutoUpdate = false;
+            }
+        });
+    }
+
+    const winterDynamic = new Set([treeStarMesh, heartMesh, aurora.mesh, ...smokePuffs]);
+    freezeStaticTree(winterGroup, winterDynamic);
+
+    function ensureWorldBuilt(index) {
+        if (index === 1 && !annecyWorld) {
+            annecyWorld = buildAnnecyWorld(R, shadowEnabled);
+            annecyWorld.group.visible = false;
+            dioramaContainer.add(annecyWorld.group);
+        } else if (index === 2 && !vignemaleWorld) {
+            vignemaleWorld = buildVignemaleWorld(R, shadowEnabled);
+            vignemaleWorld.group.visible = false;
+            dioramaContainer.add(vignemaleWorld.group);
+        } else if (index === 3 && !icelandWorld) {
+            icelandWorld = buildIcelandWorld(R, shadowEnabled);
+            icelandWorld.group.visible = false;
+            dioramaContainer.add(icelandWorld.group);
+        }
+    }
+
+    // Voile lumineux scintillant lors de la métamorphose entre deux destinations
+    const morphVeilMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color('#FFF7E0'),
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+    });
+    const morphVeil = new THREE.Mesh(new THREE.SphereGeometry(R * 0.96, 28, 20), morphVeilMat);
+    morphVeil.renderOrder = 10;
+    morphVeil.visible = false;
+    globePivot.add(morphVeil);
 
     // =========================================================================
     // 10. FLOCONS & PAILLETTES DORÉES EN 3D (THREE.Points)
@@ -1385,23 +1446,21 @@ export function buildSnowglobe3D({ renderer, isSoftwareGl, snowParticles3D }) {
     globePivot.add(snowPoints);
 
     // =========================================================================
-    // 11. DÔME DE VERRE EN CRISTAL (PBR + SHELL FRESNEL OPTIQUE)
+    // 11. DÔME DE VERRE EN CRISTAL (PBR CLEARCOAT + SHELL FRESNEL OPTIQUE — 1 SEULE PASSE GPU)
     // =========================================================================
-    const glassGeo = new THREE.SphereGeometry(R, 48, 36);
+    const glassGeo = new THREE.SphereGeometry(R, 44, 32);
     const glassMat = new THREE.MeshPhysicalMaterial({
         color: new THREE.Color('#FFFFFF'),
         metalness: 0.0,
         roughness: 0.04,
-        transmission: isSoftwareGl ? 0 : 0.92,
+        transmission: 0,
         ior: 1.48,
-        thickness: 0.55,
-        attenuationColor: new THREE.Color('#EAF6F2'),
-        attenuationDistance: 4.5,
         clearcoat: 1.0,
         clearcoatRoughness: 0.03,
-        envMapIntensity: isSoftwareGl ? 1.5 : 1.35,
+        reflectivity: 1.0,
+        envMapIntensity: 1.45,
         transparent: true,
-        opacity: isSoftwareGl ? 0.14 : 1.0,
+        opacity: 0.14,
         depthWrite: false
     });
     const glassDome = new THREE.Mesh(glassGeo, glassMat);
@@ -1409,24 +1468,76 @@ export function buildSnowglobe3D({ renderer, isSoftwareGl, snowParticles3D }) {
     globePivot.add(glassDome);
 
     const rimMat = buildCrystalRimMaterial();
-    const crystalRim = new THREE.Mesh(new THREE.SphereGeometry(R * 1.003, 44, 32), rimMat);
+    const crystalRim = new THREE.Mesh(new THREE.SphereGeometry(R * 1.003, 40, 28), rimMat);
     crystalRim.renderOrder = 12;
     globePivot.add(crystalRim);
 
+    let appliedParticleWorld = -1;
+
+    function syncParticlePalette(worldIndex) {
+        if (appliedParticleWorld === worldIndex) return;
+        appliedParticleWorld = worldIndex;
+        const colAttr = snowGeo.attributes.color;
+
+        for (let i = 0; i < snowCount; i++) {
+            const p = snowParticles3D[i];
+            if (worldIndex === 0) {
+                // Hiver : flocons blanc pur & poussière d'or
+                if (p.isGold) colAttr.setXYZ(i, 0.99, 0.86, 0.56);
+                else colAttr.setXYZ(i, 1.0, 0.99, 0.97);
+            } else if (worldIndex === 1) {
+                // Annecy été : éclats dorés solaires & reflets turquoise-crème
+                if (p.isGold) colAttr.setXYZ(i, 1.0, 0.88, 0.52);
+                else if (i % 3 === 0) colAttr.setXYZ(i, 0.72, 0.97, 0.94);
+                else colAttr.setXYZ(i, 1.0, 0.97, 0.86);
+            } else if (worldIndex === 2) {
+                // Vignemale été : paillettes de soleil alpin & brume d'altitude lumineuse
+                if (p.isGold) colAttr.setXYZ(i, 1.0, 0.90, 0.58);
+                else colAttr.setXYZ(i, 0.92, 0.97, 1.0);
+            } else {
+                // Islande : neige arctique cristalline & reflets d'aurores émeraude
+                if (p.isGold) colAttr.setXYZ(i, 0.52, 0.98, 0.80);
+                else if (i % 4 === 0) colAttr.setXYZ(i, 0.68, 0.94, 1.0);
+                else colAttr.setXYZ(i, 0.97, 0.99, 1.0);
+            }
+        }
+        colAttr.needsUpdate = true;
+    }
+
     // Mise à jour par frame sans aucune allocation mémoire
-    function updateFrame({ elapsedTime, chaletGlow, treeGlow, auroraGlow, heartGlow, tiltZ, tiltX, plaqueLabel }) {
+    function updateFrame({
+        elapsedTime,
+        worldIndex = 0,
+        agitation = 0,
+        burstIntensity = 0,
+        dioramaScale = 1,
+        tiltZ = 0,
+        tiltX = 0,
+        plaqueLabel = 'VACANCES · HIVER'
+    }) {
         globePivot.rotation.z = tiltZ;
         globePivot.rotation.x = tiltX;
 
-        // Lumières du chalet & lanterne (Étape 1+)
-        mats.windowGlow.emissiveIntensity = chaletGlow * 2.6;
-        mats.lanternGlow.emissiveIntensity = 0.2 + chaletGlow * 2.2;
-        chaletLight.intensity = chaletGlow * 2.8;
+        // S'assure que le monde demandé est prêt (déjà préchargé en arrière-plan)
+        if (worldIndex !== 0) ensureWorldBuilt(worldIndex);
 
-        // Fumée douce de cheminée
-        for (let i = 0; i < smokePuffs.length; i++) {
-            const puff = smokePuffs[i];
-            if (chaletGlow > 0.05) {
+        // Bascule propre entre les 4 mondes de vacances
+        winterGroup.visible = worldIndex === 0;
+        if (annecyWorld) annecyWorld.group.visible = worldIndex === 1;
+        if (vignemaleWorld) vignemaleWorld.group.visible = worldIndex === 2;
+        if (icelandWorld) icelandWorld.group.visible = worldIndex === 3;
+
+        // Éclosion organique lors de la métamorphose
+        dioramaContainer.scale.setScalar(dioramaScale);
+
+        if (worldIndex === 0) {
+            // Monde Hiver : chaleureux & entièrement vivant dès l'ouverture
+            mats.windowGlow.emissiveIntensity = 2.4;
+            mats.lanternGlow.emissiveIntensity = 2.2;
+            chaletLight.intensity = 2.6;
+
+            for (let i = 0; i < smokePuffs.length; i++) {
+                const puff = smokePuffs[i];
                 const cycle = (elapsedTime * 0.32 + i * 0.25) % 1;
                 puff.visible = true;
                 puff.position.set(
@@ -1434,43 +1545,55 @@ export function buildSnowglobe3D({ renderer, isSoftwareGl, snowParticles3D }) {
                     0.88 + cycle * 0.34,
                     -0.1 + Math.cos(cycle * 4.4 + i) * 0.03
                 );
-                const s = 0.6 + cycle * 1.35;
-                puff.scale.setScalar(s);
-                puff.material.opacity = (1 - cycle) * 0.36 * chaletGlow;
-            } else {
-                puff.visible = false;
+                puff.scale.setScalar(0.6 + cycle * 1.35);
+                puff.material.opacity = (1 - cycle) * 0.34;
             }
-        }
 
-        // Sapin de Noël illuminé (Étape 2+)
-        const treePulse = 0.85 + 0.15 * Math.sin(elapsedTime * 2.8);
-        mats.baubleGold.emissiveIntensity = treeGlow * 1.9 * treePulse;
-        mats.baubleRed.emissiveIntensity = treeGlow * 1.65 * (1.7 - treePulse);
-        mats.treeStar.emissiveIntensity = treeGlow * 2.6;
-        treeLight.intensity = treeGlow * 2.4 * treePulse;
-        treeStarMesh.rotation.y = elapsedTime * 0.55;
+            const treePulse = 0.86 + 0.14 * Math.sin(elapsedTime * 2.8);
+            mats.baubleGold.emissiveIntensity = 1.9 * treePulse;
+            mats.baubleRed.emissiveIntensity = 1.65 * (1.7 - treePulse);
+            mats.treeStar.emissiveIntensity = 2.5;
+            treeLight.intensity = 2.2 * treePulse;
+            treeStarMesh.rotation.y = elapsedTime * 0.55;
 
-        // Aurore alpine 3D (Étape 3+)
-        aurora.material.uniforms.uTime.value = elapsedTime;
-        aurora.material.uniforms.uOpacity.value = auroraGlow;
-        aurora.mesh.visible = auroraGlow > 0.01;
+            aurora.material.uniforms.uTime.value = elapsedTime;
+            aurora.material.uniforms.uOpacity.value = 0.72;
+            aurora.mesh.visible = true;
 
-        // Cœur doré 3D au-dessus d'Alexis & Clara (Étape 4)
-        if (heartGlow > 0.01) {
             heartMesh.visible = true;
-            const s = 0.2 + heartGlow * 0.92;
-            heartMesh.scale.setScalar(s);
-            heartMesh.position.y = 0.54 + heartGlow * 0.05 + Math.sin(elapsedTime * 2.2) * 0.025;
+            heartMesh.scale.setScalar(0.95);
+            heartMesh.position.y = 0.58 + Math.sin(elapsedTime * 2.2) * 0.025;
             heartMesh.rotation.y = elapsedTime * 0.9;
-        } else {
-            heartMesh.visible = false;
+        } else if (worldIndex === 1 && annecyWorld) {
+            annecyWorld.update(elapsedTime);
+        } else if (worldIndex === 2 && vignemaleWorld) {
+            vignemaleWorld.update(elapsedTime);
+        } else if (worldIndex === 3 && icelandWorld) {
+            icelandWorld.update(elapsedTime);
         }
 
-        // Mise à jour directe du buffer de positions des flocons 3D
+        // Voile lumineux discret lors du changement d'intérieur
+        if (burstIntensity > 0.01) {
+            morphVeil.visible = true;
+            morphVeilMat.opacity = burstIntensity * 0.16;
+        } else {
+            morphVeil.visible = false;
+        }
+
+        // Particules 3D adaptées à la saison + intensifiées pendant l'agitation
+        syncParticlePalette(worldIndex);
+        const isSummer = worldIndex === 1 || worldIndex === 2;
+        snowMat.size = (isSummer ? 0.068 : 0.084) + agitation * 0.036 + burstIntensity * 0.055;
+        snowMat.opacity = Math.min(1, (isSummer ? 0.52 : 0.86) + agitation * 0.42 + burstIntensity * 0.48);
+
         const posAttr = snowGeo.attributes.position;
+        const posArr = posAttr.array;
         for (let i = 0; i < snowCount; i++) {
             const p = snowParticles3D[i];
-            posAttr.setXYZ(i, p.x, p.y, p.z);
+            const idx = i * 3;
+            posArr[idx] = p.x;
+            posArr[idx + 1] = p.y;
+            posArr[idx + 2] = p.z;
         }
         posAttr.needsUpdate = true;
 
@@ -1478,7 +1601,14 @@ export function buildSnowglobe3D({ renderer, isSoftwareGl, snowParticles3D }) {
         plaquePainter.update(plaqueLabel);
     }
 
+    function prewarmWorld(index) {
+        ensureWorldBuilt(index);
+    }
+
     function dispose() {
+        if (annecyWorld) annecyWorld.dispose();
+        if (vignemaleWorld) vignemaleWorld.dispose();
+        if (icelandWorld) icelandWorld.dispose();
         root.traverse((obj) => {
             if (obj.geometry) obj.geometry.dispose();
             if (obj.material) {
@@ -1493,5 +1623,5 @@ export function buildSnowglobe3D({ renderer, isSoftwareGl, snowParticles3D }) {
         plaquePainter.texture.dispose();
     }
 
-    return { root, globePivot, updateFrame, dispose };
+    return { root, globePivot, prewarmWorld, updateFrame, dispose };
 }

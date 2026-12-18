@@ -9,7 +9,7 @@ import { isDayOpened, markDayOpened, isDayUnlocked, isDevUnlockAllDays } from '.
 import { gridEl } from './dom.js';
 import { showToast } from './toast.js';
 import { openModal } from './modal.js';
-import { preloadAnnecyExperience } from './lazyExperiences.js';
+import { preloadAnnecyExperience, prefetchGameExperience } from './lazyExperiences.js';
 
 function getDay24CardMarkup(day) {
     return `
@@ -96,6 +96,17 @@ export function renderGrid() {
 
         if (item.day === 8 && unlocked) {
             card.addEventListener('pointerenter', () => preloadAnnecyExperience(), { once: true });
+        }
+
+        if (item.day === 18 && unlocked) {
+            const preloadGlobe = () => prefetchGameExperience('holiday_snowglobe');
+            card.addEventListener('pointerenter', preloadGlobe, { once: true, passive: true });
+            card.addEventListener('touchstart', preloadGlobe, { once: true, passive: true });
+            if (typeof window.requestIdleCallback === 'function') {
+                window.requestIdleCallback(preloadGlobe, { timeout: 2200 });
+            } else {
+                setTimeout(preloadGlobe, 900);
+            }
         }
 
         card.addEventListener('click', () => {

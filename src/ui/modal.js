@@ -346,6 +346,7 @@ function renderLuckyWheelModalContent(item) {
 }
 
 function renderSnowglobeModalContent(item, hasWon) {
+    prefetchGameExperience('holiday_snowglobe');
     const launchBtn = document.createElement('button');
     launchBtn.type = 'button';
     launchBtn.className = 'snowglobe-launch-box';
@@ -355,7 +356,7 @@ function renderSnowglobeModalContent(item, hasWon) {
                 <span class="game-launch-tag">${item.gameSubtitle}</span>
                 <h3 class="game-launch-title">${item.gameTitle}</h3>
                 <div class="game-launch-cta">
-                    <span>${hasWon ? 'Revoir la boule à neige' : 'Ouvrir la boule à neige'}</span>
+                    <span>${hasWon ? 'Revoir la boule' : 'Découvrir la boule'}</span>
                 </div>
             </div>
         `;

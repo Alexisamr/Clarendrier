@@ -1,135 +1,154 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    SNOWGLOBE_TOTAL_STAGES,
-    SNOWGLOBE_SHAKE_COOLDOWN_MS,
-    SNOWGLOBE_DRAG_THRESHOLD,
+    VACATION_GLOBE_WORLDS,
+    VACATION_WORLD_COUNT,
+    GLOBE_GENTLE_SPEED_THRESHOLD,
+    GLOBE_MORPH_COOLDOWN_MS,
+    GLOBE_MORPH_DURATION_S,
     SNOWGLOBE_AUDIO_CONFIG,
-    SNOWGLOBE_STAGES,
-    createSnowglobeSession,
-    getSnowglobeStageInfo,
-    applySnowglobeShake,
-    accumulateSnowglobeDrag,
-    selectUnlockedStage,
-    createSnowParticles,
-    stepSnowParticles,
     SNOWGLOBE_3D_DOME_RADIUS,
+    getVacationWorldInfo,
+    createVacationGlobeSession,
+    accumulateGlobeAgitation,
+    stepVacationGlobeMorph,
+    selectVacationWorld,
     createSnowParticles3D,
     stepSnowParticles3D
 } from './snowglobeLogic.js';
 
-test('snowglobe defines 5 cohesive states (0..4) with discreet audio and zero spoilers for Days 19-24', () => {
-    assert.equal(SNOWGLOBE_TOTAL_STAGES, 4);
-    assert.equal(SNOWGLOBE_STAGES.length, 5);
+test('vacation globe defines 4 distinct destinations (Hiver, Annecy, Vignemale, Islande) with discreet audio and zero spoilers', () => {
+    assert.equal(VACATION_WORLD_COUNT, 4);
+    assert.deepEqual(
+        VACATION_GLOBE_WORLDS.map((w) => w.id),
+        ['winter', 'annecy', 'vignemale', 'iceland']
+    );
+    assert.equal(getVacationWorldInfo(0).label, 'Hiver');
+    assert.equal(getVacationWorldInfo(1).label, 'Annecy');
+    assert.equal(getVacationWorldInfo(2).label, 'Vignemale');
+    assert.equal(getVacationWorldInfo(3).label, 'Islande');
+    assert.equal(getVacationWorldInfo(4).id, 'winter');
+
     assert.ok(SNOWGLOBE_AUDIO_CONFIG.SWIRL_GAIN <= 0.015);
     assert.ok(SNOWGLOBE_AUDIO_CONFIG.CHIME_PEAK_VOL <= 0.018);
     assert.ok(SNOWGLOBE_AUDIO_CONFIG.FINALE_PEAK_VOL <= 0.018);
 
-    const allCopy = SNOWGLOBE_STAGES.map((s) => `${s.kicker} ${s.title} ${s.body}`).join(' ');
+    const allCopy = VACATION_GLOBE_WORLDS.map((w) => `${w.label} ${w.plaque}`).join(' ');
     assert.doesNotMatch(allCopy, /jbl|lego|paulette|paullette|bracelet/i);
-    assert.match(allCopy, /vacances/i);
-    assert.match(allCopy, /Spider-Man/i);
-    assert.match(allCopy, /Mystery Date/i);
-    assert.match(allCopy, /Bonnes vacances mon cœur/i);
 });
 
-test('snowglobe shake progression advances 0 -> 4 with cooldown protection and unlocks review browsing', () => {
-    let state = createSnowglobeSession();
-    assert.equal(state.stage, 0);
-    assert.equal(state.completed, false);
+test('normal 360 exploration (even brisk full turns) keeps interior stable without accidental world switch', () => {
+    let state = createVacationGlobeSession();
+    const dt = 1 / 60;
 
-    // Shake 1 unlocks stage 1 (chalet lit)
-    const s1 = applySnowglobeShake(state, 1000, 1);
-    assert.equal(s1.advanced, true);
-    assert.equal(s1.justCompleted, false);
-    assert.equal(s1.nextState.stage, 1);
-    assert.equal(getSnowglobeStageInfo(s1.nextState.stage).chaletLit, true);
-    assert.equal(getSnowglobeStageInfo(s1.nextState.stage).treeLit, false);
-    state = s1.nextState;
-
-    // Immediate shake within cooldown adds swirl energy without skipping stage
-    const tooFast = applySnowglobeShake(state, 1200, 1);
-    assert.equal(tooFast.advanced, false);
-    assert.equal(tooFast.nextState.stage, 1);
-    assert.ok(tooFast.nextState.shakeEnergy > state.shakeEnergy);
-    state = tooFast.nextState;
-
-    // Shakes 2, 3, 4 after cooldown advance cleanly to completion
-    const s2 = applySnowglobeShake(state, 1000 + SNOWGLOBE_SHAKE_COOLDOWN_MS, 1);
-    assert.equal(s2.nextState.stage, 2);
-    assert.equal(getSnowglobeStageInfo(2).treeLit, true);
-    state = s2.nextState;
-
-    const s3 = applySnowglobeShake(state, 1000 + SNOWGLOBE_SHAKE_COOLDOWN_MS * 2, 1);
-    assert.equal(s3.nextState.stage, 3);
-    assert.equal(getSnowglobeStageInfo(3).auroraLit, true);
-    state = s3.nextState;
-
-    const s4 = applySnowglobeShake(state, 1000 + SNOWGLOBE_SHAKE_COOLDOWN_MS * 3, 1);
-    assert.equal(s4.advanced, true);
-    assert.equal(s4.justCompleted, true);
-    assert.equal(s4.nextState.stage, 4);
-    assert.equal(s4.nextState.completed, true);
-    assert.equal(getSnowglobeStageInfo(4).heartLit, true);
-    state = s4.nextState;
-
-    // Extra shake after completion swirls snow freely without exceeding stage 4
-    const s5 = applySnowglobeShake(state, 1000 + SNOWGLOBE_SHAKE_COOLDOWN_MS * 4, 1);
-    assert.equal(s5.advanced, false);
-    assert.equal(s5.nextState.stage, 4);
-
-    // Can browse unlocked chapters 1..4 and ignores out-of-range
-    const viewed2 = selectUnlockedStage(state, 2);
-    assert.equal(viewed2.viewingStage, 2);
-    assert.equal(selectUnlockedStage(viewed2, 5).viewingStage, 2);
-    assert.equal(selectUnlockedStage(viewed2, 0).viewingStage, 2);
-});
-
-test('accumulateSnowglobeDrag triggers a shake once drag threshold is reached', () => {
-    let state = createSnowglobeSession();
-    const partial = accumulateSnowglobeDrag(state, SNOWGLOBE_DRAG_THRESHOLD * 0.5, 2000);
-    assert.equal(partial.advanced, false);
-    assert.equal(partial.nextState.stage, 0);
-
-    const crossed = accumulateSnowglobeDrag(partial.nextState, SNOWGLOBE_DRAG_THRESHOLD * 0.6, 2100);
-    assert.equal(crossed.advanced, true);
-    assert.equal(crossed.nextState.stage, 1);
-    assert.equal(crossed.nextState.dragAccumulated, 0);
-});
-
-test('snow particles remain strictly inside the circular dome radius across intense swirls and settling', () => {
-    const particles = createSnowParticles(120, 42);
-    assert.equal(particles.length, 120);
-
-    let energy = 1.6;
-    for (let frame = 0; frame < 240; frame++) {
-        const touch = frame % 30 < 10 ? { x: 0.25, y: -0.15 } : null;
-        energy = stepSnowParticles(particles, 1 / 60, energy, frame % 2 === 0 ? 1 : -1, touch);
-        for (const p of particles) {
-            const dist = Math.hypot(p.x, p.y);
-            assert.ok(dist <= 0.94 + 1e-6, `Particle escaped dome: dist=${dist}`);
-            assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y));
-        }
+    // 1. Exploration douce
+    const gentleDelta = GLOBE_GENTLE_SPEED_THRESHOLD * 0.65 * dt;
+    for (let i = 0; i < 180; i++) {
+        const res = accumulateGlobeAgitation(state, gentleDelta, 1, dt, 1000 + i * 16);
+        assert.equal(res.morphStarted, false);
+        state = res.nextState;
     }
-    assert.ok(energy < 0.2, 'Shake energy should decay smoothly over time');
+    assert.equal(state.worldIndex, 0);
+    assert.equal(state.agitation, 0);
+
+    // 2. Deux tours complets rapides dans un même sens pour inspecter le décor à 360° (4*PI rad sur 2.4s)
+    const briskSingleTurnDelta = (Math.PI * 4) / 144;
+    for (let i = 0; i < 144; i++) {
+        const res = accumulateGlobeAgitation(state, briskSingleTurnDelta, 1, dt, 4000 + i * 16);
+        assert.equal(res.morphStarted, false, 'Normal 360 inspection turn must not trigger a world swap');
+        state = res.nextState;
+    }
+    assert.equal(state.worldIndex, 0);
+    assert.equal(state.morphing, false);
+    assert.ok(state.agitation < 0.7, `Single-direction browsing should stay well below morph threshold (got ${state.agitation})`);
+    assert.equal(state.hasInteracted, true);
 });
 
-test('3D snow particles stay strictly inside spherical crystal dome across shakes and orbit impulses', () => {
+test('vigorous back-and-forth shaking builds energy and cycles smoothly through Hiver -> Annecy -> Vignemale -> Islande -> Hiver', () => {
+    let state = createVacationGlobeSession();
+    const dt = 1 / 60;
+    let now = 2000;
+
+    const agitateUntilMorph = () => {
+        let started = false;
+        let frames = 0;
+        for (let i = 0; i < 240 && !started; i++) {
+            now += 16;
+            frames++;
+            const dir = i % 8 < 4 ? 1 : -1;
+            const res = accumulateGlobeAgitation(state, 0.11, dir, dt, now);
+            state = res.nextState;
+            started = res.morphStarted;
+        }
+        assert.equal(started, true, 'Vigorous sustained shaking should trigger world morph');
+        assert.ok(frames >= 35, `World morph should require sustained vigorous shaking, not an instant swipe (took ${frames} frames)`);
+        assert.equal(state.morphing, true);
+
+        let swapped = false;
+        let completedAll = false;
+        const steps = Math.ceil(GLOBE_MORPH_DURATION_S / dt) + 5;
+        for (let i = 0; i < steps; i++) {
+            const step = stepVacationGlobeMorph(state, dt);
+            state = step.nextState;
+            if (step.worldSwapped) swapped = true;
+            if (step.justCompletedAll) completedAll = true;
+        }
+        assert.equal(swapped, true);
+        assert.equal(state.morphing, false);
+        now += GLOBE_MORPH_COOLDOWN_MS + 100;
+        return completedAll;
+    };
+
+    // 0 -> 1 (Annecy)
+    const doneAfter1 = agitateUntilMorph();
+    assert.equal(state.worldIndex, 1);
+    assert.equal(doneAfter1, false);
+    assert.deepEqual(state.discoveredWorlds, [0, 1]);
+
+    // 1 -> 2 (Vignemale)
+    const doneAfter2 = agitateUntilMorph();
+    assert.equal(state.worldIndex, 2);
+    assert.equal(doneAfter2, false);
+    assert.deepEqual(state.discoveredWorlds, [0, 1, 2]);
+
+    // 2 -> 3 (Islande)
+    const doneAfter3 = agitateUntilMorph();
+    assert.equal(state.worldIndex, 3);
+    assert.equal(doneAfter3, true);
+    assert.equal(state.completed, true);
+    assert.deepEqual(state.discoveredWorlds, [0, 1, 2, 3]);
+
+    // 3 -> 0 (retour Hiver)
+    agitateUntilMorph();
+    assert.equal(state.worldIndex, 0);
+
+    // Sélection directe d'un monde découvert (ex: Islande)
+    const sel = selectVacationWorld(state, 3, now + 500);
+    assert.equal(sel.started, true);
+    assert.equal(sel.nextState.pendingWorldIndex, 3);
+
+    // Ignore un index hors borne
+    const bad = selectVacationWorld(state, 9, now + 600);
+    assert.equal(bad.started, false);
+});
+
+test('3D particles stay strictly inside crystal dome across winter snow and summer sparkle physics', () => {
     const r = SNOWGLOBE_3D_DOME_RADIUS;
-    const particles = createSnowParticles3D(180, r, 1812);
-    assert.equal(particles.length, 180);
+    for (const season of ['winter', 'summer']) {
+        const particles = createSnowParticles3D(180, r, 1812);
+        assert.equal(particles.length, 180);
 
-    let energy = 1.65;
-    for (let frame = 0; frame < 240; frame++) {
-        const orbitImpulse = frame < 40 ? 1.4 : -0.6;
-        energy = stepSnowParticles3D(particles, 1 / 60, energy, frame % 2 === 0 ? 1 : -1, r, orbitImpulse);
-        for (const p of particles) {
-            const dist = Math.hypot(p.x, p.y, p.z);
-            assert.ok(dist <= r * 0.92 + 1e-5, `3D particle escaped crystal sphere: dist=${dist}`);
-            assert.ok(p.y >= -r * 0.24 - 1e-5, `3D particle fell below snow floor: y=${p.y}`);
-            assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z));
+        let energy = 1.85;
+        for (let frame = 0; frame < 240; frame++) {
+            const orbitImpulse = frame < 40 ? 1.5 : -0.6;
+            energy = stepSnowParticles3D(particles, 1 / 60, energy, frame % 2 === 0 ? 1 : -1, r, orbitImpulse, season);
+            for (const p of particles) {
+                const dist = Math.hypot(p.x, p.y, p.z);
+                assert.ok(dist <= r * 0.92 + 1e-5, `${season} particle escaped sphere: dist=${dist}`);
+                assert.ok(p.y >= -r * 0.24 - 1e-5, `${season} particle fell below floor: y=${p.y}`);
+                assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z));
+            }
         }
+        assert.ok(energy < 0.35, `${season} swirl energy should decay smoothly`);
     }
-    assert.ok(energy < 0.2, '3D shake energy should settle smoothly');
 });
-

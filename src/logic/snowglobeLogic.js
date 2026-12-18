@@ -1,392 +1,393 @@
 /**
- * ============================================================================
- * LOGIQUE PURE DE LA BOULE À NEIGE DES VACANCES (JOUR 18)
- * - Physique des flocons et poussières dorées dans un dôme circulaire
- * - Progression douce en 4 secousses : bascule du dernier jour de travail
- *   vers les vacances de Noël (cohérent avec toute l'histoire d'Alexis & Clara)
- * - Volumes sonores volontairement très discrets
- * ============================================================================
+ * Logique pure du cadeau du Jour 18 — « La Boule en Vacances » (3D).
+ *
+ * Quatre mondes de vacances à explorer à 360° dans la boule en cristal :
+ *   0 — Hiver : chalet enneigé, sapin illuminé & montagnes d'hiver
+ *   1 — Annecy : mini Vieil Annecy, Palais de l'Île & lac turquoise en été
+ *   2 — Vignemale : grand massif du Vignemale en été & petit refuge face à la montagne
+ *   3 — Islande : falaises de basalte, cascade, source chaude, aurores boréales & Alexis et Clara
+ *
+ * Mécanique d'agitation au doigt / secousse :
+ *   - Explorer doucement à 360° laisse l'intérieur stable pour admirer chaque détail.
+ *   - Bouger / tourner / agiter vivement la boule fait monter l'agitation (0 → 1)
+ *     et tourbillonner les particules de plus en plus fort, jusqu'au déclenchement
+ *     d'une transition scintillante qui révèle la destination de vacances suivante.
+ *
+ * Module 100 % pur (sans DOM ni Canvas ni Three.js) pour être testé sous node:test.
  */
 
-export const SNOWGLOBE_TOTAL_STAGES = 4;
-export const SNOWGLOBE_SHAKE_COOLDOWN_MS = 650;
-export const SNOWGLOBE_DRAG_THRESHOLD = 115;
+export const VACATION_GLOBE_WORLDS = Object.freeze([
+    Object.freeze({
+        id: 'winter',
+        index: 0,
+        label: 'Hiver',
+        plaque: 'VACANCES · HIVER',
+        season: 'winter'
+    }),
+    Object.freeze({
+        id: 'annecy',
+        index: 1,
+        label: 'Annecy',
+        plaque: 'VACANCES · ANNECY',
+        season: 'summer'
+    }),
+    Object.freeze({
+        id: 'vignemale',
+        index: 2,
+        label: 'Vignemale',
+        plaque: 'VACANCES · VIGNEMALE',
+        season: 'summer'
+    }),
+    Object.freeze({
+        id: 'iceland',
+        index: 3,
+        label: 'Islande',
+        plaque: 'VACANCES · ISLANDE',
+        season: 'winter'
+    })
+]);
 
-export const SNOWGLOBE_AUDIO_CONFIG = {
-    SWIRL_GAIN: 0.008,
-    CHIME_PEAK_VOL: 0.013,
-    FINALE_PEAK_VOL: 0.015
-};
+export const VACATION_WORLD_COUNT = VACATION_GLOBE_WORLDS.length;
 
-export const SNOWGLOBE_STAGES = [
-    {
-        stage: 0,
-        kicker: '18 Décembre · Dernier jour avant les vacances',
-        title: 'La boule à neige des vacances',
-        body: "Tourne la boule du doigt pour l'explorer en 3D et secoue-la pour lancer tes vacances.",
-        actionLabel: 'Secouer la boule',
-        chaletLit: false,
-        treeLit: false,
-        auroraLit: false,
-        heartLit: false
-    },
-    {
-        stage: 1,
-        kicker: 'Étape 1 sur 4 · Mode travail désactivé',
-        title: 'Tu peux enfin souffler',
-        body: "Ton dernier jour de boulot s'efface sous la neige. Ferme les dossiers, coupe les réveils : tu as tellement mérité ces vacances.",
-        actionLabel: 'Secouer encore',
-        chaletLit: true,
-        treeLit: false,
-        auroraLit: false,
-        heartLit: false
-    },
-    {
-        stage: 2,
-        kicker: 'Étape 2 sur 4 · Le programme des vacances',
-        title: 'Tout ce qui nous attend',
-        body: "Spider-Man au ciné dès ce week-end, un énorme massage d'1h minimum, notre Mystery Date et zéro pression. Juste nous deux.",
-        actionLabel: 'Secouer encore',
-        chaletLit: true,
-        treeLit: true,
-        auroraLit: false,
-        heartLit: false
-    },
-    {
-        stage: 3,
-        kicker: 'Étape 3 sur 4 · Nos souvenirs sous la neige',
-        title: 'De nos balades à nos rêves',
-        body: "Du Muséum jusqu'au Cap Ferret, du tiramisu aux dunes au coucher du soleil, et bientôt Annecy et les Pyrénées rien que pour nous.",
-        actionLabel: 'Dernière secousse',
-        chaletLit: true,
-        treeLit: true,
-        auroraLit: true,
-        heartLit: false
-    },
-    {
-        stage: 4,
-        kicker: 'Vacances de Noël officiellement ouvertes',
-        title: 'Bonnes vacances mon cœur ❤️',
-        body: "Ton dernier jour est derrière toi. À partir de maintenant : chocolat chaud, plaid, attaques de bisous sur demande (des vrais de vrais) et tout notre temps ensemble.",
-        actionLabel: 'Secouer la neige',
-        chaletLit: true,
-        treeLit: true,
-        auroraLit: true,
-        heartLit: true
-    }
-];
+// Seuils d'agitation au doigt / souris / accéléromètre :
+// Calibrés pour explorer librement à 360° sans jamais changer de monde par accident,
+// tout en demandant une vraie secousse vigoureuse (beaucoup de mouvement / allers-retours) pour basculer.
+export const GLOBE_GENTLE_SPEED_THRESHOLD = 3.2;  // rad/s : permet de tourner librement autour de la boule
+export const GLOBE_AGITATION_GAIN = 0.052;        // gain modéré en rotation simple (exige de nombreux tours rapides)
+export const GLOBE_AGITATION_DECAY = 0.46;        // retombe vite dès qu'on explore tranquillement
+export const GLOBE_REVERSAL_BONUS = 0.082;        // ~10-12 vrais allers-retours rapides au doigt pour basculer
+export const GLOBE_MORPH_COOLDOWN_MS = 1350;      // évite un double saut pendant l'inertie OrbitControls
+export const GLOBE_MORPH_DURATION_S = 1.15;       // durée totale de la transition scintillante
+export const GLOBE_MORPH_SWAP_POINT = 0.46;       // instant exact où le décor bascule dans le tourbillon
 
-export function createSnowglobeSession() {
+// Rayon logique de la boule en cristal 3D (synchronisé avec snowglobe3DScene.js)
+export const SNOWGLOBE_3D_DOME_RADIUS = 1.62;
+
+// Niveaux audio volontairement très discrets (cohérents avec le reste du calendrier)
+export const SNOWGLOBE_AUDIO_CONFIG = Object.freeze({
+    SWIRL_GAIN: 0.011,
+    CHIME_PEAK_VOL: 0.015,
+    FINALE_PEAK_VOL: 0.016
+});
+
+/**
+ * Retourne les métadonnées d'un monde (0..3).
+ */
+export function getVacationWorldInfo(index) {
+    const safe = ((Math.floor(index) % VACATION_WORLD_COUNT) + VACATION_WORLD_COUNT) % VACATION_WORLD_COUNT;
+    return VACATION_GLOBE_WORLDS[safe];
+}
+
+/**
+ * Crée l'état initial d'une session « La Boule Vacance ».
+ */
+export function createVacationGlobeSession() {
     return {
-        stage: 0,
-        viewingStage: 0,
-        lastAdvanceAtMs: -SNOWGLOBE_SHAKE_COOLDOWN_MS,
-        dragAccumulated: 0,
-        shakeEnergy: 0.18,
+        worldIndex: 0,
+        pendingWorldIndex: null,
+        discoveredWorlds: [0],
+        agitation: 0,           // 0..1 : monte uniquement lorsqu'on secoue vraiment beaucoup la boule
+        shakeEnergy: 0.28,      // 0..2.2 : intensité du tourbillon de particules + inclinaison
+        morphing: false,
+        morphProgress: 0,       // 0..1 pendant la transition entre deux mondes
+        morphSwapped: false,
+        lastDirection: 0,       // -1 | 0 | 1 pour détecter les allers-retours rapides
+        lastMorphAt: -Infinity,
+        hasInteracted: false,
         completed: false
     };
 }
 
-export function getSnowglobeStageInfo(stageIndex) {
-    const safe = Math.max(0, Math.min(SNOWGLOBE_TOTAL_STAGES, Math.floor(stageIndex || 0)));
-    return SNOWGLOBE_STAGES[safe];
+/**
+ * Déclenche une transition magique vers le monde cible (ou le suivant par défaut).
+ */
+export function triggerVacationWorldMorph(state, nowMs = Date.now(), targetWorldIndex = null) {
+    if (state.morphing) {
+        return { started: false, nextState: state };
+    }
+    const nextWorld = targetWorldIndex === null
+        ? (state.worldIndex + 1) % VACATION_WORLD_COUNT
+        : ((Math.floor(targetWorldIndex) % VACATION_WORLD_COUNT) + VACATION_WORLD_COUNT) % VACATION_WORLD_COUNT;
+
+    if (nextWorld === state.worldIndex) {
+        return { started: false, nextState: state };
+    }
+
+    return {
+        started: true,
+        nextState: {
+            ...state,
+            pendingWorldIndex: nextWorld,
+            morphing: true,
+            morphProgress: 0,
+            morphSwapped: false,
+            agitation: 0,
+            shakeEnergy: Math.min(2.2, Math.max(state.shakeEnergy + 0.95, 1.85)),
+            lastMorphAt: nowMs,
+            hasInteracted: true
+        }
+    };
 }
 
 /**
- * Déclenche une secousse (bouton, geste sur le verre ou accéléromètre).
- * - Augmente l'énergie de tourbillon de la neige à chaque fois.
- * - Fait avancer d'une étape (jusqu'à 4) si le délai minimal est respecté.
+ * Accumule l'agitation issue du mouvement du doigt / de la caméra 3D / du téléphone.
+ *
+ * @param {object} state
+ * @param {number} angularDelta   Amplitude de déplacement angulaire/gestuel sur la frame
+ * @param {number} signedDir      Signe du mouvement principal (-1, 0, +1)
+ * @param {number} dt             Delta temps en secondes
+ * @param {number} nowMs          Horodatage en ms
+ * @param {number} reversalCount  Nombre d'inversions rapides de direction (vrai geste de secousse)
+ * @returns {{ nextState: object, morphStarted: boolean }}
  */
-export function applySnowglobeShake(state, nowMs = 0, impulse = 1) {
-    const safeImpulse = Math.max(0.25, Math.min(2.2, Number.isFinite(impulse) ? impulse : 1));
-    const nextEnergy = Math.min(1.6, Math.max(state.shakeEnergy || 0, 0.55) + 0.55 * safeImpulse);
+export function accumulateGlobeAgitation(
+    state,
+    angularDelta,
+    signedDir = 0,
+    dt = 1 / 60,
+    nowMs = Date.now(),
+    reversalCount = 0
+) {
+    const safeDt = Math.min(0.05, Math.max(0.001, dt));
+    const absDelta = Math.max(0, Number.isFinite(angularDelta) ? angularDelta : 0);
+    const speed = absDelta / safeDt;
 
-    const canAdvance =
-        state.stage < SNOWGLOBE_TOTAL_STAGES &&
-        nowMs - state.lastAdvanceAtMs >= SNOWGLOBE_SHAKE_COOLDOWN_MS;
+    let agitation = state.agitation;
+    let shakeEnergy = state.shakeEnergy;
+    let lastDirection = state.lastDirection;
+    const hasInteracted = state.hasInteracted || absDelta > 0.004;
 
-    if (canAdvance) {
-        const nextStage = state.stage + 1;
+    const inCooldown = (nowMs - state.lastMorphAt) < GLOBE_MORPH_COOLDOWN_MS;
+    const crossFrameReversal =
+        signedDir !== 0 &&
+        lastDirection !== 0 &&
+        signedDir !== lastDirection &&
+        speed > GLOBE_GENTLE_SPEED_THRESHOLD * 1.15;
+    const totalReversals = Math.min(3, Math.max(0, Math.floor(reversalCount)) + (crossFrameReversal ? 1 : 0));
+
+    if (!state.morphing && !inCooldown && (speed > GLOBE_GENTLE_SPEED_THRESHOLD || totalReversals > 0)) {
+        const excessDist = Math.max(0, absDelta - GLOBE_GENTLE_SPEED_THRESHOLD * safeDt);
+        let gain = Math.min(0.11, excessDist * GLOBE_AGITATION_GAIN);
+
+        // Le vrai geste de secousse (allers-retours rapides au doigt) fait monter la jauge franchement
+        if (totalReversals > 0) {
+            gain += totalReversals * GLOBE_REVERSAL_BONUS;
+        }
+
+        agitation = Math.min(1, agitation + gain);
+        shakeEnergy = Math.min(2.15, Math.max(shakeEnergy, 0.36 + agitation * 1.5) + excessDist * 0.12);
+    } else if (!state.morphing) {
+        agitation = Math.max(0, agitation - GLOBE_AGITATION_DECAY * safeDt);
+    }
+
+    if (signedDir !== 0 && absDelta > 0.012) {
+        lastDirection = signedDir;
+    }
+
+    const updated = {
+        ...state,
+        agitation,
+        shakeEnergy,
+        lastDirection,
+        hasInteracted
+    };
+
+    if (!updated.morphing && !inCooldown && updated.agitation >= 1) {
+        const res = triggerVacationWorldMorph(updated, nowMs);
+        return { nextState: res.nextState, morphStarted: res.started };
+    }
+
+    return { nextState: updated, morphStarted: false };
+}
+
+/**
+ * Avance l'animation de transition scintillante entre deux mondes.
+ * Retourne `worldSwapped: true` à l'instant exact où l'intérieur de la boule bascule.
+ */
+export function stepVacationGlobeMorph(state, dt = 1 / 60) {
+    if (!state.morphing) {
         return {
-            advanced: true,
-            justCompleted: nextStage === SNOWGLOBE_TOTAL_STAGES,
-            nextState: {
-                ...state,
-                stage: nextStage,
-                viewingStage: nextStage,
-                lastAdvanceAtMs: nowMs,
-                dragAccumulated: 0,
-                shakeEnergy: Math.min(1.8, nextEnergy + 0.25),
-                completed: nextStage >= SNOWGLOBE_TOTAL_STAGES
-            }
+            nextState: state,
+            worldSwapped: false,
+            justCompletedAll: false,
+            burstIntensity: 0,
+            dioramaScale: 1
         };
     }
 
-    return {
-        advanced: false,
-        justCompleted: false,
-        nextState: {
-            ...state,
-            dragAccumulated: 0,
-            shakeEnergy: nextEnergy
+    const safeDt = Math.min(0.05, Math.max(0.001, dt));
+    const nextProgress = Math.min(1, state.morphProgress + safeDt / GLOBE_MORPH_DURATION_S);
+
+    let worldIndex = state.worldIndex;
+    let morphSwapped = state.morphSwapped;
+    let discoveredWorlds = state.discoveredWorlds;
+    let completed = state.completed;
+    let worldSwapped = false;
+    let justCompletedAll = false;
+
+    if (!morphSwapped && nextProgress >= GLOBE_MORPH_SWAP_POINT && state.pendingWorldIndex !== null) {
+        worldIndex = state.pendingWorldIndex;
+        morphSwapped = true;
+        worldSwapped = true;
+        if (!discoveredWorlds.includes(worldIndex)) {
+            discoveredWorlds = [...discoveredWorlds, worldIndex];
         }
-    };
-}
-
-/**
- * Accumule la distance parcourue par le doigt/curseur sur le dôme de verre.
- * Lorsque le seuil est atteint, déclenche une vraie secousse.
- */
-export function accumulateSnowglobeDrag(state, deltaDistance, nowMs = 0) {
-    const safeDelta = Math.max(0, Number.isFinite(deltaDistance) ? deltaDistance : 0);
-    const accumulated = (state.dragAccumulated || 0) + safeDelta;
-
-    if (accumulated >= SNOWGLOBE_DRAG_THRESHOLD) {
-        return applySnowglobeShake(
-            { ...state, dragAccumulated: 0 },
-            nowMs,
-            1
-        );
+        if (!completed && discoveredWorlds.length >= VACATION_WORLD_COUNT) {
+            completed = true;
+            justCompletedAll = true;
+        }
     }
 
-    return {
-        advanced: false,
-        justCompleted: false,
-        nextState: {
-            ...state,
-            dragAccumulated: accumulated,
-            shakeEnergy: Math.min(1.4, (state.shakeEnergy || 0) + safeDelta * 0.0022)
-        }
-    };
-}
-
-/**
- * Permet de relire une étape déjà débloquée (1..stage).
- */
-export function selectUnlockedStage(state, targetStage) {
-    const safeTarget = Math.floor(targetStage);
-    if (!Number.isFinite(safeTarget) || safeTarget < 1 || safeTarget > state.stage) {
-        return state;
+    // Intensité du tourbillon lumineux (courbe en cloche centrée sur GLOBE_MORPH_SWAP_POINT)
+    let burstIntensity;
+    if (nextProgress < GLOBE_MORPH_SWAP_POINT) {
+        const u = nextProgress / GLOBE_MORPH_SWAP_POINT;
+        burstIntensity = Math.sin(u * Math.PI * 0.5);
+    } else {
+        const u = (nextProgress - GLOBE_MORPH_SWAP_POINT) / (1 - GLOBE_MORPH_SWAP_POINT);
+        burstIntensity = Math.cos(u * Math.PI * 0.5);
     }
-    return {
+
+    // Légère contraction/éclosion organique du diorama pendant le tourbillon
+    let dioramaScale;
+    if (nextProgress < GLOBE_MORPH_SWAP_POINT) {
+        const u = nextProgress / GLOBE_MORPH_SWAP_POINT;
+        dioramaScale = 1 - 0.14 * (u * u);
+    } else {
+        const u = (nextProgress - GLOBE_MORPH_SWAP_POINT) / (1 - GLOBE_MORPH_SWAP_POINT);
+        const easeOut = 1 - Math.pow(1 - u, 3);
+        dioramaScale = 0.86 + 0.14 * easeOut;
+    }
+
+    const finished = nextProgress >= 1;
+    const nextState = {
         ...state,
-        viewingStage: safeTarget
+        worldIndex,
+        pendingWorldIndex: finished ? null : state.pendingWorldIndex,
+        discoveredWorlds,
+        completed,
+        morphing: !finished,
+        morphProgress: finished ? 0 : nextProgress,
+        morphSwapped: finished ? false : morphSwapped
+    };
+
+    return {
+        nextState,
+        worldSwapped,
+        justCompletedAll,
+        burstIntensity,
+        dioramaScale
     };
 }
 
 /**
- * Génère les flocons et poussières dorées à l'intérieur du dôme normalisé (rayon <= 0.94).
+ * Permet de revenir directement sur un monde déjà découvert (ou d'y basculer via les pastilles).
  */
-export function createSnowParticles(count = 135, seed = 18122026) {
-    let s = seed >>> 0;
-    const rand = () => {
-        s = (1664525 * s + 1013904223) >>> 0;
-        return s / 4294967296;
-    };
-
-    const particles = [];
-    for (let i = 0; i < count; i++) {
-        const angle = rand() * Math.PI * 2;
-        const radius = Math.sqrt(rand()) * 0.9;
-        const isGold = i % 7 === 0;
-        const depth = 0.45 + rand() * 0.55;
-        particles.push({
-            x: Math.cos(angle) * radius,
-            y: Math.sin(angle) * radius,
-            vx: (rand() - 0.5) * 0.14,
-            vy: 0.04 + rand() * 0.12,
-            size: isGold ? (1.4 + rand() * 1.9) : (1.1 + rand() * 2.5) * depth,
-            alpha: isGold ? (0.55 + rand() * 0.4) : (0.38 + rand() * 0.56),
-            phase: rand() * Math.PI * 2,
-            isGold,
-            depth
-        });
+export function selectVacationWorld(state, targetIndex, nowMs = Date.now()) {
+    if (targetIndex < 0 || targetIndex >= VACATION_WORLD_COUNT) {
+        return { started: false, nextState: state };
     }
-    return particles;
-}
-
-/**
- * Avance d'un pas de physique les flocons dans le dôme normalisé [-1, 1] (rayon interne 0.94).
- * Retourne la nouvelle énergie de tourbillon amortie.
- */
-export function stepSnowParticles(
-    particles,
-    dt,
-    shakeEnergy = 0,
-    swirlDir = 1,
-    touchPoint = null
-) {
-    const safeDt = Math.max(0.001, Math.min(0.05, Number.isFinite(dt) ? dt : 0.016));
-    const maxRadius = 0.935;
-    const floorY = 0.66;
-    const dir = swirlDir < 0 ? -1 : 1;
-
-    for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.phase += safeDt * (1.4 + p.depth * 1.1);
-
-        // Tourbillon radial doux quand la boule vient d'être secouée
-        if (shakeEnergy > 0.03) {
-            const tangential = shakeEnergy * 1.35 * dir * (0.65 + p.depth * 0.55);
-            p.vx += (-p.y * tangential + Math.cos(p.phase * 1.7) * shakeEnergy * 0.45) * safeDt;
-            p.vy += (p.x * tangential * 0.72 - shakeEnergy * 0.62 * p.depth) * safeDt;
-        }
-
-        // Interaction douce sous le doigt / curseur dans le dôme
-        if (touchPoint && Number.isFinite(touchPoint.x) && Number.isFinite(touchPoint.y)) {
-            const dx = p.x - touchPoint.x;
-            const dy = p.y - touchPoint.y;
-            const distSq = dx * dx + dy * dy;
-            if (distSq < 0.24 && distSq > 0.0001) {
-                const dist = Math.sqrt(distSq);
-                const push = (1 - dist / Math.sqrt(0.24)) * 1.35 * safeDt;
-                p.vx += ((dx / dist) * 0.45 - (dy / dist) * 0.95) * push;
-                p.vy += ((dy / dist) * 0.45 + (dx / dist) * 0.95 - 0.35) * push;
-            }
-        }
-
-        // Gravité douce + dérive horizontale aérienne
-        const gravity = p.isGold ? 0.14 : (0.2 + p.depth * 0.12);
-        p.vy += gravity * safeDt;
-        p.vx += Math.sin(p.phase) * 0.075 * safeDt;
-
-        // Amortissement fluide de l'eau dans la boule à neige
-        const damping = Math.pow(0.28, safeDt);
-        p.vx *= damping;
-        p.vy *= damping;
-
-        p.x += p.vx * safeDt;
-        p.y += p.vy * safeDt;
-
-        // Si le flocon se pose doucement sur la neige au sol, il remonte lentement quand la boule est agitée
-        // ou se recycle en douceur tout en haut du dôme pour garder une neige vivante
-        if (p.y > floorY) {
-            if (shakeEnergy > 0.28) {
-                p.y = floorY - 0.01;
-                p.vy = -0.35 - shakeEnergy * 0.55 * p.depth;
-                p.vx += Math.cos(p.phase * 2.3) * 0.35;
-            } else {
-                const topSpread = Math.sin(p.phase * 1.9 + i) * 0.72;
-                p.x = topSpread;
-                p.y = -Math.sqrt(Math.max(0.05, maxRadius * maxRadius - topSpread * topSpread)) + 0.04;
-                p.vy = 0.04 + p.depth * 0.06;
-                p.vx = Math.cos(p.phase) * 0.05;
-            }
-        }
-
-        // Confinement strict à l'intérieur de la sphère de verre
-        const distSq = p.x * p.x + p.y * p.y;
-        if (distSq > maxRadius * maxRadius) {
-            const dist = Math.sqrt(distSq);
-            const nx = p.x / dist;
-            const ny = p.y / dist;
-            p.x = nx * maxRadius;
-            p.y = ny * maxRadius;
-            const dot = p.vx * nx + p.vy * ny;
-            if (dot > 0) {
-                p.vx -= 1.45 * dot * nx;
-                p.vy -= 1.45 * dot * ny;
-            }
-        }
+    if (!state.discoveredWorlds.includes(targetIndex) || targetIndex === state.worldIndex) {
+        return { started: false, nextState: state };
     }
-
-    return Math.max(0, shakeEnergy * Math.pow(0.42, safeDt));
+    return triggerVacationWorldMorph(state, nowMs, targetIndex);
 }
 
-export const SNOWGLOBE_3D_DOME_RADIUS = 1.68;
+/**
+ * Générateur pseudo-aléatoire déterministe (Mulberry32) pour des particules
+ * reproductibles en tests et sans saut visuel.
+ */
+function createRng(seed = 1812) {
+    let t = seed >>> 0;
+    return () => {
+        t += 0x6D2B79F5;
+        let x = Math.imul(t ^ (t >>> 15), 1 | t);
+        x ^= x + Math.imul(x ^ (x >>> 7), 61 | x);
+        return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    };
+}
 
 /**
- * Génère les flocons et paillettes dorées en 3D à l'intérieur de la sphère de cristal.
- * Repère centré au centre du dôme (y > -0.42 correspond au volume au-dessus du sol enneigé).
+ * Crée un nuage de particules 3D confinées dans le dôme en cristal (rayon `domeRadius`).
+ * Servent de flocons en Hiver et d'éclats dorés / lumière d'été à Annecy & au Vignemale.
  */
-export function createSnowParticles3D(count = 280, domeRadius = SNOWGLOBE_3D_DOME_RADIUS, seed = 18122026) {
-    let s = seed >>> 0;
-    const rand = () => {
-        s = (1664525 * s + 1013904223) >>> 0;
-        return s / 4294967296;
-    };
-
-    const maxR = domeRadius * 0.92;
-    const floorY = -domeRadius * 0.24;
+export function createSnowParticles3D(count = 260, domeRadius = SNOWGLOBE_3D_DOME_RADIUS, seed = 1812) {
+    const rand = createRng(seed);
     const particles = [];
+    const maxR = domeRadius * 0.88;
+    const minY = -domeRadius * 0.22;
 
     for (let i = 0; i < count; i++) {
-        let x = 0;
-        let y = 0;
-        let z = 0;
-        for (let attempt = 0; attempt < 10; attempt++) {
-            const u = rand() * 2 - 1;
-            const theta = rand() * Math.PI * 2;
-            const r = Math.cbrt(rand()) * maxR;
-            const sinPhi = Math.sqrt(Math.max(0, 1 - u * u));
-            x = r * sinPhi * Math.cos(theta);
-            y = r * u;
-            z = r * sinPhi * Math.sin(theta);
-            if (y >= floorY + 0.05) break;
-            y = floorY + 0.08 + rand() * (maxR - floorY - 0.12);
-            const horizMax = Math.sqrt(Math.max(0.01, maxR * maxR - y * y));
-            const hr = Math.sqrt(rand()) * horizMax * 0.96;
-            x = Math.cos(theta) * hr;
-            z = Math.sin(theta) * hr;
-        }
+        const theta = rand() * Math.PI * 2;
+        const cosPhi = -0.2 + rand() * 1.18;
+        const clampedCos = Math.max(-0.22, Math.min(0.98, cosPhi));
+        const sinPhi = Math.sqrt(Math.max(0, 1 - clampedCos * clampedCos));
+        const rad = maxR * (0.28 + 0.72 * Math.cbrt(rand()));
 
-        const isGold = i % 6 === 0;
-        const weight = 0.55 + rand() * 0.65;
+        const x = rad * sinPhi * Math.cos(theta);
+        const y = Math.max(minY, rad * clampedCos);
+        const z = rad * sinPhi * Math.sin(theta);
+
+        const isGold = rand() < 0.24;
         particles.push({
             x,
             y,
             z,
-            vx: (rand() - 0.5) * 0.16,
+            vx: (rand() - 0.5) * 0.08,
             vy: -0.08 - rand() * 0.14,
-            vz: (rand() - 0.5) * 0.16,
-            size: isGold ? (0.048 + rand() * 0.036) : (0.036 + rand() * 0.046),
+            vz: (rand() - 0.5) * 0.08,
+            size: isGold ? 0.65 + rand() * 0.65 : 0.75 + rand() * 0.9,
             phase: rand() * Math.PI * 2,
-            isGold,
-            weight
+            isGold
         });
     }
     return particles;
 }
 
 /**
- * Avance la physique 3D des flocons à l'intérieur du dôme de verre sphérique.
- * Réagit à la fois aux secousses (shakeEnergy) et à la vitesse de rotation orbitale (orbitImpulse).
+ * Fait évoluer les particules 3D à l'intérieur de la sphère en cristal :
+ *   - En hiver : chute douce de neige + tourbillon dès qu'on bouge la boule.
+ *   - En été (Annecy / Vignemale) : flottement léger d'éclats dorés + grand tourbillon magique à l'agitation.
+ * Confinement sphérique strict dans `domeRadius * 0.92`.
  */
 export function stepSnowParticles3D(
     particles,
     dt,
-    shakeEnergy = 0,
+    shakeEnergy,
     swirlDir = 1,
     domeRadius = SNOWGLOBE_3D_DOME_RADIUS,
-    orbitImpulse = 0
+    orbitImpulse = 0,
+    season = 'winter'
 ) {
-    const safeDt = Math.max(0.001, Math.min(0.05, Number.isFinite(dt) ? dt : 0.016));
+    const safeDt = Math.min(0.05, Math.max(0.001, dt));
     const maxR = domeRadius * 0.92;
-    const maxRSq = maxR * maxR;
     const floorY = -domeRadius * 0.24;
-    const dir = swirlDir < 0 ? -1 : 1;
-    const safeOrbit = Math.max(-2.5, Math.min(2.5, Number.isFinite(orbitImpulse) ? orbitImpulse : 0));
+    const energy = Math.max(0, shakeEnergy);
+    const orbitBoost = Math.max(-2.5, Math.min(2.5, orbitImpulse));
+    const isSummer = season === 'summer';
 
     for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
-        p.phase += safeDt * (1.25 + p.weight * 0.9);
+        p.phase += safeDt * (1.8 + energy * 3.8);
 
-        // Tourbillon 3D autour de l'axe vertical lors des secousses + rotation orbitale douce
-        const vortex = shakeEnergy * 2.15 * dir + safeOrbit * 0.55;
-        if (Math.abs(vortex) > 0.02) {
-            p.vx += (-p.z * vortex + Math.cos(p.phase * 1.5) * shakeEnergy * 0.65) * safeDt;
-            p.vz += (p.x * vortex + Math.sin(p.phase * 1.3) * shakeEnergy * 0.65) * safeDt;
-            p.vy += (shakeEnergy * 0.95 * p.weight + Math.sin(p.phase * 1.9) * shakeEnergy * 0.32) * safeDt;
-        }
+        const horizR = Math.hypot(p.x, p.z) + 0.001;
+        const tx = -p.z / horizR;
+        const tz = p.x / horizR;
 
-        // Gravité douce et dérive aérienne lente
-        const gravity = p.isGold ? 0.16 : (0.24 + p.weight * 0.12);
-        p.vy -= gravity * safeDt;
-        p.vx += Math.sin(p.phase) * 0.085 * safeDt;
-        p.vz += Math.cos(p.phase * 0.87) * 0.085 * safeDt;
+        // Tourbillon azimutal autour de l'axe Y + portance organique répartie dans tout le volume 3D
+        const swirlForce = (energy * 2.8 + Math.abs(orbitBoost) * 1.25) * (orbitBoost !== 0 ? Math.sign(orbitBoost) : swirlDir);
+        const liftForce = energy * 1.55 + Math.abs(orbitBoost) * 0.42;
+        const radialInward = energy * 0.32 * (0.4 + 0.6 * Math.abs(Math.sin(p.phase * 0.7 + i)));
 
-        // Amortissement visqueux de l'eau dans la boule
-        const damping = Math.pow(0.24, safeDt);
+        const driftAmp = isSummer ? 0.28 : 0.24;
+        const baseGravity = isSummer ? -0.055 : -0.30;
+
+        p.vx += (tx * swirlForce - (p.x / horizR) * radialInward + Math.sin(p.phase + i * 0.37) * driftAmp) * safeDt;
+        p.vz += (tz * swirlForce - (p.z / horizR) * radialInward + Math.cos(p.phase * 1.13 + i * 0.51) * driftAmp) * safeDt;
+        p.vy += (baseGravity + liftForce * (0.16 + 0.72 * Math.sin(p.phase * 1.4 + i * 0.61))) * safeDt;
+
+        // Amortissement visqueux de l'eau / air dans la boule
+        const damping = Math.exp(-safeDt * (isSummer ? 2.45 : 2.15));
         p.vx *= damping;
         p.vy *= damping;
         p.vz *= damping;
@@ -395,44 +396,41 @@ export function stepSnowParticles3D(
         p.y += p.vy * safeDt;
         p.z += p.vz * safeDt;
 
-        // Sol enneigé : rebond tourbillonnant si la boule est agitée, sinon recyclage doux au sommet
+        // Recyclage discret en bas du dôme
         if (p.y < floorY) {
-            if (shakeEnergy > 0.25) {
-                p.y = floorY + 0.02;
-                p.vy = 0.45 + shakeEnergy * 0.85 * p.weight;
-                p.vx += Math.cos(p.phase * 2.1) * 0.42;
-                p.vz += Math.sin(p.phase * 2.1) * 0.42;
+            if (energy > 0.16) {
+                p.y = floorY + 0.04;
+                p.vy = 0.65 + energy * 1.3;
             } else {
-                const theta = p.phase * 1.7 + i * 2.39996;
-                const spreadR = Math.sqrt(((i * 0.6180339) % 1)) * maxR * 0.78;
-                p.x = Math.cos(theta) * spreadR;
-                p.z = Math.sin(theta) * spreadR;
-                p.y = Math.sqrt(Math.max(0.04, maxRSq - spreadR * spreadR)) - 0.06;
-                p.vy = -0.06 - p.weight * 0.08;
-                p.vx = Math.cos(p.phase) * 0.04;
-                p.vz = Math.sin(p.phase) * 0.04;
+                const angle = p.phase * 2.17 + i * 0.73;
+                const rr = domeRadius * (0.14 + 0.64 * ((i * 37 % 100) / 100));
+                p.x = Math.cos(angle) * rr;
+                p.z = Math.sin(angle) * rr;
+                p.y = Math.sqrt(Math.max(0.08, maxR * maxR - rr * rr)) * (0.65 + 0.28 * ((i * 19 % 100) / 100));
+                p.vx = 0;
+                p.vy = isSummer ? -0.04 : -0.1;
+                p.vz = 0;
             }
         }
 
-        // Confinement strict à l'intérieur de la sphère 3D
-        const distSq = p.x * p.x + p.y * p.y + p.z * p.z;
-        if (distSq > maxRSq) {
-            const dist = Math.sqrt(distSq);
-            const nx = p.x / dist;
-            const ny = p.y / dist;
-            const nz = p.z / dist;
-            p.x = nx * maxR;
-            p.y = ny * maxR;
-            p.z = nz * maxR;
+        // Confinement sphérique strict dans la paroi de cristal
+        const dist = Math.hypot(p.x, p.y, p.z);
+        if (dist > maxR) {
+            const scale = maxR / dist;
+            p.x *= scale;
+            p.y *= scale;
+            p.z *= scale;
+            const nx = p.x / maxR;
+            const ny = p.y / maxR;
+            const nz = p.z / maxR;
             const dot = p.vx * nx + p.vy * ny + p.vz * nz;
             if (dot > 0) {
-                p.vx -= 1.4 * dot * nx;
-                p.vy -= 1.4 * dot * ny;
-                p.vz -= 1.4 * dot * nz;
+                p.vx -= 1.5 * dot * nx;
+                p.vy -= 1.5 * dot * ny;
+                p.vz -= 1.5 * dot * nz;
             }
         }
     }
 
-    return Math.max(0, shakeEnergy * Math.pow(0.42, safeDt));
+    return Math.max(0, energy * Math.exp(-safeDt * 0.82));
 }
-

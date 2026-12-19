@@ -78,7 +78,7 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
         byDay(16).content,
         "Désolé j'ai fait n'importe quoi je manque de temps... 😔 (je travail je travail je sais que tu ne m'en voudras pas mais quand même ma clara désolééé ... 😘)"
     );
-    assert.equal(byDay(20).content, 'Ouvre le cadeau « betchise (grosse betchise) »');
+    assert.equal(byDay(20).content, 'ouvre le cadeau betchise');
     assert.equal(byDay(21).content, 'Ouvre le cadeau avec le code suivant : 860720931,16');
     assert.equal(byDay(23).content, 'Ouvre le code barre');
 

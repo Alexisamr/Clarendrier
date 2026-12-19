@@ -59,12 +59,9 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.match(byDay(10).couponTitle, /Spider-Man au ciné/i);
     assert.equal(
         byDay(19).content,
-        "Ton cadeau arrive, je te le passerai aujourd'hui dans la journée ! J'aimerais que tu l'ouvres uniquement quand on se sera quittés ❤️"
+        "Ton cadeau arrive, je te le passerai aujourd'hui dans la journée ! Ouvre celui avec écrit « Paff gou puff ou puff gou paff » (uniquement quand on se sera quittés ❤️)"
     );
-    assert.equal(
-        byDay(24).content,
-        "Lettre malo + photo de nous deux avec dedans 3 raison de pourquoi je t'aime (et enfaite y'en a partout dans la carte) + (jbl go 4)"
-    );
+    assert.equal(byDay(24).content, 'Ouvre le QR code');
 
     // Exact 'à faire' notes on days 2, 4, 19, and 24
     const todoDays = calendarData.filter((i) => i.cardNote === 'à faire').map((i) => i.day);
@@ -81,9 +78,9 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
         byDay(16).content,
         "Désolé j'ai fait n'importe quoi je manque de temps... 😔 (je travail je travail je sais que tu ne m'en voudras pas mais quand même ma clara désolééé ... 😘)"
     );
-    assert.equal(byDay(20).content, '');
-    assert.equal(byDay(21).content, '');
-    assert.equal(byDay(23).content, '');
+    assert.equal(byDay(20).content, 'Ouvre le cadeau « betchise (grosse betchise) »');
+    assert.equal(byDay(21).content, 'Ouvre le cadeau avec le code suivant : 860720931,16');
+    assert.equal(byDay(23).content, 'Ouvre le code barre');
 
     // Exact empty/unassigned days
     const emptyDays = calendarData.filter((i) => i.giftKind === 'empty').map((i) => i.day);

@@ -418,9 +418,9 @@ export const DAY_ASSIGNMENTS = {
 export const EMPTY_DAYS_CONTENT = {
     15: "Désolé j'ai fait n'importe quoi je manque de temps... 😔 (t'inquiète je te prépare des trucs sympa fait moi confiance)",
     16: "Désolé j'ai fait n'importe quoi je manque de temps... 😔 (je travail je travail je sais que tu ne m'en voudras pas mais quand même ma clara désolééé ... 😘)",
-    20: "",
-    21: "",
-    23: ""
+    20: "Ouvre le cadeau « betchise (grosse betchise) »",
+    21: "Ouvre le cadeau avec le code suivant : 860720931,16",
+    23: "Ouvre le code barre"
 };
 
 export const EMPTY_DAYS_DEV_SUMMARIES = {
@@ -808,7 +808,7 @@ export const SURPRISES_CATALOG = {
         devSummary: "Lettre",
         cardNote: "à faire",
         physicalTitle: "Lettre avec photo de nous deux",
-        content: "Ton cadeau arrive, je te le passerai aujourd'hui dans la journée ! J'aimerais que tu l'ouvres uniquement quand on se sera quittés ❤️"
+        content: "Ton cadeau arrive, je te le passerai aujourd'hui dans la journée ! Ouvre celui avec écrit « Paff gou puff ou puff gou paff » (uniquement quand on se sera quittés ❤️)"
     },
 
     physical_noel_24: {
@@ -817,7 +817,7 @@ export const SURPRISES_CATALOG = {
         devSummary: "Lettre + JBL",
         cardNote: "à faire",
         physicalTitle: "Lettre malo + photo de nous deux avec dedans 3 raison de pourquoi je t'aime (et enfaite y'en a partout dans la carte) + (jbl go 4)",
-        content: "Lettre malo + photo de nous deux avec dedans 3 raison de pourquoi je t'aime (et enfaite y'en a partout dans la carte) + (jbl go 4)"
+        content: "Ouvre le QR code"
     }
 };
 

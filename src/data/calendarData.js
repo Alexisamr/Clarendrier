@@ -419,7 +419,7 @@ export const EMPTY_DAYS_CONTENT = {
     15: "Désolé j'ai fait n'importe quoi je manque de temps... 😔 (t'inquiète je te prépare des trucs sympa fait moi confiance)",
     16: "Désolé j'ai fait n'importe quoi je manque de temps... 😔 (je travail je travail je sais que tu ne m'en voudras pas mais quand même ma clara désolééé ... 😘)",
     20: "ouvre le cadeau betchise",
-    21: "Ouvre le cadeau avec le code suivant : 860720931,16",
+    21: "ouvre le cadeau 860720931,16",
     23: "Ouvre le code barre"
 };
 

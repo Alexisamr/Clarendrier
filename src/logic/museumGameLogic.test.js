@@ -5,7 +5,8 @@ import {
     MUSEUM_CARTELS,
     MUSEUM_OBJECTIVE_CONFIG,
     MUSEUM_HALL_CARAVAN,
-    MUSEUM_LED_CONFIG
+    MUSEUM_LED_CONFIG,
+    MUSEUM_LEFT_BLOCKED_MESSAGE
 } from '../data/museumGameConfig.js';
 import {
     wrapLoopPosition,
@@ -63,6 +64,46 @@ test('walking a full circular loop returns cleanly to start and increments lap c
     }
     assert.equal(state.velocity, 0);
     assert.equal(state.isWalking, false);
+});
+
+test('invisible wall blocks going left only at start while allowing backtracking later in the visit', () => {
+    assert.equal(MUSEUM_LEFT_BLOCKED_MESSAGE, 'nan nan faut suivre le sens de la visite madame');
+
+    let state = createMuseumGameState(MUSEUM_LOOP_CONFIG);
+    for (let i = 0; i < 40; i++) {
+        state = stepMuseumPlayer(state, -1, 0.032, MUSEUM_LOOP_CONFIG);
+    }
+    assert.equal(state.playerPos, 0);
+    assert.equal(state.totalDistanceSigned, 0);
+    assert.equal(state.velocity, 0);
+    assert.equal(state.facing, 1);
+    assert.equal(state.isWalking, false);
+    assert.equal(state.hitLeftWall, true);
+
+    // After walking forward, walking left IS allowed freely until hitting the wall at 0
+    for (let i = 0; i < 30; i++) {
+        state = stepMuseumPlayer(state, 1, 0.032, MUSEUM_LOOP_CONFIG);
+    }
+    const posAfterRight = state.totalDistanceSigned;
+    assert.ok(posAfterRight > 120);
+
+    for (let i = 0; i < 15; i++) {
+        state = stepMuseumPlayer(state, -1, 0.032, MUSEUM_LOOP_CONFIG);
+    }
+    assert.ok(state.totalDistanceSigned < posAfterRight, 'Should be able to backtrack left after moving forward');
+    assert.ok(state.totalDistanceSigned > 0);
+    assert.equal(state.facing, -1);
+    assert.equal(state.hitLeftWall, false);
+
+    // Continuing left stops cleanly at the invisible wall at 0
+    for (let i = 0; i < 80; i++) {
+        state = stepMuseumPlayer(state, -1, 0.032, MUSEUM_LOOP_CONFIG);
+    }
+    assert.equal(state.totalDistanceSigned, 0);
+    assert.equal(state.playerPos, 0);
+    assert.equal(state.velocity, 0);
+    assert.equal(state.facing, 1);
+    assert.equal(state.hitLeftWall, true);
 });
 
 test('getLoopProgress maps circular loop coordinates to all 4 wings cleanly', () => {
@@ -206,19 +247,26 @@ test('MUSEUM_CARTELS contains 6 sequential museum plaques 01-06 with exact verba
 
     const [m1, m2, m3, m4, m5, m6] = MUSEUM_CARTELS;
 
+    assert.ok(m1.body.startsWith("Le rhinocéros qu'on a vu ensemble (oui ça commence à remonter un peu je sais) est un rhinocéros indien mâle."));
     assert.ok(m1.body.includes('(eh oui, ils étaient un peu cons à l\'époque)'));
+    assert.ok(m1.body.endsWith('de son vivant (alors que ma corne à moi est bien réelle).'));
     assert.ok(!m1.body.includes('rhinoresourcecenter'));
-    assert.ok(!m2.body.includes('Média indépendant'));
+    assert.equal(m2.title, 'Tyrannosaurus rex, un petit détail pas très glamour');
+    assert.ok(m2.body.includes('coprolithe'));
+    assert.ok(m2.body.includes('44 centimètres'));
+    assert.ok(m2.body.includes("un vrai doberman celui là jusqu'à manger 50% d'os"));
+    assert.ok(!m2.body.includes('calmar'));
     assert.ok(!m3.body.includes('fiche grande gal'));
     assert.ok(m3.body.startsWith("Cette énorme squellette de baleine franche australe avec ses faons tout aussi gigantesque (j'espère que tu t'en souviens quand même je le prendrai mal sinon)."));
     assert.ok(m3.body.includes('500 kg par couille (je peux pas rivaliser), soit 1% du poids de la baleine.'));
     assert.ok(m3.body.endsWith('rivaux (des vrai zhommes ça).'));
     assert.equal(m4.title, 'La grande allée, 500 mètres de passif-agressif');
     assert.ok(m4.body.startsWith("Aux deux bouts de la grande allée centrale du Jardin des Plantes"));
+    assert.ok(m4.body.includes("complètement rejeté par l'institution (le pauvre, alors qu'il avait raison ...).\n\nAlors, quand"));
     assert.ok(m4.body.endsWith("(cheh c'est bien mérité)."));
     assert.ok(m5.body.includes("celui d'un cheval (lui aussi on est censé l'avoir vu mais pour être honnête va falloir y retourner j'en ai aucun souvenir mince alors)."));
     assert.ok(m5.body.includes("l'ADN ancien (dcp si t'a suivi c'est la naissance de la paléogénétique)."));
-    assert.ok(m5.body.endsWith("(j'ai sacrément kiffé faire ces petits point culture anecdotiques)."));
+    assert.ok(m5.body.endsWith("(j'ai sacrément kiffé faire ces petits point culture anecdotiques) mais le meilleurs de tous est le suivant (le plus drôle en tout cas)."));
     assert.ok(m6.body.startsWith("Ce squelette géant (merci) du mammouth de Durfort"));
     assert.ok(m6.body.endsWith("dissuader la concurrence (ça c'est certain)."));
 
@@ -232,6 +280,9 @@ test('MUSEUM_CARTELS contains 6 sequential museum plaques 01-06 with exact verba
 
     const m1BodyParts = splitTextByScientificNames(m1.body, m1.scientificNames);
     assert.ok(m1BodyParts.some((p) => p.italic && p.text === 'Ceratotherium simum'));
+
+    const m2TitleParts = splitTextByScientificNames(m2.title, m2.scientificNames);
+    assert.deepEqual(m2TitleParts[0], { text: 'Tyrannosaurus rex', italic: true });
 
     const m5TitleParts = splitTextByScientificNames(m5.title, m5.scientificNames);
     assert.deepEqual(m5TitleParts[0], { text: 'Equus quagga quagga', italic: true });

@@ -17,7 +17,8 @@ import {
     MUSEUM_CARTELS,
     MUSEUM_OBJECTIVE_CONFIG,
     MUSEUM_HALL_CARAVAN,
-    MUSEUM_LED_CONFIG
+    MUSEUM_LED_CONFIG,
+    MUSEUM_LEFT_BLOCKED_MESSAGE
 } from '../data/museumGameConfig.js';
 import {
     createMuseumGameState,
@@ -128,10 +129,6 @@ export function launchFullscreenMuseumGame(item) {
                 </svg>
             </button>
 
-            <button type="button" class="museum-interact-btn" data-role="interact-btn" hidden aria-label="Lire">
-                <span class="museum-interact-label" data-role="interact-label">Lire</span>
-            </button>
-
             <button type="button" class="museum-nav-btn" data-dir="1" aria-label="Marcher vers la droite">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="9 18 15 12 9 6"></polyline>
@@ -139,8 +136,10 @@ export function launchFullscreenMuseumGame(item) {
             </button>
         </div>
 
+        <p class="museum-direction-toast" data-role="direction-toast" role="status" aria-live="polite"></p>
+
         <p class="museum-control-hint" data-role="control-hint">
-            Maintiens gauche ou droite pour avancer · Approche-toi d'une plaque pour la lire
+            Approche-toi d'une plaque et appuie dessus pour la lire
         </p>
 
         <div class="museum-cartel-backdrop" data-role="cartel-backdrop" hidden>
@@ -163,8 +162,7 @@ export function launchFullscreenMuseumGame(item) {
     const minimapCtx = minimapCanvas.getContext('2d');
     const wingLabelEl = museumUi.querySelector('[data-role="wing-label"]');
     const cartelCountEl = museumUi.querySelector('[data-role="cartel-count"]');
-    const interactBtn = museumUi.querySelector('[data-role="interact-btn"]');
-    const interactLabelEl = museumUi.querySelector('[data-role="interact-label"]');
+    const directionToastEl = museumUi.querySelector('[data-role="direction-toast"]');
     const controlHintEl = museumUi.querySelector('[data-role="control-hint"]');
     const navLeftBtn = museumUi.querySelector('[data-dir="-1"]');
     const navRightBtn = museumUi.querySelector('[data-dir="1"]');
@@ -194,9 +192,27 @@ export function launchFullscreenMuseumGame(item) {
     let pointerDownPos = null;
     let lastMinimapWing = '';
     let lastVisitedCount = -1;
-    let lastNearCartelId = null;
     let lastMinimapPos = -9999;
     let lastMinimapVisited = -1;
+    let directionToastTimer = null;
+    let lastHitLeftWall = false;
+
+    function showLeftBlockedToast() {
+        if (!directionToastEl) return;
+        directionToastEl.textContent = MUSEUM_LEFT_BLOCKED_MESSAGE;
+        directionToastEl.classList.remove('is-visible');
+        void directionToastEl.offsetWidth;
+        directionToastEl.classList.add('is-visible');
+        if (controlHintEl) controlHintEl.classList.add('is-hidden');
+        navLeftBtn.classList.remove('is-blocked');
+        void navLeftBtn.offsetWidth;
+        navLeftBtn.classList.add('is-blocked');
+        if (directionToastTimer) clearTimeout(directionToastTimer);
+        directionToastTimer = setTimeout(() => {
+            if (directionToastEl) directionToastEl.classList.remove('is-visible');
+            directionToastTimer = null;
+        }, 2800);
+    }
 
     function resizeCanvases() {
         const nextW = window.innerWidth;
@@ -235,7 +251,7 @@ export function launchFullscreenMuseumGame(item) {
         canvasHoldDir = 0;
         canvasPointerId = null;
         pointerDownPos = null;
-        navLeftBtn.classList.remove('is-pressed');
+        navLeftBtn.classList.remove('is-pressed', 'is-blocked');
         navRightBtn.classList.remove('is-pressed');
     }
 
@@ -303,7 +319,6 @@ export function launchFullscreenMuseumGame(item) {
 
         cartelBackdrop.hidden = false;
         if (cartelScrollEl) cartelScrollEl.scrollTop = 0;
-        interactBtn.hidden = true;
         if (controlHintEl) controlHintEl.classList.add('is-hidden');
 
         syncDataAttributes();
@@ -377,7 +392,11 @@ export function launchFullscreenMuseumGame(item) {
 
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'q' || e.key === 'Q') {
             keys.left = true;
-            hasMovedOnce = true;
+            if (state.totalDistanceSigned <= 0.5 && !e.repeat) {
+                showLeftBlockedToast();
+            } else if (state.totalDistanceSigned > 0.5) {
+                hasMovedOnce = true;
+            }
         } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
             keys.right = true;
             hasMovedOnce = true;
@@ -401,6 +420,10 @@ export function launchFullscreenMuseumGame(item) {
             if (state.activeCartelId) return;
             e.preventDefault();
             buttonDir = dir;
+            if (dir < 0 && state.totalDistanceSigned <= 0.5) {
+                showLeftBlockedToast();
+                return;
+            }
             hasMovedOnce = true;
             btn.classList.add('is-pressed');
         };
@@ -447,7 +470,11 @@ export function launchFullscreenMuseumGame(item) {
         canvasPointerId = e.pointerId;
         pointerDownPos = { x, y };
         canvasHoldDir = x >= width * 0.5 ? 1 : -1;
-        hasMovedOnce = true;
+        if (canvasHoldDir < 0 && state.totalDistanceSigned <= 0.5) {
+            showLeftBlockedToast();
+        } else {
+            hasMovedOnce = true;
+        }
     };
 
     const onCanvasPointerMove = (e) => {
@@ -456,6 +483,7 @@ export function launchFullscreenMuseumGame(item) {
         const x = e.clientX - rect.left;
         if (pointerDownPos && Math.abs(x - width * 0.5) > 22) {
             canvasHoldDir = x >= width * 0.5 ? 1 : -1;
+            if (canvasHoldDir > 0) hasMovedOnce = true;
         }
     };
 
@@ -464,13 +492,6 @@ export function launchFullscreenMuseumGame(item) {
             canvasPointerId = null;
             canvasHoldDir = 0;
             pointerDownPos = null;
-        }
-    };
-
-    const onInteractClick = () => {
-        if (nearestCartel && !state.activeCartelId) {
-            interactBtn.blur();
-            openCartelModal(nearestCartel.cartel);
         }
     };
 
@@ -484,7 +505,6 @@ export function launchFullscreenMuseumGame(item) {
         clearHeldInputs();
     };
 
-    interactBtn.addEventListener('click', onInteractClick);
     cartelCloseBtn.addEventListener('click', closeCartelModal);
     cartelBackdrop.addEventListener('click', onBackdropClick);
     canvas.addEventListener('pointerdown', onCanvasPointerDown);
@@ -511,18 +531,6 @@ export function launchFullscreenMuseumGame(item) {
             cartelCountEl.textContent = `${visitedCount} / ${MUSEUM_CARTELS.length}`;
         }
 
-        const nearId = nearestCartel && !state.activeCartelId ? nearestCartel.cartel.id : null;
-        if (nearId !== lastNearCartelId) {
-            lastNearCartelId = nearId;
-            if (nearId && nearestCartel) {
-                interactLabelEl.textContent = 'Lire';
-                interactBtn.setAttribute('aria-label', 'Lire');
-                interactBtn.hidden = false;
-            } else {
-                interactBtn.hidden = true;
-            }
-        }
-
         if (hasMovedOnce && controlHintEl && !controlHintEl.classList.contains('is-hidden')) {
             controlHintEl.classList.add('is-hidden');
         }
@@ -536,9 +544,13 @@ export function launchFullscreenMuseumGame(item) {
         lastTime = now;
         elapsed += dt;
 
-        // 1. Mise à jour simulation (boucle circulaire + Alexis qui suit Clara)
+        // 1. Mise à jour simulation (boucle circulaire + mur invisible au départ + Alexis qui suit Clara)
         const moveDir = getActiveMoveDirection();
         state = stepMuseumPlayer(state, moveDir, dt, MUSEUM_LOOP_CONFIG);
+        if (state.hitLeftWall && !lastHitLeftWall) {
+            showLeftBlockedToast();
+        }
+        lastHitLeftWall = Boolean(state.hitLeftWall);
         nearestCartel = findNearestCartel(
             state.playerPos,
             MUSEUM_CARTELS,
@@ -642,11 +654,14 @@ export function launchFullscreenMuseumGame(item) {
     setActiveGameCleanup(() => {
         isRunning = false;
         if (animId) cancelAnimationFrame(animId);
+        if (directionToastTimer) {
+            clearTimeout(directionToastTimer);
+            directionToastTimer = null;
+        }
         clearHeldInputs();
 
         unbindLeftBtn();
         unbindRightBtn();
-        interactBtn.removeEventListener('click', onInteractClick);
         cartelCloseBtn.removeEventListener('click', closeCartelModal);
         cartelBackdrop.removeEventListener('click', onBackdropClick);
         canvas.removeEventListener('pointerdown', onCanvasPointerDown);

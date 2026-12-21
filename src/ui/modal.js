@@ -368,22 +368,47 @@ function renderSnowglobeModalContent(item, hasWon) {
 }
 
 function renderMuseumGalleryModalContent(item, hasWon) {
+    const introWrap = document.createElement('div');
+    introWrap.className = 'museum-intro-wrap';
+
+    const messageEl = document.createElement('p');
+    messageEl.className = 'modal-physical-message museum-intro-message';
+    messageEl.textContent = item.content || '';
+
+    const unlockBtn = document.createElement('button');
+    unlockBtn.type = 'button';
+    unlockBtn.className = 'museum-unlock-btn';
+    unlockBtn.dataset.testid = 'museum-unlock-btn';
+    unlockBtn.textContent = item.unlockLabel || 'Débloquer le jeu';
+
     const launchBox = document.createElement('div');
     launchBox.className = 'museum-launch-box';
+    launchBox.hidden = true;
     launchBox.innerHTML = `
             <div class="museum-launch-arch" aria-hidden="true"></div>
             <div class="game-launch-content">
-                <span class="game-launch-tag">${item.gameSubtitle}</span>
+                ${item.gameSubtitle ? `<span class="game-launch-tag">${item.gameSubtitle}</span>` : ''}
                 <h3 class="game-launch-title">${item.gameTitle}</h3>
                 <div class="game-launch-cta">
                     <span>${hasWon ? '↺ Retourner dans la galerie' : '▶ Entrer dans le Muséum'}</span>
                 </div>
             </div>
         `;
+
     launchBox.addEventListener('click', () => {
         closeModal();
         launchGameExperience('museum_gallery', item);
     });
+
+    unlockBtn.addEventListener('click', () => {
+        introWrap.hidden = true;
+        launchBox.hidden = false;
+        launchBox.classList.add('is-revealed');
+    });
+
+    introWrap.appendChild(messageEl);
+    introWrap.appendChild(unlockBtn);
+    modalBody.appendChild(introWrap);
     modalBody.appendChild(launchBox);
 }
 

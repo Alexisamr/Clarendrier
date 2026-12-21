@@ -730,8 +730,9 @@ export const SURPRISES_CATALOG = {
         game: "museum_gallery",
         devSummary: "Jeu Muséum",
         gameTitle: "La Grande Galerie de l'Évolution",
-        gameSubtitle: "Premier rendez-vous • Muséum de Paris",
-        content: ""
+        gameSubtitle: "",
+        unlockLabel: "Débloquer le jeu",
+        content: "Déjà 1 an, 1 mois et 5 jours que nous y sommes allés tous les deux et nous y retournons bientôt promis. Pour patienter, je t'ai refait la grande galerie de l'évolution à ma façon 😊"
     },
 
     physical_chocolats: {

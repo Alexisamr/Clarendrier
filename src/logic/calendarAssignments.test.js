@@ -28,6 +28,13 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     assert.equal(byDay(17).surpriseKey, 'lucky_wheel');
     assert.equal(byDay(18).surpriseKey, 'holiday_snowglobe');
     assert.equal(byDay(22).surpriseKey, 'museum_gallery');
+    assert.equal(
+        byDay(22).content,
+        "Déjà 1 an, 1 mois et 5 jours que nous y sommes allés tous les deux et nous y retournons bientôt promis. Pour patienter, je t'ai refait la grande galerie de l'évolution à ma façon 😊"
+    );
+    assert.equal(byDay(22).gameTitle, "La Grande Galerie de l'Évolution");
+    assert.equal(byDay(22).gameSubtitle, '');
+    assert.equal(byDay(22).unlockLabel, 'Débloquer le jeu');
 
     // Day 11 Pim'sMap exact copy and URL
     assert.equal(byDay(11).linkUrl, 'https://pimsmappp.vercel.app');

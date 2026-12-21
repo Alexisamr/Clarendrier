@@ -35,6 +35,9 @@ export const MUSEUM_LOOP_CONFIG = {
     ]
 };
 
+/** Message affiché si Clara essaie d'aller à gauche (sens inverse de la visite) */
+export const MUSEUM_LEFT_BLOCKED_MESSAGE = 'nan nan faut suivre le sens de la visite madame';
+
 /**
  * ----------------------------------------------------------------------------
  * PLAQUES & PANNEAUX CONSULTABLES LE LONG DE LA COURSIVE (6 AU TOTAL)
@@ -52,9 +55,9 @@ export const MUSEUM_CARTELS = [
         loopPosition: 360,
         title: 'Rhinoceros unicornis, un animal à la corne empruntée',
         body:
-            "Le rhinocéros qu'on a vu ensemble est un rhinocéros indien mâle. Sa corne d'origine, usée contre les barreaux de sa cage à Versailles, n'avait pas pu pousser normalement.\n\n" +
+            "Le rhinocéros qu'on a vu ensemble (oui ça commence à remonter un peu je sais) est un rhinocéros indien mâle. Sa corne d'origine, usée contre les barreaux de sa cage à Versailles, n'avait pas pu pousser normalement.\n\n" +
             "Les taxidermistes (les spécialistes qui préparent et naturalisent les animaux morts pour les exposer) l'ont donc remplacée par la longue corne d'un rhinocéros blanc d'Afrique (Ceratotherium simum), sans le savoir (eh oui, ils étaient un peu cons à l'époque).\n\n" +
-            "Cette corne d'une autre espèce est restée en place jusqu'à la restauration de 1992, où on l'a remplacée par un moulage de corne d'Indien, plus petit que celui de l'animal lui-même. Autrement dit, ce que l'on voit aujourd'hui n'est pas non plus la corne qu'il avait de son vivant.",
+            "Cette corne d'une autre espèce est restée en place jusqu'à la restauration de 1992, où on l'a remplacée par un moulage de corne d'Indien, plus petit que celui de l'animal lui-même. Autrement dit, ce que l'on voit aujourd'hui n'est pas non plus la corne qu'il avait de son vivant (alors que ma corne à moi est bien réelle).",
         scientificNames: ['Rhinoceros unicornis', 'Ceratotherium simum'],
         visualKind: 'panel'
     },
@@ -63,12 +66,12 @@ export const MUSEUM_CARTELS = [
         number: '02',
         kind: 'museum',
         loopPosition: 1160,
-        title: 'Architeuthis sanctipauli, Wheke le calmar géant',
+        title: 'Tyrannosaurus rex, un petit détail pas très glamour',
         body:
-            "Wheke, qui signifie « calmar » en maori, a été pêché en janvier 2000 au large de la Nouvelle-Zélande, à 615 mètres de profondeur.\n\n" +
-            "Plutôt que de le conserver dans l'alcool ou le formol comme les autres musées du monde, le Muséum l'a plastiné : l'eau, le formol et l'alcool ont été remplacés par une résine durcissante, au prix de deux ans et demi de travail. Il a fallu reconstituer 300 ventouses abîmées par le formol et fabriquer de faux yeux, seul le bec est d'origine.\n\n" +
-            "C'est le premier calmar géant plastiné au monde, alors que les premières images de l'espèce dans son milieu naturel ne datent que de 2004.",
-        scientificNames: ['Architeuthis sanctipauli'],
+            "On connaît tous le T. rex comme le roi ultra impressionnant des dinosaures, avec sa mâchoire capable de broyer des os (et ses petits bras ridicules). Mais ce qu'on retient moins, c'est ce qu'il laissait derrière lui.\n\n" +
+            "En 1998, des paléontologues ont étudié un coprolithe (un caca fossilisé, oui oui) attribué au T. rex de 44 centimètres de long, rempli d'éclats d'os broyés (un vrai doberman celui là jusqu'à manger 50% d'os, ça devait pas être très agréable à la sortie). Un autre, baptisé « Barnum », atteint même 67,5 cm pour plus de 9 kg.\n\n" +
+            "Comme quoi même le plus terrifiant des prédateurs faisait surtout des records dans la mauvaise catégorie (et toi, t'as de la chance que je ne fasse pas ça non plus).",
+        scientificNames: ['Tyrannosaurus rex'],
         visualKind: 'lectern'
     },
     {
@@ -92,8 +95,8 @@ export const MUSEUM_CARTELS = [
         title: 'La grande allée, 500 mètres de passif-agressif',
         body:
             "Aux deux bouts de la grande allée centrale du Jardin des Plantes (tu sais, là où on a fait 2 allers-retours comme des cons en courant pour trouver l'entrée de la galerie), deux statues sont censées se faire face... sauf que ce n'est pas le cas. Côté Grande Galerie, Buffon, l'ancien patron du lieu, regarde fièrement son jardin. Mais 500 mètres plus loin, côté Seine, le scientifique Jean-Baptiste de Lamarck lui tourne carrément le dos pour regarder la rue.\n\n" +
-            "Ce n'est pas une erreur d'installation : de son vivant, Lamarck a été le premier à proposer une vraie théorie de l'évolution, bien avant Darwin, ce qui lui a valu les moqueries et le mépris de ses collègues du Muséum. Il a fini sa vie seul, aveugle et ruiné, complètement rejeté par l'institution.\n\n" +
-            "Alors (le pauvre, alors qu'il avait raison ...), quand on a finalement décidé de lui ériger une statue un siècle plus tard, on a glissé une petite vengeance à l'arrière de son socle pile face au parc et aux bâtiments des chercheurs en y gravant cette phrase de sa fille : « La postérité vous admirera, elle vous vengera, mon père. » Un immense « je vous l'avais bien dit » en bronze, posé là pour l'éternité (cheh c'est bien mérité).",
+            "Ce n'est pas une erreur d'installation : de son vivant, Lamarck a été le premier à proposer une vraie théorie de l'évolution, bien avant Darwin, ce qui lui a valu les moqueries et le mépris de ses collègues du Muséum. Il a fini sa vie seul, aveugle et ruiné, complètement rejeté par l'institution (le pauvre, alors qu'il avait raison ...).\n\n" +
+            "Alors, quand on a finalement décidé de lui ériger une statue un siècle plus tard, on a glissé une petite vengeance à l'arrière de son socle pile face au parc et aux bâtiments des chercheurs en y gravant cette phrase de sa fille : « La postérité vous admirera, elle vous vengera, mon père. » Un immense « je vous l'avais bien dit » en bronze, posé là pour l'éternité (cheh c'est bien mérité).",
         scientificNames: [],
         visualKind: 'lectern'
     },
@@ -106,7 +109,7 @@ export const MUSEUM_CARTELS = [
         body:
             "Le quagga est une sorte de zèbre à moitié rayé : l'avant de son corps portait des rayures brunes de zèbre, alors que l'arrière ressemblait plutôt à celui d'un cheval (lui aussi on est censé l'avoir vu mais pour être honnête va falloir y retourner j'en ai aucun souvenir mince alors).\n\n" +
             "Éteint en 1883, il a fourni en 1984 deux fragments d'ADN mitochondrial (229 paires de nucléotides) extraits d'un muscle séché conservé en musée, avec 12 substitutions par rapport au zèbre de montagne, soit une divergence estimée à 3-4 millions d'années. C'est la première analyse d'ADN d'un animal éteint, et elle a lancé le domaine de l'ADN ancien (dcp si t'a suivi c'est la naissance de la paléogénétique).\n\n" +
-            "Une étude de 2005 a ensuite montré qu'il s'est séparé très récemment du zèbre des plaines, probablement lors de l'avant-dernier maximum glaciaire. Ses rayures ont donc disparu en un temps géologiquement très court (j'ai sacrément kiffé faire ces petits point culture anecdotiques).",
+            "Une étude de 2005 a ensuite montré qu'il s'est séparé très récemment du zèbre des plaines, probablement lors de l'avant-dernier maximum glaciaire. Ses rayures ont donc disparu en un temps géologiquement très court (j'ai sacrément kiffé faire ces petits point culture anecdotiques) mais le meilleurs de tous est le suivant (le plus drôle en tout cas).",
         scientificNames: ['Equus quagga quagga'],
         visualKind: 'panel'
     },

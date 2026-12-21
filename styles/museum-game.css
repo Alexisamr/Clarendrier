@@ -2,6 +2,70 @@
    JEU CASE 22 — LA GRANDE GALERIE DE L'ÉVOLUTION (MUSÉUM DE PARIS)
    ============================================================================ */
 
+/* --- Étape 1 modale 22 décembre : message + bouton de déblocage --- */
+.museum-intro-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 6px 4px 4px;
+}
+
+.museum-intro-wrap[hidden] {
+    display: none;
+}
+
+.museum-intro-message {
+    margin: 0;
+    text-align: center;
+    line-height: 1.55;
+}
+
+.museum-unlock-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 210px;
+    padding: 14px 26px;
+    border-radius: 16px;
+    border: 1.5px solid rgba(218, 178, 114, 0.72);
+    background: linear-gradient(145deg, #3A2A1D 0%, #261B13 60%, #1A120C 100%);
+    color: #FBF3E2;
+    font-family: var(--font-sans);
+    font-size: 0.98rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 12px 26px -8px rgba(24, 16, 10, 0.38);
+    transition: transform 0.18s var(--ease-out-expo), box-shadow 0.18s ease;
+}
+
+@media (hover: hover) {
+    .museum-unlock-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 32px -8px rgba(24, 16, 10, 0.48);
+    }
+}
+
+.museum-unlock-btn:active {
+    transform: scale(0.97);
+}
+
+@keyframes museumLaunchReveal {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
 /* --- Carte de lancement dans la modale du 22 décembre --- */
 .museum-launch-box {
     margin-top: 18px;
@@ -17,6 +81,14 @@
     color: var(--white);
     box-shadow: 0 16px 34px -6px rgba(24, 16, 10, 0.36);
     transition: transform 0.18s var(--ease-out-expo), box-shadow 0.18s ease;
+}
+
+.museum-launch-box[hidden] {
+    display: none;
+}
+
+.museum-launch-box.is-revealed {
+    animation: museumLaunchReveal 0.34s var(--ease-out-expo) both;
 }
 
 @media (hover: hover) {
@@ -162,59 +234,44 @@
     border-color: #F5D58E;
 }
 
-.museum-interact-btn {
-    pointer-events: auto;
-    margin: 0 auto;
-    min-height: 46px;
-    padding: 10px 16px;
+.museum-direction-toast {
+    position: absolute;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 16px) + 84px);
+    transform: translate(-50%, 8px);
+    margin: 0;
+    padding: 9px 16px;
+    max-width: min(90vw, 420px);
     border-radius: 12px;
-    border: 1.5px solid #E5C17B;
-    background: rgba(250, 243, 229, 0.96);
-    color: #23180F;
+    border: 1px solid rgba(229, 193, 123, 0.72);
+    background: rgba(24, 17, 12, 0.92);
+    color: #FBF1DC;
+    text-align: center;
     font-family: var(--font-sans);
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    white-space: nowrap;
-    box-shadow: 0 10px 26px rgba(10, 7, 4, 0.48);
-    transition: transform 0.16s ease, background-color 0.16s ease;
+    font-size: 0.86rem;
+    font-weight: 500;
+    line-height: 1.35;
+    box-shadow: 0 10px 26px rgba(8, 5, 3, 0.48);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s var(--ease-out-expo);
 }
 
-.museum-interact-btn[hidden] {
-    display: none;
+.museum-direction-toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
 }
 
-.museum-interact-btn:hover {
-    background: #FFFBF2;
-    transform: translateY(-1px);
+@keyframes museumBlockedNudge {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    60% { transform: translateX(4px); }
+    80% { transform: translateX(-2px); }
 }
 
-.museum-interact-btn:active {
-    transform: scale(0.96);
-}
-
-.museum-interact-key {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 5px;
-    border: 1px solid rgba(58, 40, 24, 0.32);
-    background: rgba(197, 155, 95, 0.22);
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: #3A2718;
-}
-
-@media (max-width: 639px) {
-    .museum-interact-key {
-        display: none;
-    }
+.museum-nav-btn.is-blocked {
+    animation: museumBlockedNudge 0.34s ease;
+    border-color: rgba(235, 132, 118, 0.72);
 }
 
 .museum-control-hint {

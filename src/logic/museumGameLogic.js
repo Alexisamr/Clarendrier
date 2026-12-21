@@ -103,13 +103,15 @@ export function createMuseumGameState(config = MUSEUM_LOOP_CONFIG) {
         lapsCompleted: 0,
         visitedCartelIds: [],
         activeCartelId: null,
-        objectiveCompleted: false
+        objectiveCompleted: false,
+        hitLeftWall: false
     };
 }
 
 /**
  * Fait avancer la simulation d'un pas de temps `dt` (borné à 0.05s max).
- * `moveDir` ∈ [-1, 1] (ex: -1 gauche, 0 arrêt, +1 droite).
+ * `moveDir` ∈ [-1, 1] : marche libre dans les deux sens pendant la visite,
+ * mais un mur invisible au départ (`totalDistanceSigned === 0`) empêche de reculer avant le début.
  */
 export function stepMuseumPlayer(state, moveDir, rawDt, config = MUSEUM_LOOP_CONFIG) {
     const dt = Math.min(Math.max(rawDt || 0, 0), 0.05);
@@ -122,21 +124,34 @@ export function stepMuseumPlayer(state, moveDir, rawDt, config = MUSEUM_LOOP_CON
     const accelRate = Math.abs(targetVel) > 1 ? 11.5 : 14.0;
     const blend = 1 - Math.exp(-accelRate * dt);
     const nextVelocity = state.velocity + (targetVel - state.velocity) * blend;
-    const effectiveVel = Math.abs(nextVelocity) < 3.5 && Math.abs(targetVel) < 1 ? 0 : nextVelocity;
+    let effectiveVel = Math.abs(nextVelocity) < 3.5 && Math.abs(targetVel) < 1 ? 0 : nextVelocity;
 
-    const dx = effectiveVel * dt;
-    const nextTotalSigned = state.totalDistanceSigned + dx;
+    const rawDx = effectiveVel * dt;
+    let nextTotalSigned = state.totalDistanceSigned + rawDx;
+    let hitLeftWall = false;
+
+    // Mur invisible uniquement au point de départ (0)
+    if (nextTotalSigned <= 0) {
+        hitLeftWall = rawDx < -0.05 || (state.totalDistanceSigned <= 0.5 && clampedDir < -0.05);
+        nextTotalSigned = 0;
+        if (effectiveVel < 0) effectiveVel = 0;
+    }
+
+    const effectiveDx = nextTotalSigned - state.totalDistanceSigned;
     const nextPlayerPos = wrapLoopPosition(nextTotalSigned, loopLength);
-    const nextFacing = clampedDir > 0.08 ? 1 : (clampedDir < -0.08 ? -1 : state.facing);
-    const isWalking = Math.abs(effectiveVel) > 10;
+    let nextFacing = clampedDir > 0.08 ? 1 : (clampedDir < -0.08 ? -1 : state.facing);
+    if (hitLeftWall && nextTotalSigned === 0) {
+        nextFacing = 1;
+    }
+    const isWalking = Math.abs(effectiveVel) > 10 && Math.abs(effectiveDx) > 0.001;
 
     // Cycle de marche strictement synchronisé à la distance parcourue (aucun patinage)
     const strideRadPerPx = 0.048;
     const nextWalkCycle = isWalking
-        ? state.walkCycle + Math.abs(dx) * strideRadPerPx
+        ? state.walkCycle + Math.abs(effectiveDx) * strideRadPerPx
         : state.walkCycle + dt * 1.1;
 
-    // Compteur de tours complets réalisés dans un sens ou dans l'autre
+    // Compteur de tours complets réalisés
     const prevLapBucket = Math.floor(Math.abs(state.totalDistanceSigned) / loopLength);
     const nextLapBucket = Math.floor(Math.abs(nextTotalSigned) / loopLength);
     const lapsCompleted = Math.max(state.lapsCompleted, nextLapBucket, prevLapBucket);
@@ -166,7 +181,8 @@ export function stepMuseumPlayer(state, moveDir, rawDt, config = MUSEUM_LOOP_CON
         companionFacing,
         companionWalkCycle: nextCompanionWalkCycle,
         companionIsWalking,
-        lapsCompleted
+        lapsCompleted,
+        hitLeftWall
     };
 }
 

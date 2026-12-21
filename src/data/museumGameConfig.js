@@ -66,11 +66,11 @@ export const MUSEUM_CARTELS = [
         number: '02',
         kind: 'museum',
         loopPosition: 1160,
-        title: 'Tyrannosaurus rex, un petit détail pas très glamour',
+        title: 'Tyrannosaurus rex, un record pas très glamour',
         body:
-            "On connaît tous le T. rex comme le roi ultra impressionnant des dinosaures, avec sa mâchoire capable de broyer des os (et ses petits bras ridicules). Mais ce qu'on retient moins, c'est ce qu'il laissait derrière lui.\n\n" +
-            "En 1998, des paléontologues ont étudié un coprolithe (un caca fossilisé, oui oui) attribué au T. rex de 44 centimètres de long, rempli d'éclats d'os broyés (un vrai doberman celui là jusqu'à manger 50% d'os, ça devait pas être très agréable à la sortie). Un autre, baptisé « Barnum », atteint même 67,5 cm pour plus de 9 kg.\n\n" +
-            "Comme quoi même le plus terrifiant des prédateurs faisait surtout des records dans la mauvaise catégorie (et toi, t'as de la chance que je ne fasse pas ça non plus).",
+            "On connaît tous le T. rex comme le roi des dinosaures, capable de broyer des proies entières avec sa mâchoire géante (et ses petits bras ridicules). Mais ce qu'on raconte moins, c'est qu'on a aussi retrouvé ses crottes fossilisées, appelées des coprolithes.\n\n" +
+            "En analysant l'un d'eux, long de 44 centimètres, des chercheurs ont découvert qu'il était rempli de morceaux d'os broyés (un vrai doberman celui là jusqu'à manger 50% d'os). Autrement dit, il ne mangeait pas que la viande : il croquait carrément les os de ses proies… ça devait pas être très agréable à la sortie.\n\n" +
+            "Et ce n'est même pas le plus gros ! Un autre caca fossilisé de T. rex, baptisé « Barnum », mesure 67,5 cm pour plus de 9 kg : c'est carrément le record du monde. Comme quoi, je ne suis malheureusement plus le détenteur du record ...",
         scientificNames: ['Tyrannosaurus rex'],
         visualKind: 'lectern'
     },

@@ -251,10 +251,11 @@ test('MUSEUM_CARTELS contains 6 sequential museum plaques 01-06 with exact verba
     assert.ok(m1.body.includes('(eh oui, ils étaient un peu cons à l\'époque)'));
     assert.ok(m1.body.endsWith('de son vivant (alors que ma corne à moi est bien réelle).'));
     assert.ok(!m1.body.includes('rhinoresourcecenter'));
-    assert.equal(m2.title, 'Tyrannosaurus rex, un petit détail pas très glamour');
-    assert.ok(m2.body.includes('coprolithe'));
+    assert.equal(m2.title, 'Tyrannosaurus rex, un record pas très glamour');
+    assert.ok(m2.body.includes('coprolithes'));
     assert.ok(m2.body.includes('44 centimètres'));
     assert.ok(m2.body.includes("un vrai doberman celui là jusqu'à manger 50% d'os"));
+    assert.ok(m2.body.endsWith('Comme quoi, je ne suis malheureusement plus le détenteur du record ...'));
     assert.ok(!m2.body.includes('calmar'));
     assert.ok(!m3.body.includes('fiche grande gal'));
     assert.ok(m3.body.startsWith("Cette énorme squellette de baleine franche australe avec ses faons tout aussi gigantesque (j'espère que tu t'en souviens quand même je le prendrai mal sinon)."));

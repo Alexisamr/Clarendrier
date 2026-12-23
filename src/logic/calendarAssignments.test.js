@@ -68,7 +68,10 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
         byDay(19).content,
         "Ton cadeau arrive, je te le passerai aujourd'hui dans la journée ! Ouvre celui avec écrit « Paff gou puff ou puff gou paff » (uniquement quand on se sera quittés ❤️)"
     );
-    assert.equal(byDay(24).content, 'Ouvre le QR code');
+    assert.equal(
+        byDay(24).content,
+        "Joyeux réveillon de noël mon cœur 🎄. Je t'invite maintenant à ouvrir le plus petit cadeau des trois (celui qui est exécrablement mal emballé ... désoléééééé) 😊"
+    );
 
     // Exact 'à faire' notes on days 2, 4, 19, and 24
     const todoDays = calendarData.filter((i) => i.cardNote === 'à faire').map((i) => i.day);

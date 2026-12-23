@@ -818,7 +818,7 @@ export const SURPRISES_CATALOG = {
         devSummary: "Lettre + JBL",
         cardNote: "à faire",
         physicalTitle: "Lettre malo + photo de nous deux avec dedans 3 raison de pourquoi je t'aime (et enfaite y'en a partout dans la carte) + (jbl go 4)",
-        content: "Ouvre le QR code"
+        content: "Joyeux réveillon de noël mon cœur 🎄. Je t'invite maintenant à ouvrir le plus petit cadeau des trois (celui qui est exécrablement mal emballé ... désoléééééé) 😊"
     }
 };
 

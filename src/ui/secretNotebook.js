@@ -7,7 +7,11 @@
  */
 
 import { SURPRISES_CATALOG, UI_TEXTS } from '../data/calendarData.js';
-import { isDevAccessCodeValid } from '../logic/devAccessLogic.js';
+import {
+    DEV_ACCESS_WARNING_MESSAGE,
+    isDevAccessCodeValid,
+    shouldShowDevAccessWarning
+} from '../logic/devAccessLogic.js';
 import {
     fetchMergedQuizAnswers,
     getLocalQuizAnswersList,
@@ -216,17 +220,38 @@ export function openSecretDevAccessModal() {
     input.setAttribute('aria-label', 'Code');
     input.dataset.testid = 'dev-code-input';
 
+    const warningEl = document.createElement('p');
+    warningEl.className = 'dev-code-warning';
+    warningEl.dataset.testid = 'dev-code-warning';
+    warningEl.setAttribute('role', 'alert');
+    warningEl.setAttribute('aria-live', 'polite');
+    warningEl.hidden = true;
+
+    let wrongAttempts = 0;
+
     const tryUnlock = (shakeOnWrong) => {
         if (isDevAccessCodeValid(input.value)) {
+            wrongAttempts = 0;
+            warningEl.hidden = true;
             input.blur();
             openSecretAnswersModal();
             return true;
         }
         if (shakeOnWrong) {
+            if (input.value.trim().length > 0) {
+                wrongAttempts += 1;
+            }
             input.classList.remove('is-wrong');
             void input.offsetWidth;
             input.classList.add('is-wrong');
             input.value = '';
+            if (shouldShowDevAccessWarning(wrongAttempts)) {
+                warningEl.textContent = DEV_ACCESS_WARNING_MESSAGE;
+                warningEl.hidden = false;
+                warningEl.classList.remove('is-shaking');
+                void warningEl.offsetWidth;
+                warningEl.classList.add('is-shaking');
+            }
         }
         return false;
     };
@@ -241,6 +266,7 @@ export function openSecretDevAccessModal() {
     });
 
     form.appendChild(input);
+    form.appendChild(warningEl);
     modalBody.appendChild(form);
     modalBody.scrollTop = 0;
     modalOverlay.classList.add('active');

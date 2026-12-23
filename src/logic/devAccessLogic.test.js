@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEV_ACCESS_CODE, GATE_ADMIN_PASSWORDS } from '../data/calendarData.js';
-import { isDevAccessCodeValid } from './devAccessLogic.js';
+import {
+    DEV_ACCESS_WARNING_MESSAGE,
+    isDevAccessCodeValid,
+    shouldShowDevAccessWarning
+} from './devAccessLogic.js';
 
 test('Dev access code accepts strictly 5768 and rejects all other inputs', () => {
     assert.equal(DEV_ACCESS_CODE, '5768');
@@ -23,4 +27,14 @@ test('Dev access code accepts strictly 5768 and rejects all other inputs', () =>
     assert.equal(isDevAccessCodeValid('   '), false);
     assert.equal(isDevAccessCodeValid(null), false);
     assert.equal(isDevAccessCodeValid(undefined), false);
+});
+
+test('Dev access warning triggers only after more than 2 wrong attempts with exact text', () => {
+    assert.equal(DEV_ACCESS_WARNING_MESSAGE, "EH TU T'ARRETE OH 😠");
+    assert.equal(shouldShowDevAccessWarning(0), false);
+    assert.equal(shouldShowDevAccessWarning(1), false);
+    assert.equal(shouldShowDevAccessWarning(2), false);
+    assert.equal(shouldShowDevAccessWarning(3), true);
+    assert.equal(shouldShowDevAccessWarning(5), true);
+    assert.equal(shouldShowDevAccessWarning(NaN), false);
 });

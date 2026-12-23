@@ -881,9 +881,25 @@
 
 .dev-code-form {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 12px;
     padding: 8px 4px 12px;
+}
+
+.dev-code-warning {
+    margin: 0;
+    text-align: center;
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--christmas-red);
+}
+
+.dev-code-warning.is-shaking {
+    animation: devCodeShake 0.34s ease;
 }
 
 .dev-code-input {

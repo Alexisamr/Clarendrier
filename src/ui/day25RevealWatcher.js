@@ -18,7 +18,12 @@ import {
     markDay25Revealed,
     getScheduledGateQuestion
 } from '../logic/state.js';
-import { shouldArmDay25ReturnShield } from '../logic/day25RevealLogic.js';
+import {
+    DAY25_STAY_ON_PAGE_FALLBACK_MS,
+    shouldArmDay25ReturnShield,
+    shouldArmDay25AfterStayOnPage
+} from '../logic/day25RevealLogic.js';
+import { modalOverlay } from './dom.js';
 import {
     prefetchDay25Reveal,
     playDay25RevealLazy
@@ -29,9 +34,47 @@ const MIN_AWAY_DELAY_MS = 350;
 let isWatcherInitialized = false;
 let hasLeftPageSinceDay24 = false;
 let day24OpenTimestamp = 0;
+let stayOnPageTimerId = null;
 let shieldButtonEl = null;
 let isLaunchingReveal = false;
 let renderGridCallback = null;
+
+function clearStayOnPageFallbackTimer() {
+    if (stayOnPageTimerId !== null) {
+        clearTimeout(stayOnPageTimerId);
+        stayOnPageTimerId = null;
+    }
+}
+
+function scheduleStayOnPageFallbackTimer(delayMs = DAY25_STAY_ON_PAGE_FALLBACK_MS) {
+    clearStayOnPageFallbackTimer();
+    if (!isDay25ReturnPending() || shieldButtonEl || isLaunchingReveal) return;
+
+    const targetDelayMs = Math.max(0, Number(delayMs) || 0);
+    const scheduleTick = (waitMs) => {
+        stayOnPageTimerId = window.setTimeout(() => {
+            stayOnPageTimerId = null;
+            if (shieldButtonEl || isLaunchingReveal || !isDay25ReturnPending()) return;
+
+            const elapsedSinceOpen = Date.now() - day24OpenTimestamp;
+            if (
+                shouldArmDay25AfterStayOnPage({
+                    day24Opened: isDay24OpenedFor25(),
+                    day25Revealed: isDay25Revealed(),
+                    elapsedSinceDay24OpenMs: elapsedSinceOpen,
+                    fallbackDelayMs: targetDelayMs
+                })
+            ) {
+                armDay25ReturnShield();
+            } else {
+                const remainingMs = Math.max(25, targetDelayMs - elapsedSinceOpen);
+                scheduleTick(remainingMs);
+            }
+        }, waitMs);
+    };
+
+    scheduleTick(targetDelayMs);
+}
 
 export function isDay25ReturnPending() {
     return shouldArmDay25ReturnShield({
@@ -45,6 +88,9 @@ export function isDay25ReturnShieldActive() {
 }
 
 export function removeDay25ReturnShield() {
+    clearStayOnPageFallbackTimer();
+    hasLeftPageSinceDay24 = false;
+    day24OpenTimestamp = 0;
     if (shieldButtonEl) {
         shieldButtonEl.remove();
         shieldButtonEl = null;
@@ -57,6 +103,13 @@ function runDay25RevealSequence() {
 
     markDay25Revealed();
     removeDay25ReturnShield();
+
+    // Si la modale du 24 était encore ouverte sur l'écran, on la referme proprement
+    // pour que l'animation dévoile la case du 25 directement sur la grille.
+    if (modalOverlay && modalOverlay.classList.contains('active')) {
+        modalOverlay.classList.remove('active', 'is-dev-code-only');
+        modalOverlay.setAttribute('aria-hidden', 'true');
+    }
 
     playDay25RevealLazy({
         onRevealInGrid: () => {
@@ -83,6 +136,7 @@ export function armDay25ReturnShield({ force = false } = {}) {
     if (shieldButtonEl || isLaunchingReveal) return;
     if (!force && !isDay25ReturnPending()) return;
 
+    clearStayOnPageFallbackTimer();
     prefetchDay25Reveal();
 
     const shield = document.createElement('button');
@@ -118,6 +172,8 @@ export function notifyDay24Opened() {
     day24OpenTimestamp = Date.now();
     hasLeftPageSinceDay24 = false;
     prefetchDay25Reveal();
+    // Sécurité : arme aussi le bouton invisible après 20s même si elle ne quitte pas la page
+    scheduleStayOnPageFallbackTimer(DAY25_STAY_ON_PAGE_FALLBACK_MS);
 }
 
 function handlePageLeave() {

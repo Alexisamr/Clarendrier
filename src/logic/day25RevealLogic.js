@@ -5,17 +5,17 @@
  */
 
 export const DAY25_REVEAL_TIMING = {
-    TOTAL_DURATION_MS: 6900,
+    TOTAL_DURATION_MS: 8500,
     VEIL_IN_END_MS: 450,
     WHISPER_START_MS: 260,
-    WHISPER_PEAK_END_MS: 3100,
-    WHISPER_OUT_END_MS: 3600,
-    STAR_START_MS: 3250,
-    CARD_BLOOM_START_MS: 3750,
-    CARD_HOLD_END_MS: 5200,
-    GLIDE_START_MS: 5200,
-    GLIDE_END_MS: 6350,
-    SETTLE_END_MS: 6900
+    WHISPER_PEAK_END_MS: 4700,
+    WHISPER_OUT_END_MS: 5200,
+    STAR_START_MS: 4850,
+    CARD_BLOOM_START_MS: 5350,
+    CARD_HOLD_END_MS: 6800,
+    GLIDE_START_MS: 6800,
+    GLIDE_END_MS: 7950,
+    SETTLE_END_MS: 8500
 };
 
 function clamp01(value) {
@@ -34,6 +34,8 @@ function easeInOutCubic(t) {
     return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 }
 
+export const DAY25_STAY_ON_PAGE_FALLBACK_MS = 20000;
+
 /**
  * Détermine si l'écran invisible plein écran doit s'armer au retour sur l'application.
  * Se déclenche une seule fois : après ouverture de la case 24 et tant que la case 25
@@ -41,6 +43,26 @@ function easeInOutCubic(t) {
  */
 export function shouldArmDay25ReturnShield({ day24Opened, day25Revealed } = {}) {
     return Boolean(day24Opened) && !Boolean(day25Revealed);
+}
+
+/**
+ * Sécurité : si Clara garde le téléphone allumé sur le calendrier sans quitter la page
+ * ni le mettre en veille, arme aussi le bouton invisible après 20 secondes.
+ */
+export function shouldArmDay25AfterStayOnPage({
+    day24Opened,
+    day25Revealed,
+    elapsedSinceDay24OpenMs,
+    fallbackDelayMs = DAY25_STAY_ON_PAGE_FALLBACK_MS
+} = {}) {
+    if (!shouldArmDay25ReturnShield({ day24Opened, day25Revealed })) {
+        return false;
+    }
+    const elapsed = Number(elapsedSinceDay24OpenMs);
+    if (!Number.isFinite(elapsed)) {
+        return false;
+    }
+    return elapsed >= fallbackDelayMs;
 }
 
 /**

@@ -70,7 +70,7 @@ test('calendarData maps all 24 days to the exact requested app gifts, physical g
     );
     assert.equal(
         byDay(24).content,
-        "Joyeux réveillon de noël mon cœur 🎄. Je t'invite maintenant à ouvrir le plus petit cadeau des trois (celui qui est exécrablement mal emballé ... désoléééééé) 😊"
+        "T'a complètement triché c'est vrmt bétchise tout ça mais Joyeux réveillon de noël mi amor 🎄. Je t'invite maintenant à ouvrir le plus petit cadeau des trois (celui qui est exécrablement mal emballé ... désoléééééé) 😊"
     );
 
     // Exact 'à faire' notes on days 2, 4, 19, and 24

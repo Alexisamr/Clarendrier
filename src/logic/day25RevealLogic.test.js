@@ -59,36 +59,67 @@ test('shouldShowDay25Card reveals the 25th tile strictly once revealed', () => {
     assert.equal(shouldShowDay25Card({ day25Revealed: true }), true);
 });
 
-test('computeDay25RevealFrame progresses smoothly through whisper -> star -> card_bloom -> glide -> settle -> done', () => {
+test('computeDay25RevealFrame progresses through whisper -> accelerating star_spin -> star_vibrate -> star_expand -> star_split -> card_bloom -> glide -> settle -> done', () => {
+    // Post-whisper animation duration stays within 5-10 seconds as requested
+    const postWhisperDuration = DAY25_REVEAL_TIMING.TOTAL_DURATION_MS - DAY25_REVEAL_TIMING.STAR_START_MS;
+    assert.ok(postWhisperDuration >= 5000 && postWhisperDuration <= 10000, `Expected 5-10s post-whisper duration, got ${postWhisperDuration}ms`);
+
     const start = computeDay25RevealFrame(0);
     assert.equal(start.phase, 'whisper');
     assert.equal(start.isFinished, false);
     assert.equal(start.cardOpacity, 0);
 
-    const midWhisper = computeDay25RevealFrame(2200);
-    assert.equal(midWhisper.phase, 'whisper');
-    assert.equal(midWhisper.whisperOpacity, 1);
-    assert.equal(midWhisper.veilOpacity, 1);
-
+    // Whisper stays comfortably readable
     const lateWhisper = computeDay25RevealFrame(4500);
     assert.equal(lateWhisper.phase, 'whisper');
     assert.equal(lateWhisper.whisperOpacity, 1);
 
-    const starPeak = computeDay25RevealFrame(5100);
-    assert.equal(starPeak.phase, 'star');
-    assert.ok(starPeak.starOpacity > 0.3);
+    // Star spin accelerates over time (second half rotates much more than first half)
+    const spinEarly = computeDay25RevealFrame(5600);
+    const spinMid = computeDay25RevealFrame(6275);
+    const spinLate = computeDay25RevealFrame(7500);
+    assert.equal(spinEarly.phase, 'star_spin');
+    assert.equal(spinLate.phase, 'star_spin');
+    assert.ok(spinLate.starRotationDeg - spinMid.starRotationDeg > spinMid.starRotationDeg - spinEarly.starRotationDeg);
+    assert.equal(spinLate.starSplitProgress, 0);
 
-    const bloomed = computeDay25RevealFrame(6300);
+    // Star vibrates with increasing energy and glowing center seam
+    const vibStart = computeDay25RevealFrame(7800);
+    const vibPeak = computeDay25RevealFrame(9100);
+    assert.equal(vibStart.phase, 'star_vibrate');
+    assert.equal(vibPeak.phase, 'star_vibrate');
+    assert.ok(vibPeak.starVibrateIntensity > vibStart.starVibrateIntensity);
+    assert.ok(vibPeak.starSeamOpacity > 0.5);
+
+    // Star expands dramatically before splitting
+    const expEarly = computeDay25RevealFrame(9300);
+    const expPeak = computeDay25RevealFrame(9800);
+    assert.equal(expPeak.phase, 'star_expand');
+    assert.ok(expPeak.starScale > expEarly.starScale);
+    assert.ok(expPeak.starScale > 2.0);
+    assert.equal(expPeak.cardOpacity, 0);
+
+    // Star splits in two and Day 25 card emerges from inside
+    const splitMid = computeDay25RevealFrame(10350);
+    assert.equal(splitMid.phase, 'star_split');
+    assert.ok(splitMid.starSplitProgress > 0.3 && splitMid.starSplitProgress < 1);
+    assert.ok(splitMid.cardOpacity > 0.5);
+    assert.ok(splitMid.cardScale > 0.4);
+
+    // Card holds at full glory in center
+    const bloomed = computeDay25RevealFrame(11500);
     assert.equal(bloomed.phase, 'card_bloom');
     assert.equal(bloomed.cardOpacity, 1);
     assert.equal(bloomed.glideProgress, 0);
 
-    const midGlide = computeDay25RevealFrame(7375);
+    // Card glides into the grid as veil fades
+    const midGlide = computeDay25RevealFrame(12550);
     assert.equal(midGlide.phase, 'glide');
     assert.ok(midGlide.glideProgress > 0.3 && midGlide.glideProgress < 0.7);
     assert.ok(midGlide.veilOpacity > 0.1 && midGlide.veilOpacity < 0.9);
 
-    const settle = computeDay25RevealFrame(8100);
+    // Settle and done
+    const settle = computeDay25RevealFrame(13300);
     assert.equal(settle.phase, 'settle');
     assert.equal(settle.isLanded, true);
     assert.equal(settle.veilOpacity, 0);

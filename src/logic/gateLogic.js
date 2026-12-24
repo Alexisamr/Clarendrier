@@ -15,7 +15,12 @@ const LEADING_DATE_PHRASE_REGEX = /^(c'est le |c est le |le )/i;
 export function isDayUnlockedForDate(
     dayNumber,
     date = new Date(),
-    { devMode = false, devUnlockAll = false, unlockYear = 2026, unlockMonthIndex = 11 } = {}
+    {
+        devMode = false,
+        devUnlockAll = false,
+        unlockYear = 2026,
+        unlockMonthIndex = 11
+    } = {}
 ) {
     if (devMode || devUnlockAll) return true;
     const year = date.getFullYear();

@@ -26,6 +26,7 @@ import {
 import { openSecretAnswersModal } from './secretNotebook.js';
 import { playIntroLazy, prefetchIntro } from './lazyExperiences.js';
 import { isWelcomeReturnPending } from './welcomeIntroWatcher.js';
+import { isDay25ReturnPending } from './day25RevealWatcher.js';
 
 let isGateSubmitBound = false;
 let currentActiveQuestion = null;
@@ -120,12 +121,20 @@ export function initGate() {
     const scheduledQuestion = getScheduledGateQuestion();
     if (!scheduledQuestion) {
         const scheduledIntro = getScheduledIntro();
-        if (scheduledIntro && !isWelcomeReturnPending()) {
+        const hasVisibleViewport = window.innerWidth > 0 && window.innerHeight > 0;
+        if (scheduledIntro && hasVisibleViewport && !isWelcomeReturnPending() && !isDay25ReturnPending()) {
             if (gateCard) {
                 gateCard.style.display = 'none';
             }
+            let covered = false;
+            const unlockOnce = () => {
+                if (covered) return;
+                covered = true;
+                unlockGateOverlay(true);
+            };
+            window.setTimeout(unlockOnce, 1800);
             playIntroByKey(scheduledIntro, {
-                onCovered: () => unlockGateOverlay(true)
+                onCovered: unlockOnce
             });
         } else {
             unlockGateOverlay(true);

@@ -25,6 +25,7 @@ export const CALENDAR_CONFIG = {
     TOTAL_DAYS: 24,
     DAY_23: 23,
     CHRISTMAS_EVE_DAY: 24,
+    CHRISTMAS_DAY: 25,
     UNLOCK_YEAR: 2026,
     UNLOCK_MONTH_INDEX: 11 // 11 = Décembre en JavaScript (0 = Janvier)
 };
@@ -42,7 +43,9 @@ export const STORAGE_KEYS = {
     QUIZ_ANSWERS: 'advent_quiz_ete_answers_v1',
     SCRATCHED_CARDS: 'advent_scratched_cards_v1',
     DAY1_SPOTIFY_CLICKED: 'advent_day1_spotify_clicked_v1',
-    WELCOME_INTRO_PLAYED: 'advent_welcome_intro_played_v1'
+    WELCOME_INTRO_PLAYED: 'advent_welcome_intro_played_v1',
+    DAY24_OPENED_FOR_25: 'advent_day24_opened_for_25_v1',
+    DAY25_REVEALED: 'advent_day25_revealed_v1'
 };
 
 // Canal privé cloud (sans inscription) permettant à Alexis de recevoir et lire à distance
@@ -831,6 +834,7 @@ export const UI_TEXTS = {
     CARD_KICKER_DEFAULT: 'Déc',
     CARD_KICKER_DAY_23: 'Veille de la veille de Noël',
     CARD_KICKER_DAY_24: 'Veille de Noël',
+    CARD_KICKER_DAY_25: 'Jour de Noël',
     MODAL_DAY_TITLE: (day) => `${day} Décembre`,
     DEV_MENU_TITLE: 'Mode Dev',
     DEV_MENU_QCM_SECTION_TITLE: 'Réponses de Clara au QCM',
@@ -893,3 +897,18 @@ export const calendarData = Array.from({ length: CALENDAR_CONFIG.TOTAL_DAYS }, (
         content: getDefaultDayContent(day)
     };
 });
+
+/* -------------------------------------------------------------------------
+   10. CASE SECRÈTE DU 25 DÉCEMBRE (APPARAÎT APRÈS LE RETOUR DE LA CASE 24)
+   ------------------------------------------------------------------------- */
+export const DAY_25_BONUS_ITEM = {
+    day: CALENDAR_CONFIG.CHRISTMAS_DAY,
+    surpriseKey: 'bonus_noel_25',
+    giftKind: 'physical',
+    isEmpty: false,
+    game: 'day25_voice',
+    audioSrc: null,
+    ctaLabel: "Lancer l'audio",
+    devSummary: 'Ultime cadeau + audio',
+    content: "Tu pensais vraiment que le calendrier s'arrêterait au 24 ? Un tout dernier cadeau t'attend aujourd'hui. Mais avant ça, je vais te demander d'écouter ma belle voix."
+};

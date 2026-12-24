@@ -138,6 +138,18 @@ export async function playWelcomeIntroLazy(options = {}) {
     mod.playWelcomeIntro(options);
 }
 
+export function prefetchDay25Reveal() {
+    if (!introPromises.day25Reveal) {
+        introPromises.day25Reveal = import('./day25RevealPlayer.js');
+    }
+    return introPromises.day25Reveal;
+}
+
+export async function playDay25RevealLazy(options = {}) {
+    const mod = await prefetchDay25Reveal();
+    mod.playDay25Reveal(options);
+}
+
 /* -------------------------------------------------------------------------
    2. MINI-JEUX & EXPÉRIENCES PLEIN ÉCRAN
    ------------------------------------------------------------------------- */

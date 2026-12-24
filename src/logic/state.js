@@ -143,6 +143,35 @@ export function markWelcomeIntroPlayed() {
     writeStorageItem(STORAGE_KEYS.WELCOME_INTRO_PLAYED, 'true');
 }
 
+export function isDay24OpenedFor25() {
+    try {
+        return localStorage.getItem(STORAGE_KEYS.DAY24_OPENED_FOR_25) === 'true';
+    } catch {
+        return false;
+    }
+}
+
+export function markDay24OpenedFor25() {
+    writeStorageItem(STORAGE_KEYS.DAY24_OPENED_FOR_25, 'true');
+}
+
+export function isDay25Revealed() {
+    try {
+        return localStorage.getItem(STORAGE_KEYS.DAY25_REVEALED) === 'true';
+    } catch {
+        return false;
+    }
+}
+
+export function markDay25Revealed() {
+    writeStorageItem(STORAGE_KEYS.DAY25_REVEALED, 'true');
+}
+
+export function resetDay25RevealState() {
+    removeStorageItem(STORAGE_KEYS.DAY24_OPENED_FOR_25);
+    removeStorageItem(STORAGE_KEYS.DAY25_REVEALED);
+}
+
 /* -------------------------------------------------------------------------
    4. LOGIQUE DE DÉVERROUILLAGE PAR DATE (DÉCEMBRE) & OVERRIDE DEV
    ------------------------------------------------------------------------- */

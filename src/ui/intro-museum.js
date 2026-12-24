@@ -118,6 +118,7 @@ export function lancerIntroMuseum({ onCovered, onComplete } = {}) {
     function sizeAndPaintStaticLayers() {
         const nextW = window.innerWidth;
         const nextH = window.innerHeight;
+        if (nextW < 1 || nextH < 1) return;
         const targetW = Math.round(nextW * dpr);
         const targetH = Math.round(nextH * dpr);
         if (farCanvas.width === targetW && farCanvas.height === targetH) return;

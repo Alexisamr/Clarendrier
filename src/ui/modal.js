@@ -36,6 +36,11 @@ import {
     notifyDay1SpotifyClicked,
     isWelcomeReturnShieldActive
 } from './welcomeIntroWatcher.js';
+import { isDay25ReturnShieldActive } from './day25RevealWatcher.js';
+import {
+    mountDay25VoiceSection,
+    stopDay25VoicePlayer
+} from './day25VoicePlayer.js';
 
 function getNormalizedScratchCardsLocal(item, defaultLabel = 'Carte à gratter') {
     if (Array.isArray(item.cards) && item.cards.length > 0) {
@@ -57,6 +62,7 @@ const SPOTIFY_FALLBACK_DELAY_MS = 650;
 const DEFAULT_SPOTIFY_WEB_URL = 'https://open.spotify.com/track/5fdNHVZHbWB1AaXk4RBGVD';
 
 export function closeModal() {
+    stopDay25VoicePlayer();
     modalOverlay.classList.remove('active', 'is-dev-code-only');
     modalOverlay.setAttribute('aria-hidden', 'true');
 }
@@ -442,6 +448,7 @@ function renderAnnecyModalContent(item) {
 
 /* Ouvre la modale du jour avec la petite box cliquable pour le jeu, le quiz ou le coupon */
 export function openModal(item) {
+    stopDay25VoicePlayer();
     modalOverlay.classList.remove('is-dev-code-only');
     modalDay.textContent = UI_TEXTS.MODAL_DAY_TITLE(item.day);
     modalBody.innerHTML = '';
@@ -470,11 +477,13 @@ export function openModal(item) {
         renderMuseumGalleryModalContent(item, hasWon);
     } else if (item.game === 'annecy_walk') {
         renderAnnecyModalContent(item);
+    } else if (item.game === 'day25_voice') {
+        mountDay25VoiceSection(modalBody, item);
     } else {
         modalBody.innerHTML = `<div class="modal-physical-message">${item.content}</div>`;
     }
 
-    if (item.game && item.game !== 'annecy_walk') {
+    if (item.game && item.game !== 'annecy_walk' && item.game !== 'day25_voice') {
         prefetchGameExperience(item.game);
     }
 
@@ -510,7 +519,7 @@ export function initModalAndEscapeListeners() {
 
     window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-            if (isWelcomeReturnShieldActive()) {
+            if (isWelcomeReturnShieldActive() || isDay25ReturnShieldActive()) {
                 return;
             }
             if (fsDikdikOverlay && fsDikdikOverlay.classList.contains('active')) {

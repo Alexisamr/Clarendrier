@@ -60,7 +60,7 @@ function writeLastReloadState(version, timestamp) {
 function isSafeToReload() {
     if (
         document.querySelector(
-            '.intro-montagne-overlay, .intro-capferret-overlay, .intro-museum-overlay, .welcome-intro-overlay, .welcome-return-shield'
+            '.intro-montagne-overlay, .intro-capferret-overlay, .intro-museum-overlay, .welcome-intro-overlay, .welcome-return-shield, .day25-return-shield, .day25-reveal-overlay'
         )
     ) {
         return false;

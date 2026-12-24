@@ -43,8 +43,13 @@ test('isDayUnlockedForDate locks all days before Dec 1 and unlocks progressively
     assert.equal(isDayUnlockedForDate(15, dec15, { devMode: false, unlockYear: 2026, unlockMonthIndex: 11 }), true);
     assert.equal(isDayUnlockedForDate(16, dec15, { devMode: false, unlockYear: 2026, unlockMonthIndex: 11 }), false);
 
-    const dec24 = new Date(2026, 11, 24, 12, 0, 0);
-    assert.equal(isDayUnlockedForDate(24, dec24, { devMode: false, unlockYear: 2026, unlockMonthIndex: 11 }), true);
+    const dec23Late = new Date(2026, 11, 23, 23, 59, 59);
+    const dec24Midnight = new Date(2026, 11, 24, 0, 0, 0);
+    const dec24EarlyMorning = new Date(2026, 11, 24, 1, 45, 0);
+    assert.equal(isDayUnlockedForDate(23, dec23Late, { devMode: false, unlockYear: 2026, unlockMonthIndex: 11 }), true);
+    assert.equal(isDayUnlockedForDate(24, dec23Late, { devMode: false, unlockYear: 2026, unlockMonthIndex: 11 }), false);
+    assert.equal(isDayUnlockedForDate(24, dec24Midnight, { devMode: false, unlockYear: 2026, unlockMonthIndex: 11 }), true);
+    assert.equal(isDayUnlockedForDate(24, dec24EarlyMorning, { devMode: false, unlockYear: 2026, unlockMonthIndex: 11 }), true);
 
     const jan2027 = new Date(2027, 0, 5, 12, 0, 0);
     assert.equal(isDayUnlockedForDate(24, jan2027, { devMode: false, unlockYear: 2026, unlockMonthIndex: 11 }), true);

@@ -16,7 +16,8 @@ import {
     fetchMergedQuizAnswers,
     getLocalQuizAnswersList,
     isDevUnlockAllDays,
-    toggleDevUnlockAllDays
+    toggleDevUnlockAllDays,
+    resetDay25RevealState
 } from '../logic/state.js';
 import { modalDay, modalBody, modalOverlay, footerEl } from './dom.js';
 import { closeModal } from './modal.js';
@@ -24,6 +25,7 @@ import { renderGrid } from './calendarGrid.js';
 import { showToast } from './toast.js';
 import { reopenGate } from './gate.js';
 import { playIntroLazy, playWelcomeIntroLazy } from './lazyExperiences.js';
+import { launchDay25RevealFromDev, removeDay25ReturnShield } from './day25RevealWatcher.js';
 
 const SECRET_TRIGGER_TAPS = 3;
 const SECRET_TRIGGER_RESET_MS = 650;
@@ -104,8 +106,31 @@ function createSecretActionButtons() {
         playWelcomeIntroLazy();
     });
 
+    const day25RevealBtn = document.createElement('button');
+    day25RevealBtn.type = 'button';
+    day25RevealBtn.className = 'btn-sober';
+    day25RevealBtn.textContent = "Tester l'animation Case 25";
+    day25RevealBtn.addEventListener('click', () => {
+        closeModal();
+        launchDay25RevealFromDev();
+    });
+
+    const resetDay25Btn = document.createElement('button');
+    resetDay25Btn.type = 'button';
+    resetDay25Btn.className = 'btn-sober';
+    resetDay25Btn.textContent = 'Réinitialiser la Case 25';
+    resetDay25Btn.addEventListener('click', () => {
+        removeDay25ReturnShield();
+        resetDay25RevealState();
+        renderGrid();
+        closeModal();
+        showToast('Case 25 réinitialisée');
+    });
+
     wrapper.appendChild(toggleDaysBtn);
     wrapper.appendChild(gateBtn);
+    wrapper.appendChild(day25RevealBtn);
+    wrapper.appendChild(resetDay25Btn);
     wrapper.appendChild(welcomeIntroBtn);
     wrapper.appendChild(mountainBtn);
     wrapper.appendChild(capFerretBtn);

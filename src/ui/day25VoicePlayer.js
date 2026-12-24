@@ -2,11 +2,11 @@
  * ============================================================================
  * LECTEUR VOCAL & OSCILLATEUR OR & NOIR DU 25 DÉCEMBRE (STYLE GEMINI LIVE)
  * ============================================================================
- * - Affiche le message du 25 décembre, un petit oscillateur vocal fluide
- *   aux couleurs Nuit & Or Champagne, et le bouton « Lancer l'audio ».
- * - Prêt pour un vrai fichier MP3 via Web Audio API (AnalyserNode) dès que
- *   `item.audioSrc` est renseigné ; en attendant, anime l'oscillateur avec
- *   une cadence vocale naturelle réaliste (syllabes + tonalités + pauses).
+ * - Lit le message vocal réel via Web Audio API (AnalyserNode) pour animer
+ *   en direct les 7 barres dorées selon les tonalités de la voix (chuchotement,
+ *   graves, médiums, rires et pauses).
+ * - Propose aussi une discrète barre de progression cliquable pour avancer ou
+ *   réécouter un passage, et un repli gracieux si aucun fichier n'est fourni.
  */
 
 import {
@@ -44,6 +44,14 @@ export function stopDay25VoicePlayer() {
         activeCleanup = null;
         cleanup();
     }
+}
+
+function formatAudioTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+    const totalSec = Math.floor(seconds);
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 }
 
 function drawRoundedBar(ctx, x, y, width, height, radius) {
@@ -85,11 +93,55 @@ export function mountDay25VoiceSection(containerEl, item) {
     const stage = document.createElement('div');
     stage.className = 'day25-voice-stage';
     stage.dataset.testid = 'day25-voice-stage';
-    stage.setAttribute('aria-hidden', 'true');
+
+    const canvasWrap = document.createElement('div');
+    canvasWrap.className = 'day25-voice-canvas-wrap';
+    canvasWrap.setAttribute('aria-hidden', 'true');
 
     const canvas = document.createElement('canvas');
     canvas.className = 'day25-voice-canvas';
-    stage.appendChild(canvas);
+    canvasWrap.appendChild(canvas);
+    stage.appendChild(canvasWrap);
+
+    // Discrète barre de progression dorée intégrée au bas de l'oscillateur (utile pour un vocal de 3 min)
+    let progressRow = null;
+    let progressTrack = null;
+    let progressFill = null;
+    let currentTimeEl = null;
+    let durationTimeEl = null;
+
+    if (audioSrc) {
+        stage.classList.add('has-progress');
+        progressRow = document.createElement('div');
+        progressRow.className = 'day25-voice-progress-row';
+
+        currentTimeEl = document.createElement('span');
+        currentTimeEl.className = 'day25-voice-time';
+        currentTimeEl.textContent = '0:00';
+
+        progressTrack = document.createElement('div');
+        progressTrack.className = 'day25-voice-track';
+        progressTrack.setAttribute('role', 'slider');
+        progressTrack.setAttribute('aria-label', 'Progression du message vocal');
+        progressTrack.setAttribute('aria-valuemin', '0');
+        progressTrack.setAttribute('aria-valuemax', '100');
+        progressTrack.setAttribute('aria-valuenow', '0');
+        progressTrack.tabIndex = 0;
+
+        progressFill = document.createElement('div');
+        progressFill.className = 'day25-voice-fill';
+        progressTrack.appendChild(progressFill);
+
+        durationTimeEl = document.createElement('span');
+        durationTimeEl.className = 'day25-voice-time';
+        durationTimeEl.textContent = '--:--';
+
+        progressRow.appendChild(currentTimeEl);
+        progressRow.appendChild(progressTrack);
+        progressRow.appendChild(durationTimeEl);
+        stage.appendChild(progressRow);
+    }
+
     section.appendChild(stage);
 
     const actionBtn = document.createElement('button');
@@ -120,21 +172,70 @@ export function mountDay25VoiceSection(containerEl, item) {
     let idleElapsedSec = 0;
     let simElapsedSec = 0;
 
-    // Ressources Web Audio (créées à la demande au premier clic si `audioSrc` est présent)
+    // Ressources Audio & Web Audio API (AnalyserNode branché sur le fichier réel)
     let audioEl = null;
     let audioCtx = null;
     let analyser = null;
     let freqData = null;
 
     let cssWidth = 280;
-    let cssHeight = 84;
+    let cssHeight = 76;
     const ctx2d = canvas.getContext('2d');
+
+    function syncProgressUI() {
+        if (!audioEl || !progressFill || !currentTimeEl || !durationTimeEl) return;
+        const duration = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 0;
+        const current = Math.max(0, audioEl.currentTime || 0);
+        const pct = duration > 0 ? Math.min(100, (current / duration) * 100) : 0;
+
+        progressFill.style.width = `${pct.toFixed(2)}%`;
+        currentTimeEl.textContent = formatAudioTime(current);
+        if (duration > 0) {
+            durationTimeEl.textContent = formatAudioTime(duration);
+        }
+        if (progressTrack) {
+            progressTrack.setAttribute('aria-valuenow', String(Math.round(pct)));
+        }
+    }
+
+    function createAudioElement() {
+        if (!audioSrc || audioEl) return audioEl;
+        audioEl = new Audio(audioSrc);
+        audioEl.preload = 'metadata';
+        audioEl.playsInline = true;
+        audioEl.addEventListener('loadedmetadata', () => {
+            if (!disposed) syncProgressUI();
+        });
+        audioEl.addEventListener('durationchange', () => {
+            if (!disposed) syncProgressUI();
+        });
+        audioEl.addEventListener('timeupdate', () => {
+            if (!disposed) syncProgressUI();
+        });
+        audioEl.addEventListener('ended', () => {
+            if (disposed) return;
+            state = 'ended';
+            syncProgressUI();
+            updateButtonVisuals();
+        });
+        audioEl.addEventListener('error', () => {
+            if (disposed) return;
+            analyser = null;
+            freqData = null;
+        });
+        return audioEl;
+    }
+
+    // Précharge les métadonnées (durée 3:28) dès l'ouverture de la modale
+    if (audioSrc) {
+        createAudioElement();
+    }
 
     function syncCanvasSize() {
         if (!canvas || !ctx2d) return;
-        const rect = stage.getBoundingClientRect();
+        const rect = canvasWrap.getBoundingClientRect();
         cssWidth = Math.max(180, Math.round(rect.width || 280));
-        cssHeight = Math.max(68, Math.round(rect.height || 84));
+        cssHeight = Math.max(64, Math.round(rect.height || 76));
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.round(cssWidth * dpr);
         canvas.height = Math.round(cssHeight * dpr);
@@ -163,34 +264,19 @@ export function mountDay25VoiceSection(containerEl, item) {
     }
 
     function ensureAudioGraph() {
-        if (!audioSrc) return null;
-        if (!audioEl) {
-            audioEl = new Audio(audioSrc);
-            audioEl.preload = 'auto';
-            audioEl.playsInline = true;
-            audioEl.crossOrigin = 'anonymous';
-            audioEl.addEventListener('ended', () => {
-                if (disposed) return;
-                state = 'ended';
-                updateButtonVisuals();
-            });
-            audioEl.addEventListener('error', () => {
-                if (disposed) return;
-                // Repli gracieux sur l'animation simulée si l'audio ne peut pas être lu
-                audioEl = null;
-                analyser = null;
-                freqData = null;
-            });
-        }
+        const media = createAudioElement();
+        if (!media) return null;
 
-        if (!audioCtx && audioEl) {
+        if (!audioCtx) {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (AudioCtx) {
                 try {
                     audioCtx = new AudioCtx();
-                    const source = audioCtx.createMediaElementSource(audioEl);
+                    const source = audioCtx.createMediaElementSource(media);
                     analyser = audioCtx.createAnalyser();
-                    analyser.fftSize = 256;
+                    analyser.fftSize = 512;
+                    analyser.minDecibels = -82;
+                    analyser.maxDecibels = -18;
                     analyser.smoothingTimeConstant = 0.72;
                     source.connect(analyser);
                     analyser.connect(audioCtx.destination);
@@ -201,7 +287,7 @@ export function mountDay25VoiceSection(containerEl, item) {
                 }
             }
         }
-        return audioEl;
+        return media;
     }
 
     function renderVisualizer() {
@@ -250,21 +336,20 @@ export function mountDay25VoiceSection(containerEl, item) {
         const barGap = Math.max(10, Math.min(16, w * 0.048));
         const totalWidth = barCount * barWidth + (barCount - 1) * barGap;
         const startX = (w - totalWidth) / 2;
-        const maxBarHeight = h - 16;
+        const maxBarHeight = h - 14;
         const minBarHeight = barWidth;
 
         for (let i = 0; i < barCount; i++) {
             const rawLevel = bars[i];
-            // Courbe expressive façon Gemini Live : calme au repos, ample et fluide sur les intonations
             const shapedLevel =
                 state === 'playing'
-                    ? Math.min(1, Math.max(0.06, Math.pow(rawLevel, 1.18) * 1.06))
+                    ? Math.min(1, Math.max(0.06, Math.pow(rawLevel, 1.12) * 1.08))
                     : rawLevel * 0.65;
             const barH = Math.max(minBarHeight, minBarHeight + (maxBarHeight - minBarHeight) * shapedLevel);
             const x = startX + i * (barWidth + barGap);
             const y = cy - barH / 2;
 
-            // Halo doré léger autour de la capsule active (beaucoup plus fluide que shadowBlur sur mobile)
+            // Halo doré léger autour de la capsule active
             if (state === 'playing' && shapedLevel > 0.14) {
                 const padX = 2.6;
                 const padY = 3.2;
@@ -316,11 +401,12 @@ export function mountDay25VoiceSection(containerEl, item) {
                     analyser.fftSize,
                     DAY25_VOICE_BAR_COUNT
                 );
+                syncProgressUI();
             } else if (audioEl && !audioEl.paused) {
-                // Audio en cours sans AnalyserNode disponible : suit le temps réel de la piste
                 targets = computeSimulatedVoiceTargets(audioEl.currentTime, DAY25_VOICE_BAR_COUNT);
-            } else {
-                // Mode aperçu avant branchement du MP3
+                syncProgressUI();
+            } else if (!audioSrc) {
+                // Mode aperçu uniquement lorsqu'aucun fichier audio n'est configuré
                 simElapsedSec += dtSec;
                 if (simElapsedSec >= SIMULATED_VOICE_DURATION_SEC) {
                     simElapsedSec = 0;
@@ -330,6 +416,10 @@ export function mountDay25VoiceSection(containerEl, item) {
                 } else {
                     targets = computeSimulatedVoiceTargets(simElapsedSec, DAY25_VOICE_BAR_COUNT);
                 }
+            } else {
+                // Audio en cours de mise en mémoire tampon
+                idleElapsedSec += dtSec;
+                targets = computeIdleVoiceTargets(idleElapsedSec, DAY25_VOICE_BAR_COUNT);
             }
         } else {
             idleElapsedSec += reducedMotion ? 0 : dtSec;
@@ -339,6 +429,35 @@ export function mountDay25VoiceSection(containerEl, item) {
         bars = smoothVoiceBars(bars, targets, dtSec);
         renderVisualizer();
         rafId = requestAnimationFrame(step);
+    }
+
+    function handleSeekFromPointer(e) {
+        if (!audioEl || !progressTrack) return;
+        const duration = audioEl.duration;
+        if (!Number.isFinite(duration) || duration <= 0) return;
+        const rect = progressTrack.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        audioEl.currentTime = ratio * duration;
+        syncProgressUI();
+    }
+
+    function handleTrackKeyDown(e) {
+        if (!audioEl || !Number.isFinite(audioEl.duration) || audioEl.duration <= 0) return;
+        if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            audioEl.currentTime = Math.min(audioEl.duration, audioEl.currentTime + 5);
+            syncProgressUI();
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            audioEl.currentTime = Math.max(0, audioEl.currentTime - 5);
+            syncProgressUI();
+        }
+    }
+
+    if (progressTrack) {
+        progressTrack.addEventListener('click', handleSeekFromPointer);
+        progressTrack.addEventListener('keydown', handleTrackKeyDown);
     }
 
     function handleTogglePlayback() {
@@ -355,6 +474,7 @@ export function mountDay25VoiceSection(containerEl, item) {
             simElapsedSec = 0;
             if (audioEl) {
                 audioEl.currentTime = 0;
+                syncProgressUI();
             }
         }
 
@@ -370,7 +490,10 @@ export function mountDay25VoiceSection(containerEl, item) {
                 const playPromise = media.play();
                 if (playPromise && typeof playPromise.catch === 'function') {
                     playPromise.catch(() => {
-                        // Si la lecture est bloquée ou le fichier absent, on garde l'oscillateur actif en aperçu
+                        if (!disposed) {
+                            state = 'paused';
+                            updateButtonVisuals();
+                        }
                     });
                 }
             }
@@ -397,7 +520,6 @@ export function mountDay25VoiceSection(containerEl, item) {
     };
     window.addEventListener('resize', onWindowResize);
 
-    // Dimensionnement initial après montage dans le DOM
     syncCanvasSize();
     updateButtonVisuals();
     renderVisualizer();
@@ -410,6 +532,10 @@ export function mountDay25VoiceSection(containerEl, item) {
             rafId = 0;
         }
         actionBtn.removeEventListener('click', handleTogglePlayback);
+        if (progressTrack) {
+            progressTrack.removeEventListener('click', handleSeekFromPointer);
+            progressTrack.removeEventListener('keydown', handleTrackKeyDown);
+        }
         window.removeEventListener('resize', onWindowResize);
         if (resizeObserver) {
             resizeObserver.disconnect();

@@ -68,7 +68,8 @@ export const ASSET_PATHS = {
     QUIZ_FINAL_CAP: '/assets/cap.webp',
     QUIZ_BARK_IMG_1: '/assets/aistudio/IMG_7099__1__39680edb.jpeg',
     QUIZ_BARK_IMG_2: '/assets/aistudio/DSCF0353__1__3e1c936c.jpeg',
-    ANNECY_MUSIC: '/assets/aistudio/Richy_Mitch___The_Coal_Miners_-_Evergreen__Lyrics__8f890fa7.mp3'
+    ANNECY_MUSIC: '/assets/aistudio/Richy_Mitch___The_Coal_Miners_-_Evergreen__Lyrics__8f890fa7.mp3',
+    DAY25_VOICE_AUDIO: '/assets/aistudio/Alle_e_Armande_Be_jart_53fd3ba2.m4a'
 };
 
 /* -------------------------------------------------------------------------
@@ -907,7 +908,7 @@ export const DAY_25_BONUS_ITEM = {
     giftKind: 'physical',
     isEmpty: false,
     game: 'day25_voice',
-    audioSrc: null,
+    audioSrc: ASSET_PATHS.DAY25_VOICE_AUDIO,
     ctaLabel: "Lancer l'audio",
     devSummary: 'Ultime cadeau + audio',
     content: "Tu pensais vraiment que le calendrier s'arrêterait au 24 ? Un tout dernier cadeau t'attend aujourd'hui. Mais avant ça, je vais te demander d'écouter ma belle voix."

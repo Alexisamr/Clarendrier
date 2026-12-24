@@ -7,9 +7,9 @@ import {
     computeAudioVoiceTargets,
     smoothVoiceBars
 } from './day25VoiceLogic.js';
-import { DAY_25_BONUS_ITEM } from '../data/calendarData.js';
+import { ASSET_PATHS, DAY_25_BONUS_ITEM } from '../data/calendarData.js';
 
-test('DAY_25_BONUS_ITEM holds exact requested Dec 25 message and voice CTA', () => {
+test('DAY_25_BONUS_ITEM holds exact requested Dec 25 message, voice CTA, and real audio file', () => {
     assert.equal(DAY_25_BONUS_ITEM.day, 25);
     assert.equal(DAY_25_BONUS_ITEM.game, 'day25_voice');
     assert.equal(
@@ -17,6 +17,8 @@ test('DAY_25_BONUS_ITEM holds exact requested Dec 25 message and voice CTA', () 
         "Tu pensais vraiment que le calendrier s'arrêterait au 24 ? Un tout dernier cadeau t'attend aujourd'hui. Mais avant ça, je vais te demander d'écouter ma belle voix."
     );
     assert.equal(DAY_25_BONUS_ITEM.ctaLabel, "Lancer l'audio");
+    assert.equal(DAY_25_BONUS_ITEM.audioSrc, ASSET_PATHS.DAY25_VOICE_AUDIO);
+    assert.ok(DAY_25_BONUS_ITEM.audioSrc.endsWith('.m4a'));
 });
 
 test('computeIdleVoiceTargets stays calm and strictly within resting bounds', () => {

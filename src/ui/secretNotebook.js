@@ -220,6 +220,12 @@ export function openSecretDevAccessModal() {
     input.setAttribute('aria-label', 'Code');
     input.dataset.testid = 'dev-code-input';
 
+    const submitBtn = document.createElement('button');
+    submitBtn.type = 'submit';
+    submitBtn.className = 'btn-sober dev-code-submit';
+    submitBtn.textContent = 'Valider';
+    submitBtn.dataset.testid = 'dev-code-submit';
+
     const warningEl = document.createElement('p');
     warningEl.className = 'dev-code-warning';
     warningEl.dataset.testid = 'dev-code-warning';
@@ -245,6 +251,7 @@ export function openSecretDevAccessModal() {
             void input.offsetWidth;
             input.classList.add('is-wrong');
             input.value = '';
+            input.focus();
             if (shouldShowDevAccessWarning(wrongAttempts)) {
                 warningEl.textContent = DEV_ACCESS_WARNING_MESSAGE;
                 warningEl.hidden = false;
@@ -266,6 +273,7 @@ export function openSecretDevAccessModal() {
     });
 
     form.appendChild(input);
+    form.appendChild(submitBtn);
     form.appendChild(warningEl);
     modalBody.appendChild(form);
     modalBody.scrollTop = 0;

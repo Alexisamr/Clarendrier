@@ -888,6 +888,12 @@
     padding: 8px 4px 12px;
 }
 
+.dev-code-submit {
+    width: 100%;
+    max-width: 240px;
+    padding: 12px 20px;
+}
+
 .dev-code-warning {
     margin: 0;
     text-align: center;

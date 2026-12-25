@@ -69,7 +69,7 @@ export const ASSET_PATHS = {
     QUIZ_BARK_IMG_1: '/assets/aistudio/IMG_7099__1__39680edb.jpeg',
     QUIZ_BARK_IMG_2: '/assets/aistudio/DSCF0353__1__3e1c936c.jpeg',
     ANNECY_MUSIC: '/assets/aistudio/Richy_Mitch___The_Coal_Miners_-_Evergreen__Lyrics__8f890fa7.mp3',
-    DAY25_VOICE_AUDIO: '/assets/aistudio/Alle_e_Armande_Be_jart_53fd3ba2.m4a'
+    DAY25_VOICE_AUDIO: '/assets/aistudio/day25_voice_v3.m4a'
 };
 
 /* -------------------------------------------------------------------------

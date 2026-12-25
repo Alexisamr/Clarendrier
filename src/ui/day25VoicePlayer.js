@@ -173,7 +173,8 @@ export function mountDay25VoiceSection(containerEl, item) {
     let simElapsedSec = 0;
 
     // Ressources Audio & Web Audio API (AnalyserNode branché sur le fichier réel)
-    const DAY25_VOICE_GAIN = 0.58;
+    // Le fichier day25_voice_v3.m4a est déjà atténué de -18 dB pour iOS Safari ; gain de sortie réduit en complément
+    const DAY25_VOICE_GAIN = 0.65;
     let audioEl = null;
     let audioCtx = null;
     let analyser = null;
@@ -278,8 +279,8 @@ export function mountDay25VoiceSection(containerEl, item) {
                     const source = audioCtx.createMediaElementSource(media);
                     analyser = audioCtx.createAnalyser();
                     analyser.fftSize = 512;
-                    analyser.minDecibels = -82;
-                    analyser.maxDecibels = -18;
+                    analyser.minDecibels = -98;
+                    analyser.maxDecibels = -34;
                     analyser.smoothingTimeConstant = 0.72;
                     // GainNode après l'AnalyserNode : baisse le volume (y compris sur iOS Safari)
                     // tout en gardant un signal plein pour animer vivement l'oscillateur

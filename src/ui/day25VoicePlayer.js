@@ -173,9 +173,11 @@ export function mountDay25VoiceSection(containerEl, item) {
     let simElapsedSec = 0;
 
     // Ressources Audio & Web Audio API (AnalyserNode branché sur le fichier réel)
+    const DAY25_VOICE_GAIN = 0.58;
     let audioEl = null;
     let audioCtx = null;
     let analyser = null;
+    let gainNode = null;
     let freqData = null;
 
     let cssWidth = 280;
@@ -221,12 +223,13 @@ export function mountDay25VoiceSection(containerEl, item) {
         audioEl.addEventListener('error', () => {
             if (disposed) return;
             analyser = null;
+            gainNode = null;
             freqData = null;
         });
         return audioEl;
     }
 
-    // Précharge les métadonnées (durée 3:28) dès l'ouverture de la modale
+    // Précharge les métadonnées (durée 3:29) dès l'ouverture de la modale
     if (audioSrc) {
         createAudioElement();
     }
@@ -278,13 +281,23 @@ export function mountDay25VoiceSection(containerEl, item) {
                     analyser.minDecibels = -82;
                     analyser.maxDecibels = -18;
                     analyser.smoothingTimeConstant = 0.72;
+                    // GainNode après l'AnalyserNode : baisse le volume (y compris sur iOS Safari)
+                    // tout en gardant un signal plein pour animer vivement l'oscillateur
+                    gainNode = audioCtx.createGain();
+                    gainNode.gain.value = DAY25_VOICE_GAIN;
                     source.connect(analyser);
-                    analyser.connect(audioCtx.destination);
+                    analyser.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                    media.volume = 1;
                     freqData = new Uint8Array(analyser.frequencyBinCount);
                 } catch {
                     analyser = null;
+                    gainNode = null;
                     freqData = null;
+                    media.volume = DAY25_VOICE_GAIN;
                 }
+            } else {
+                media.volume = DAY25_VOICE_GAIN;
             }
         }
         return media;
@@ -555,6 +568,7 @@ export function mountDay25VoiceSection(containerEl, item) {
         }
         audioCtx = null;
         analyser = null;
+        gainNode = null;
         freqData = null;
     };
 }
